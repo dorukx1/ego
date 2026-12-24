@@ -1,0 +1,51 @@
+ANKARA ULAŞIM v2.6 (EGO + METRO + ANKARAY + BAŞKENTRAY) — YAYINLAMA REHBERİ
+=============================================================================
+
+Bu paket, herkesin telefonundan açıp "Ana Ekrana Ekle" ile uygulama gibi
+kullanabileceği optimize edilmiş PWA v2.6 dosyalarını içerir:
+- 8.557 resmî EGO durak koordinatı (tüm duraklar haritada gerçek konumunda).
+- EGO Hat Güzergâh Haritası (hattın geçtiği tüm duraklar ve sokak çizgisi).
+- EGO Otobüs + Ankara Metrosu (M1-M2-M3, M4) + Ankaray (A1) + Başkentray (B1).
+- 10 adet tekilleştirilmiş şeffaf araç görseli (yeni Metro ve Ankaray dahil).
+
+1) ÜCRETSİZ HTTPS YAYINLAMA (ÖNERİLEN: CLOUDFLARE PAGES)
+---------------------------------------------------------
+1. https://dash.cloudflare.com adresine girin.
+2. Sol menüden "Workers & Pages" > "Create" > "Pages" > "Direct Upload" seçin.
+3. Proje adı verin (ör. ankara-ulasim) ve bu klasördeki şu 3 dosyayı sürükleyip
+   yükleyin:
+   - index.html
+   - manifest.json
+   - sw.js
+4. "Deploy site" butonuna basın. Size https://ankara-ulasim.pages.dev gibi
+   herkese açık bir HTTPS linki verilir.
+
+(Alternatif: GitHub Pages veya Netlify Drop ile de aynı 3 dosyayı yükleyebilirsiniz.)
+
+2) CANLI EGO VERİSİ İÇİN CLOUDFLARE WORKER (v2.0)
+--------------------------------------------------
+v2.0 worker.js dosyası şunları içerir:
+- Upstream EGO sunucularına 9 saniyelik zaman aşımı (donma önleme).
+- /api/schedule ve /api/lines için 1 saatlik Cloudflare Edge önbelleği.
+- /api/stop ve /api/line için 3 saniyelik mikro-önbellek (ani yoğunluk koruması).
+- Genişletilmiş araç tipi tanıma (7 filo tipi dahil Mavi-Beyaz MAN Solo & Elektrikli).
+
+Güncellemek veya kendi Worker'ınızı kurmak için:
+1. Cloudflare > "Workers & Pages" > ilgili Worker'ı açın (veya Create Worker).
+2. İçindeki kodu tamamen silip bu paketteki worker.js dosyasını yapıştırıp Deploy edin.
+3. Worker adresini uygulamadaki "Canlı API Ayarı" penceresine yapıştırıp kaydedin.
+
+3) TELEFONDA KURULUM, ÇEVRİMDIŞI KULLANIM & ALARM
+--------------------------------------------------
+- Android (Chrome): Ana ekrandaki "Kur" kartına dokunun veya sağ üst menüden
+  "Uygulamayı yükle" deyin. Uygulama simgesine uzun basınca EGO / Başkentray
+  hızlı kısayolları açılır.
+- iPhone / iPad (Safari): Paylaş > "Ana Ekrana Ekle".
+- Yer altı istasyonlarında çevrimdışı kullanım: Service Worker v2.0 arayüzü,
+  Tailwind/Lucide/Leaflet kütüphanelerini ve daha önce açtığınız hat saatlerini
+  otomatik önbelleğe alır.
+- Canlı Bildirim & Alarm: Bildirim çubuğu alarm kurulu iken canlı güncellenir ve
+  bildirim üzerindeki "Alarmı Sustur" düğmesi doğrudan uygulamayı susturur.
+- Telefonun Kendi Alarmı: "Telefon Saat Alarmı" Android Saat uygulamasını
+  hesaplanan tam dakika ile açar; iPhone ve masaüstü için ".ics Takvim Alarmı"
+  aynı doğru saatle indirilir.

@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized white bus silhouette centered cleanly inside safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,28 C34,23.6 37.6,20 42,20 L66,20 C70.4,20 74,23.6 74,28 L74,70 C74,73.3 71.3,76 68,76 L68,82 C68,84.2 66.2,86 64,86 C61.8,86 60,84.2 60,82 L60,76 L48,76 L48,82 C48,84.2 46.2,86 44,86 C41.8,86 40,84.2 40,82 L40,76 C36.7,76 34,73.3 34,70 Z" />
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M40,34 L68,34 L68,54 L40,54 Z" />
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M43,62 A4,4 0 1,1 43,70 A4,4 0 1,1 43,62 Z" />
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M65,62 A4,4 0 1,1 65,70 A4,4 0 1,1 65,62 Z" />
+</vector>
