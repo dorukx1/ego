@@ -1748,7 +1748,7 @@
         <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.8</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -7494,7 +7494,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.8';
+    const APP_VERSION = '5.9';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8108,7 +8108,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.8', exportedAt: new Date().toISOString(),
+          version: '5.9', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
