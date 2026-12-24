@@ -13,6 +13,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -30,6 +31,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.provider.AlarmClock;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -54,6 +56,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -61,8 +64,13 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -754,5 +762,186 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "5.8";
+            } catch (Exception e) {
+                return "5.8";
+            }
+        }
+
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public int getAppVersionCode() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return (int) info.getLongVersionCode();
+                }
+                return info.versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstallUpdates() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                return getPackageManager().canRequestPackageInstalls();
+            }
+            return true;
+        }
+
+        @JavascriptInterface
+        public void openInstallPermissionSettings() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName()));
+                    try {
+                        startActivity(intent);
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(MainActivity.this, "Yükleme izni ayarları açılamadı.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(String downloadUrl, String versionName) {
+            if (downloadUrl == null) return;
+            final String urlStr = downloadUrl.trim();
+            if (!(urlStr.startsWith("https://github.com/dorukx1/ego/")
+                    || urlStr.startsWith("https://objects.githubusercontent.com/")
+                    || urlStr.startsWith("https://release-assets.githubusercontent.com/"))) {
+                emitUpdateStatus("error", 0, "Geçersiz güncelleme bağlantısı.");
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                emitUpdateStatus("permission", 0, "Güncelleme için önce yükleme iznini açın.");
+                openInstallPermissionSettings();
+                return;
+            }
+            final String safeVer = (versionName == null ? "latest" : versionName)
+                    .replaceAll("[^0-9A-Za-z._-]", "");
+            emitUpdateStatus("downloading", 0, "İndirme başlatılıyor...");
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                File outFile = null;
+                try {
+                    File dir = new File(getCacheDir(), "updates");
+                    if (!dir.exists() && !dir.mkdirs()) {
+                        throw new IllegalStateException("Önbellek klasörü oluşturulamadı.");
+                    }
+                    File[] oldFiles = dir.listFiles();
+                    if (oldFiles != null) {
+                        for (File f : oldFiles) {
+                            if (f.isFile() && f.getName().endsWith(".apk")) {
+                                //noinspection ResultOfMethodCallIgnored
+                                f.delete();
+                            }
+                        }
+                    }
+                    outFile = new File(dir, "AnkaraUlasim-" + (safeVer.isEmpty() ? "latest" : safeVer) + ".apk");
+
+                    String currentUrl = urlStr;
+                    int redirects = 0;
+                    while (true) {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "AnkaraUlasim-Android");
+                        int code = conn.getResponseCode();
+                        if (code == HttpURLConnection.HTTP_MOVED_TEMP
+                                || code == HttpURLConnection.HTTP_MOVED_PERM
+                                || code == HttpURLConnection.HTTP_SEE_OTHER
+                                || code == 307 || code == 308) {
+                            String loc = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (loc == null || !loc.startsWith("https://") || ++redirects > 6) {
+                                throw new IllegalStateException("Yönlendirme hatası.");
+                            }
+                            currentUrl = loc;
+                            continue;
+                        }
+                        if (code != HttpURLConnection.HTTP_OK) {
+                            throw new IllegalStateException("Sunucu hatası (HTTP " + code + ").");
+                        }
+                        break;
+                    }
+
+                    long total = conn.getContentLengthLong();
+                    long downloaded = 0;
+                    int lastPct = -1;
+                    try (InputStream in = conn.getInputStream();
+                         FileOutputStream out = new FileOutputStream(outFile)) {
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            out.write(buf, 0, n);
+                            downloaded += n;
+                            if (total > 0) {
+                                int pct = (int) Math.min(99, (downloaded * 100L) / total);
+                                if (pct != lastPct && (pct % 4 == 0 || pct >= 98)) {
+                                    lastPct = pct;
+                                    emitUpdateStatus("downloading", pct, "İndiriliyor... %" + pct);
+                                }
+                            }
+                        }
+                        out.flush();
+                    }
+
+                    if (outFile.length() < 100_000L) {
+                        throw new IllegalStateException("İndirilen APK dosyası eksik görünüyor.");
+                    }
+
+                    emitUpdateStatus("installing", 100, "Kurulum ekranı açılıyor...");
+                    final File apkToInstall = outFile;
+                    runOnUiThread(() -> {
+                        try {
+                            Uri apkUri = FileProvider.getUriForFile(
+                                    MainActivity.this,
+                                    getPackageName() + ".fileprovider",
+                                    apkToInstall);
+                            Intent installIntent = new Intent(Intent.ACTION_VIEW)
+                                    .setDataAndType(apkUri, "application/vnd.android.package-archive")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(installIntent);
+                        } catch (Exception ex) {
+                            emitUpdateStatus("error", 0, "Kurulum ekranı açılamadı: " + ex.getMessage());
+                        }
+                    });
+                } catch (Exception e) {
+                    if (outFile != null && outFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        outFile.delete();
+                    }
+                    String msg = e.getMessage() != null ? e.getMessage() : "İndirme başarısız.";
+                    emitUpdateStatus("error", 0, msg);
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }).start();
+        }
+    }
+
+    private void emitUpdateStatus(String status, int pct, String message) {
+        final String safeMsg = (message == null ? "" : message)
+                .replace("\\", "\\\\")
+                .replace("'", "\\'")
+                .replace("\n", " ")
+                .replace("\r", " ");
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__auOnUpdateStatus && window.__auOnUpdateStatus('"
+                                + status + "'," + pct + ",'" + safeMsg + "')",
+                        null);
+            }
+        });
     }
 }

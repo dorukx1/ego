@@ -248,8 +248,8 @@
       background: var(--bar-bg);
       border-bottom: 1px solid var(--border);
       padding-top: calc(0.625rem + var(--safe-top));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .surface-card {
       background: var(--card-bg);
@@ -316,8 +316,8 @@
       background: var(--bar-bg);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-dock);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .nav-active {
       background: var(--accent-soft);
@@ -936,6 +936,20 @@
         </div>
       </div>
 
+      <!-- Compact In-App Update Banner -->
+      <div id="homeUpdateBanner" class="hidden surface-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 border-emerald-500/30">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="download" class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400"></i>
+          <span id="homeUpdateText" class="text-xs font-bold text-main truncate">Yeni sürüm hazır</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="homeUpdateInstallBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">Güncelle</button>
+          <button id="homeUpdateDismissBtn" type="button" aria-label="Kapat" class="w-7 h-7 rounded-xl surface-sub text-muted flex items-center justify-center">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
       <!-- Block 1: Hero Unified Search Card -->
       <section class="surface-card shadow-card rounded-2xl p-3.5 space-y-3">
         <form id="homeQuickStopForm" class="flex items-center gap-2">
@@ -1105,62 +1119,58 @@
     <!-- =================================================================== -->
     <div id="view-ego" class="hidden flex-1 flex flex-col">
       <main class="flex-1 px-4 pt-3 pb-dock space-y-3">
-        <!-- Clean Search & Active Stop Header Card -->
-        <div class="surface-card rounded-2xl p-3 space-y-2.5 shadow-card">
-          <div class="grid grid-cols-2 gap-2">
-            <form id="egoStopSearchForm" class="flex items-center surface-input rounded-xl p-1 gap-1">
-              <input id="egoStopInput" type="text" inputmode="numeric" maxlength="5" placeholder="Durak (11618)" aria-label="5 haneli durak numarası" class="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-xs font-bold text-main focus:outline-none" />
-              <button type="submit" class="h-8 px-2.5 rounded-lg btn-accent text-[11px] font-extrabold shrink-0 transition">Durak</button>
-            </form>
-            <form id="egoTopLineForm" class="flex items-center surface-input rounded-xl p-1 gap-1">
-              <input id="egoTopLineInput" type="text" maxlength="14" placeholder="Hat no (413)" autocomplete="off" aria-label="EGO hat numarası" class="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-xs font-bold text-main focus:outline-none" />
-              <button type="submit" class="h-8 px-2.5 rounded-lg surface-sub text-main text-[11px] font-extrabold shrink-0 transition">Hat</button>
-            </form>
-          </div>
-          <div id="egoTopLineSuggestBox" class="hidden flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pt-0.5"></div>
-
-          <div id="egoActiveStopRow" class="space-y-2.5 pt-2 border-t" style="border-color:var(--border)">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
-                <span id="egoStopCodePill" class="px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-8 h-8 rounded-xl surface-sub text-muted flex items-center justify-center shrink-0 transition">
-                  <i data-lucide="star" class="w-3.5 h-3.5"></i>
-                </button>
-                <button id="egoOpenStopsBtn" type="button" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
-                  <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-                  <span>Kayıtlı</span>
-                </button>
-              </div>
-            </div>
-            <div class="min-w-0">
-              <div id="egoStopName" class="text-[15px] font-extrabold text-main truncate leading-tight">Durak seçin</div>
-              <div id="egoStopMeta" class="text-[11px] text-muted truncate tabular-nums mt-0.5">Aşağıdan hazır duraklara dokunun</div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="h-8 px-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="truncate">Yol Tarifi</span>
-              </button>
-              <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="truncate">Paylaş</span>
-              </button>
-              <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Düzenle" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="truncate">Ad &amp; Not</span>
-              </button>
-            </div>
-            <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-3 py-2 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 transition"></button>
-          </div>
-
-          <div id="egoFavRibbon" class="hidden flex items-center gap-1.5 overflow-x-auto pt-0.5 no-scrollbar"></div>
-        </div>
-
         <!-- EGO TAB 1: DURAĞIM -->
         <section id="ego-tab-stop" class="space-y-2.5">
+          <!-- Dedicated Stop Search & Active Stop Header Card -->
+          <div class="surface-card rounded-2xl p-3.5 space-y-2.5 shadow-card">
+            <div class="section-eyebrow">Durak Ara</div>
+            <form id="egoStopSearchForm" class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 px-3 h-11 rounded-xl surface-input min-w-0">
+                <i data-lucide="map-pin" class="w-4 h-4 text-muted shrink-0"></i>
+                <input id="egoStopInput" type="text" inputmode="numeric" maxlength="5" placeholder="5 haneli durak no (örn. 11618)" aria-label="5 haneli durak numarası" class="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-main focus:outline-none" />
+              </div>
+              <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Bul</button>
+            </form>
+
+            <div id="egoActiveStopRow" class="space-y-2.5 pt-2.5 border-t" style="border-color:var(--border)">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
+                  <span id="egoStopCodePill" class="px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-8 h-8 rounded-xl surface-sub text-muted flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button id="egoOpenStopsBtn" type="button" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                    <span>Kayıtlı</span>
+                  </button>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div id="egoStopName" class="text-[16px] font-extrabold text-main leading-snug break-words">Durak seçin</div>
+                <div id="egoStopMeta" class="text-[11px] text-muted tabular-nums mt-0.5 break-words">Aşağıdan favori veya yakındaki duraklara dokunun</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="h-8 px-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="truncate">Yol Tarifi</span>
+                </button>
+                <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="truncate">Paylaş</span>
+                </button>
+                <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Düzenle" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="truncate">Ad &amp; Not</span>
+                </button>
+              </div>
+              <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-3 py-2 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 transition"></button>
+            </div>
+
+            <div id="egoFavRibbon" class="hidden flex items-center gap-1.5 overflow-x-auto pt-0.5 no-scrollbar"></div>
+          </div>
           <!-- Compact Approaching Strip with Prominent Right-Side Bus Bubble -->
           <div id="egoHeroCompactBar" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-card" aria-label="En yakın otobüs özeti">
             <div class="min-w-0 flex-1">
@@ -1340,10 +1350,14 @@
 
         <!-- EGO TAB 4: HAT & SAATLER (Auto-loads, defaults to FULL departures list!) -->
         <section id="ego-tab-routes" class="hidden space-y-3">
-          <div class="surface-card rounded-3xl p-3.5 space-y-2.5 shadow-card">
+          <div class="surface-card rounded-2xl p-3.5 space-y-2.5 shadow-card">
+            <div class="section-eyebrow">Hat Ara</div>
             <form id="egoLineSearchForm" class="flex items-center gap-2">
-              <input id="egoLineInput" type="text" placeholder="Hat no veya semt (örn. 266, 530, Koru)..." autocomplete="off" class="flex-1 px-3.5 py-2.5 rounded-xl surface-input text-xs font-bold" />
-              <button type="submit" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-extrabold shrink-0">Göster</button>
+              <div class="flex-1 flex items-center gap-2 px-3 h-11 rounded-xl surface-input min-w-0">
+                <i data-lucide="search" class="w-4 h-4 text-muted shrink-0"></i>
+                <input id="egoLineInput" type="text" placeholder="Hat no veya semt (örn. 266, 413, Koru)..." autocomplete="off" aria-label="EGO hat numarası veya semt" class="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-main focus:outline-none" />
+              </div>
+              <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Göster</button>
             </form>
             <div id="egoLineSuggestBox" class="hidden flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pt-0.5"></div>
             <div id="egoQuickRoutes" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
@@ -1661,7 +1675,7 @@
     </div>
 
     <!-- MODAL: UNIFIED SETTINGS (Theme, Accent, Notifications, Sound, API) -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[88dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ayarlar</h3>
@@ -1731,6 +1745,21 @@
           </div>
         </div>
 
+        <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.8</span>
+          </div>
+          <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
+          <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
+            <div id="updateProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width:0%"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="checkUpdateBtn" type="button" class="flex-1 py-2 px-3 rounded-xl surface-sub text-main text-xs font-bold transition">Güncellemeleri Kontrol Et</button>
+            <button id="installUpdateBtn" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">İndir ve Güncelle</button>
+          </div>
+        </div>
+
         <details class="pt-2 border-t" style="border-color:var(--border)">
           <summary class="text-[11px] font-bold text-muted cursor-pointer select-none py-1">Gelişmiş: Canlı EGO Veri Köprüsü (API)</summary>
           <div class="pt-2.5 space-y-2">
@@ -1747,7 +1776,7 @@
     </div>
 
     <!-- MODAL: SAVED STOPS & CENTRAL LANDMARKS DRAWER -->
-    <div id="stopsDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="stopsDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[85dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Kayıtlı Duraklarım</h3>
@@ -1772,7 +1801,7 @@
     </div>
 
     <!-- MODAL: 1-TAP QUICK ALARM SHEET -->
-    <div id="quickAlarmModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="quickAlarmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[420px] surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
         <div class="flex items-center justify-between">
           <div class="min-w-0">
@@ -1807,7 +1836,7 @@
     </div>
 
     <!-- MODAL: 7 BUS TYPES FLEET GUIDE -->
-    <div id="fleetModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="fleetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[85dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ankara Otobüs Tipleri (7 Çeşit)</h3>
@@ -1820,7 +1849,7 @@
     </div>
 
     <!-- MODAL: iOS / MANUAL PWA INSTALL GUIDE -->
-    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[420px] surface-card rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ana Ekrana Ekle</h3>
@@ -1915,7 +1944,7 @@
     </div>
 
     <!-- MODAL: ANKARA FARE & TRANSFER CALCULATOR -->
-    <div id="fareCalcModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="fareCalcModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <div>
@@ -1993,7 +2022,7 @@
     </div>
 
     <!-- MODAL: LAST TRAIN COUNTDOWN & NIGHT BUSES GUIDE -->
-    <div id="nightGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="nightGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <div>
@@ -2019,7 +2048,7 @@
     </div>
 
     <!-- MODAL: HOME ↔ WORK/SCHOOL COMMUTE SETUP -->
-    <div id="commuteModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="commuteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[420px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
         <div class="flex items-center justify-between">
           <div>
@@ -2052,7 +2081,7 @@
     </div>
 
     <!-- MODAL: FAVORITE STOP NAME & PERSONAL NOTE PROMPT -->
-    <div id="favStopModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
+    <div id="favStopModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[410px] surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -2215,10 +2244,19 @@
     // =========================================================================
     // 2. HELPERS + UNIVERSAL EGO SCHEDULE PARSER
     // =========================================================================
+    let _decTxt = null;
     function decodeEntitiesClient(s) {
-      const txt = document.createElement('textarea');
-      txt.innerHTML = String(s ?? '');
-      return txt.value;
+      const str = String(s ?? '');
+      if (str.indexOf('&') === -1) return str;
+      if (!_decTxt) _decTxt = document.createElement('textarea');
+      _decTxt.innerHTML = str;
+      return _decTxt.value;
+    }
+
+    function cleanStopName(raw, code) {
+      let n = decodeEntitiesClient(raw).replace(/\uFFFD/g, '').replace(/\s+/g, ' ').trim();
+      if (!n) return code ? `DURAK ${code}` : '';
+      return n.toLocaleUpperCase('tr-TR');
     }
 
     function escHtml(s) {
@@ -2789,6 +2827,10 @@
 
       if (state.weatherTip) tip = `${tip} • ${state.weatherTip}`;
 
+      const _skyKey = `${sky}|${skyLbl}|${greeting}|${tip}`;
+      if (syncSkyByAnkaraTime._k === _skyKey) return;
+      syncSkyByAnkaraTime._k = _skyKey;
+
       const changed = state.sky !== sky;
       state.sky = sky;
       if (document.documentElement.dataset.sky !== sky) document.documentElement.dataset.sky = sky;
@@ -3024,7 +3066,12 @@
         if (!r.ok) return null;
         const d = await r.json();
         if (d && d.ok && Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lng))) {
-          return { lat: Number(d.lat), lng: Number(d.lng), name: d.name || '', address: d.address || '' };
+          return {
+            lat: Number(d.lat),
+            lng: Number(d.lng),
+            name: d.name ? cleanStopName(d.name, code) : '',
+            address: d.address ? decodeEntitiesClient(d.address).trim() : ''
+          };
         }
       } catch {}
       return null;
@@ -3047,9 +3094,9 @@
           const plateLabel = item.rawPlate && item.fleetNo && item.fleetNo !== '-' ? `Kapı ${item.fleetNo} • ${item.rawPlate}` : (item.plate || item.fleetNo || 'EGO');
           return {
             key: `live-${item.routeNo}-${item.fleetNo || idx}-${isLive ? 'L' : 'P'}-${idx}`,
-            routeNo: item.routeNo, routeName: item.routeName, busTypeKey: meta.busTypeKey, busType: BUS_TYPES[meta.busTypeKey],
+            routeNo: item.routeNo, routeName: decodeEntitiesClient(item.routeName || ''), busTypeKey: meta.busTypeKey, busType: BUS_TYPES[meta.busTypeKey],
             ageLabel: meta.ageLabel, rawSecLeft, secLeft: rawSecLeft !== null ? rawSecLeft : 9999,
-            isLive, sureText: item.sureText || '',
+            isLive, sureText: decodeEntitiesClient(item.sureText || ''),
             stopsAway: isLive ? Math.max(0, Math.ceil(rawSecLeft / 120)) : null,
             currentLabel: isLive ? `Canlı GPS • ${item.sureText || Math.ceil(rawSecLeft / 60) + ' dk'}` : `Planlı: ${item.sureText || 'Tarife'}`,
             fleetNo: item.fleetNo || '', plate: plateLabel,
@@ -3061,8 +3108,15 @@
         const cur = EGO_STOPS.find(s => s.code === code);
         if (cur) {
           let dirty = false;
-          if (data.stopName && cur.name.startsWith('DURAK ')) { cur.name = String(data.stopName).toLocaleUpperCase('tr-TR'); dirty = true; }
-          if (data.stopAddress && cur.address === 'Ankara') { cur.address = String(data.stopAddress); dirty = true; }
+          const needsName = !cur.name || cur.name.startsWith('DURAK ') || cur.name === code || /&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(cur.name);
+          if (data.stopName && needsName) {
+            const cleaned = cleanStopName(data.stopName, code);
+            if (cleaned && cleaned !== cur.name) { cur.name = cleaned; dirty = true; }
+          }
+          if (data.stopAddress && (!cur.address || cur.address === 'Ankara')) {
+            const cleanedAddr = decodeEntitiesClient(data.stopAddress).trim();
+            if (cleanedAddr) { cur.address = cleanedAddr; dirty = true; }
+          }
           if (Number.isFinite(Number(data.stopLat)) && Number.isFinite(Number(data.stopLng)) && Math.abs(Number(data.stopLat)) > 35) {
             const newLat = Number(data.stopLat), newLng = Number(data.stopLng);
             const coordsChanged = !cur.hasExactCoords || Math.abs(cur.lat - newLat) > 0.0002 || Math.abs(cur.lng - newLng) > 0.0002;
@@ -3071,16 +3125,24 @@
           } else if (!cur.hasExactCoords) {
             const g = resolveKnownStopCoords(code);
             if (g) { cur.lat = g.lat; cur.lng = g.lng; cur.hasExactCoords = true; dirty = true; if (!egoMapUserLocked) lastEgoFitKey = ''; }
-            else {
-              fetchStopGeoRemote(code).then(rg => {
-                if (rg) {
-                  cur.lat = rg.lat; cur.lng = rg.lng; cur.hasExactCoords = true;
-                  if (rg.name && cur.name.startsWith('DURAK ')) cur.name = rg.name.toLocaleUpperCase('tr-TR');
-                  if (rg.address && cur.address === 'Ankara') cur.address = rg.address;
-                  saveStops(); if (!egoMapUserLocked) lastEgoFitKey = ''; if (state.mode === 'ego') renderEgoView();
-                }
-              });
-            }
+          }
+          const stillNeedsName = !cur.name || cur.name.startsWith('DURAK ') || cur.name === code;
+          if (!cur.hasExactCoords || stillNeedsName) {
+            fetchStopGeoRemote(code).then(rg => {
+              if (!rg) return;
+              let remoteDirty = false;
+              if (!cur.hasExactCoords && Number.isFinite(rg.lat) && Number.isFinite(rg.lng)) {
+                cur.lat = rg.lat; cur.lng = rg.lng; cur.hasExactCoords = true; remoteDirty = true;
+                if (!egoMapUserLocked) lastEgoFitKey = '';
+              }
+              if (rg.name && (!cur.name || cur.name.startsWith('DURAK ') || cur.name === code)) {
+                cur.name = rg.name; remoteDirty = true;
+              }
+              if (rg.address && (!cur.address || cur.address === 'Ankara')) {
+                cur.address = rg.address; remoteDirty = true;
+              }
+              if (remoteDirty) { saveStops(); if (state.mode === 'ego') renderEgoView(); }
+            });
           }
           if (state.liveBuses.length) {
             const found = [...new Set(state.liveBuses.map(b => b.routeNo).filter(Boolean))];
@@ -3119,12 +3181,14 @@
       const officialGeo = resolveKnownStopCoords(code);
       const resolvedLat = officialGeo ? officialGeo.lat : knownLat;
       const resolvedLng = officialGeo ? officialGeo.lng : knownLng;
+      const cleanedKnown = knownName ? cleanStopName(knownName, code) : '';
+      const cleanedAddr = knownAddr ? decodeEntitiesClient(knownAddr).trim() : '';
       let st = EGO_STOPS.find(s => s.code === code);
       if (!st) {
         st = {
           code,
-          name: (knownName || (landmark ? landmark.name : `DURAK ${code}`)).toLocaleUpperCase('tr-TR'),
-          address: knownAddr || (landmark ? landmark.address : 'Ankara'),
+          name: cleanedKnown || (landmark ? cleanStopName(landmark.name, code) : `DURAK ${code}`),
+          address: cleanedAddr || (landmark ? landmark.address : 'Ankara'),
           lat: resolvedLat ?? 39.9208,
           lng: resolvedLng ?? 32.8541,
           hasExactCoords: Boolean(resolvedLat !== null && resolvedLng !== null),
@@ -3134,8 +3198,10 @@
         saveStops();
       } else {
         let dirty = false;
-        if (knownName && st.name.startsWith('DURAK ')) { st.name = knownName.toLocaleUpperCase('tr-TR'); dirty = true; }
-        if (knownAddr && st.address === 'Ankara') { st.address = knownAddr; dirty = true; }
+        const fixedCur = st.name ? cleanStopName(st.name, code) : '';
+        if (fixedCur && fixedCur !== st.name) { st.name = fixedCur; dirty = true; }
+        if (cleanedKnown && (!st.name || st.name.startsWith('DURAK '))) { st.name = cleanedKnown; dirty = true; }
+        if (cleanedAddr && (!st.address || st.address === 'Ankara')) { st.address = cleanedAddr; dirty = true; }
         if (resolvedLat !== null && resolvedLng !== null && (!st.hasExactCoords || (code !== '11618' && Math.abs(st.lat - 39.9208) < 0.0003))) {
           st.lat = resolvedLat; st.lng = resolvedLng; st.hasExactCoords = true; dirty = true;
         }
@@ -3597,6 +3663,15 @@
       }
     }
 
+    function tickEgoMapEtaOnly(buses) {
+      const hat = state.egoMapOverlayRoute;
+      if (!hat) return;
+      const etaEl = document.getElementById('mapWinLiveEta');
+      if (!etaEl) return;
+      const eta = getLiveEtaForLine(hat, buses);
+      if (etaEl.textContent !== eta.text) etaEl.textContent = eta.text;
+    }
+
     function renderEgoLeaflet(stop, buses) {
       if (typeof L === 'undefined') return;
       const el = document.getElementById('egoLeafletMap');
@@ -3627,9 +3702,9 @@
           const moved = metersBetween(c.lat, c.lng, state.nearbyMapCenter.lat, state.nearbyMapCenter.lng).distM;
           btn.classList.toggle('hidden', moved <= 350);
         });
+        setTimeout(() => { if (egoMap) egoMap.invalidateSize(); }, 90);
+        setTimeout(() => { if (egoMap) egoMap.invalidateSize(); }, 280);
       }
-      setTimeout(() => { if (egoMap) egoMap.invalidateSize(); }, 90);
-      setTimeout(() => { if (egoMap) egoMap.invalidateSize(); }, 280);
 
       // Update slim 1-line stop bar (only shown when a stop is active & no route overlay is open)
       const cBar = document.getElementById('egoStopCompactBar');
@@ -3982,7 +4057,7 @@
       if (rib.dataset.key !== ribKey) {
         rib.dataset.key = ribKey;
         rib.innerHTML = favs.map(s =>
-          `<button type="button" data-ego-fav="${escHtml(s.code)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 transition ${stop && s.code === stop.code ? 'btn-accent' : 'surface-sub text-sub'}">${escHtml(s.code)} ${escHtml(s.name.slice(0, 14))}</button>`
+          `<button type="button" data-ego-fav="${escHtml(s.code)}" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 max-w-[180px] truncate transition ${stop && s.code === stop.code ? 'btn-accent' : 'surface-sub text-sub'}">★ ${escHtml(s.code)} ${escHtml(s.name.slice(0, 22))}</button>`
         ).join('');
       }
 
@@ -4001,78 +4076,90 @@
           const favList = EGO_STOPS.filter(s => s.fav);
           const recentList = EGO_STOPS.filter(s => !s.fav).slice(0, 6);
           const nbKey = state.nearbyLoading ? 'L' : state.nearbyStopsList.map(s => s.code).join(',');
-          const listStateKey = `empty|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
+          const listStateKey = `empty|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name + ':' + (s.note || '')).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
           if (box.dataset.renderKey !== listStateKey) {
             box.dataset.renderKey = listStateKey;
-            const nearbyHtml = `
-              <div class="surface-card rounded-2xl p-2.5 space-y-1.5 shadow-card">
-                <div class="flex items-center justify-between gap-2 px-0.5">
-                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-muted">📍 Yakınımdaki Duraklar</span>
-                  <button type="button" data-find-nearby-stops="1" class="px-2 py-1 rounded-lg badge-accent-soft text-[10.5px] font-extrabold shrink-0">${state.nearbyLoading ? 'Konum alınıyor...' : (state.nearbyStopsList.length ? '↻ Yenile' : 'Konumumu Bul')}</button>
+            const favHtml = `
+              <div class="surface-card rounded-2xl p-3 space-y-2.5 shadow-card" style="border-color:rgba(245,158,11,0.32);">
+                <div class="flex items-center justify-between px-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-amber-500 text-sm leading-none">★</span>
+                    <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-main">Favori Duraklarım</span>
+                  </div>
+                  <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">${favList.length}</span>
                 </div>
-                ${state.nearbyStopsList.length ? `<div class="space-y-1">${state.nearbyStopsList.map(ns => {
+                ${favList.length ? `<div class="space-y-2">
+                  ${favList.map(s => {
+                    const subInfo = (s.note && String(s.note).trim())
+                      ? `📝 ${String(s.note).trim()}`
+                      : ((s.address && s.address !== 'Ankara') ? s.address : '');
+                    return `
+                    <div class="px-3 py-2.5 rounded-2xl surface-sub flex items-center justify-between gap-2.5">
+                      <button type="button" data-pick-saved="${escHtml(s.code)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                        <span class="px-2 py-1 rounded-xl btn-accent text-[11px] font-black shrink-0 tabular-nums">${escHtml(s.code)}</span>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[13.5px] font-extrabold text-main leading-snug break-words">${escHtml(s.name)}</div>
+                          ${subInfo ? `<div class="text-[11px] font-semibold text-muted mt-0.5 leading-snug truncate">${escHtml(subInfo)}</div>` : ''}
+                        </div>
+                      </button>
+                      <button type="button" data-unfav-inline="${escHtml(s.code)}" title="Favoriden çıkar" class="w-8 h-8 rounded-xl surface-card text-muted text-xs font-bold shrink-0 flex items-center justify-center">✕</button>
+                    </div>`;
+                  }).join('')}
+                </div>` : `<div class="px-3 py-2.5 rounded-xl surface-sub text-[11.5px] font-medium text-muted">Henüz favori durak yok. Bir durak açıp üstteki <strong class="text-amber-600 dark:text-amber-400">★</strong> simgesine dokunarak buraya sabitleyebilirsiniz.</div>`}
+              </div>`;
+
+            const nearbyHtml = `
+              <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
+                <div class="flex items-center justify-between gap-2 px-0.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">📍 Yakınımdaki Duraklar</span>
+                  <button type="button" data-find-nearby-stops="1" class="px-2.5 py-1 rounded-lg badge-accent-soft text-[11px] font-extrabold shrink-0">${state.nearbyLoading ? 'Konum alınıyor...' : (state.nearbyStopsList.length ? '↻ Yenile' : 'Konumumu Bul')}</button>
+                </div>
+                ${state.nearbyStopsList.length ? `<div class="space-y-1.5">${state.nearbyStopsList.map(ns => {
                   const compass = getCompassTr(ns.dx, ns.dy);
-                  return `<button type="button" data-pick-saved="${escHtml(ns.code)}" class="w-full px-2.5 py-1.5 rounded-xl surface-sub flex items-center justify-between gap-2 text-left transition">
+                  return `<button type="button" data-pick-saved="${escHtml(ns.code)}" class="w-full px-3 py-2 rounded-xl surface-sub flex items-center justify-between gap-2 text-left transition">
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="px-1.5 py-0.5 rounded-md surface-card text-main border text-[10.5px] font-black shrink-0 tabular-nums" style="border-color:var(--border-strong)">${escHtml(ns.code)}</span>
-                      <span class="text-xs font-bold text-main truncate">${escHtml(ns.name)}</span>
+                      <span class="px-2 py-0.5 rounded-lg surface-card text-main border text-[11px] font-black shrink-0 tabular-nums" style="border-color:var(--border-strong)">${escHtml(ns.code)}</span>
+                      <span class="text-[12.5px] font-bold text-main leading-snug break-words">${escHtml(ns.name)}</span>
                     </div>
                     <span class="text-[10.5px] font-extrabold shrink-0 tabular-nums" style="color:var(--accent-text)">${Math.round(ns.distM)} m • ${escHtml(compass)}</span>
                   </button>`;
-                }).join('')}</div>` : `<div class="text-[10.5px] text-muted px-0.5">Durak no bilmeden etrafınızdaki en yakın 5 durağı tek dokunuşla listeleyin.</div>`}
+                }).join('')}</div>` : `<div class="text-[11px] text-muted px-0.5">Durak no bilmeden etrafınızdaki en yakın 5 durağı tek dokunuşla listeleyin.</div>`}
               </div>`;
-            const favHtml = favList.length ? `
-              <div class="surface-card rounded-2xl p-2.5 space-y-1.5 shadow-card">
-                <div class="flex items-center justify-between px-0.5">
-                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-muted">★ Favori Duraklarım</span>
-                  <span class="text-[10px] font-bold text-muted">${favList.length}</span>
-                </div>
-                <div class="space-y-1">
-                  ${favList.map(s => `
-                    <div class="px-2.5 py-1.5 rounded-xl surface-sub flex items-center justify-between gap-2">
-                      <button type="button" data-pick-saved="${escHtml(s.code)}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
-                        <span class="px-1.5 py-0.5 rounded-md btn-accent text-[10.5px] font-black shrink-0 tabular-nums">★ ${escHtml(s.code)}</span>
-                        <span class="text-xs font-extrabold text-main truncate">${escHtml(s.name)}</span>
-                      </button>
-                      <button type="button" data-unfav-inline="${escHtml(s.code)}" title="Favoriden çıkar" class="w-6 h-6 rounded-lg surface-card text-muted text-[11px] font-bold shrink-0 flex items-center justify-center">✕</button>
-                    </div>`).join('')}
-                </div>
-              </div>` : '';
 
             const recentHtml = recentList.length ? `
-              <div class="surface-card rounded-2xl p-2.5 space-y-1.5 shadow-card">
+              <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
                 <div class="flex items-center justify-between px-0.5">
-                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-muted">🕒 Son Sorgulananlar</span>
-                  <button type="button" data-clear-recent="1" class="text-[10.5px] font-bold text-rose-500 px-1.5 py-0.5 rounded-lg">Temizle</button>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">🕒 Son Sorgulananlar</span>
+                  <button type="button" data-clear-recent="1" class="text-[11px] font-bold text-rose-500 px-1.5 py-0.5 rounded-lg">Temizle</button>
                 </div>
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   ${recentList.map(s => `
-                    <div class="px-2.5 py-1.5 rounded-xl surface-sub flex items-center justify-between gap-1.5">
+                    <div class="px-3 py-2 rounded-xl surface-sub flex items-center justify-between gap-2">
                       <button type="button" data-pick-saved="${escHtml(s.code)}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
-                        <span class="px-1.5 py-0.5 rounded-md surface-card text-main border text-[10.5px] font-black shrink-0 tabular-nums" style="border-color:var(--border-strong)">${escHtml(s.code)}</span>
-                        <span class="text-xs font-bold text-main truncate">${escHtml(s.name)}</span>
+                        <span class="px-2 py-0.5 rounded-lg surface-card text-main border text-[11px] font-black shrink-0 tabular-nums" style="border-color:var(--border-strong)">${escHtml(s.code)}</span>
+                        <span class="text-[12.5px] font-bold text-main leading-snug break-words">${escHtml(s.name)}</span>
                       </button>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-fav-saved="${escHtml(s.code)}" title="Favorilere ekle" class="w-6 h-6 rounded-lg badge-accent-soft text-[11px] font-black flex items-center justify-center">★</button>
-                        <button type="button" data-del-saved="${escHtml(s.code)}" title="Sil" class="w-6 h-6 rounded-lg surface-card text-rose-500 text-[11px] font-bold flex items-center justify-center">✕</button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-fav-saved="${escHtml(s.code)}" title="Favorilere ekle" class="w-7 h-7 rounded-lg badge-accent-soft text-[11px] font-black flex items-center justify-center">★</button>
+                        <button type="button" data-del-saved="${escHtml(s.code)}" title="Sil" class="w-7 h-7 rounded-lg surface-card text-rose-500 text-[11px] font-bold flex items-center justify-center">✕</button>
                       </div>
                     </div>`).join('')}
                 </div>
               </div>` : '';
 
             const landmarkHtml = `
-              <div class="surface-card rounded-2xl p-2.5 space-y-1.5 shadow-card">
-                <div class="px-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-muted">📍 Merkezi Ankara Durakları</div>
+              <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
+                <div class="px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-muted">📍 Merkezi Ankara Durakları</div>
                 <div class="grid grid-cols-2 gap-1.5">
                   ${ANKARA_LANDMARKS.map(l => `
-                    <button type="button" data-pick-landmark="${l.code}" class="px-2.5 py-1.5 rounded-xl surface-sub text-left transition active:scale-[0.98]">
-                      <div class="text-[10px] font-black tabular-nums leading-tight" style="color:var(--accent-text)">${l.code}</div>
-                      <div class="text-[11.5px] font-extrabold text-main truncate leading-tight">${escHtml(l.name)}</div>
+                    <button type="button" data-pick-landmark="${l.code}" class="px-2.5 py-2 rounded-xl surface-sub text-left transition">
+                      <div class="text-[10.5px] font-black tabular-nums leading-tight" style="color:var(--accent-text)">${l.code}</div>
+                      <div class="text-[12px] font-extrabold text-main truncate leading-tight mt-0.5">${escHtml(l.name)}</div>
                     </button>`).join('')}
                 </div>
               </div>`;
 
-            box.innerHTML = nearbyHtml + favHtml + recentHtml + landmarkHtml;
+            box.innerHTML = favHtml + nearbyHtml + recentHtml + landmarkHtml;
           }
         } else if (state.proxyUrl && state.liveLoading) {
           box.dataset.renderKey = 'loading';
@@ -7385,8 +7472,9 @@
       }
       if (/^\d{1,3}(?:-\d)?$/.test(q)) {
         switchAppMode('ego');
-        const li = document.getElementById('egoTopLineInput');
-        if (li) { li.value = q.toUpperCase(); document.getElementById('egoTopLineForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+        switchEgoTab('routes', true);
+        const li = document.getElementById('egoLineInput');
+        if (li) { li.value = q.toUpperCase(); document.getElementById('egoLineSearchForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
         return;
       }
       const ql = q.toLocaleLowerCase('tr-TR');
@@ -7398,8 +7486,175 @@
       }
       if (digits.length >= 4) { selectEgoStop(digits.slice(0, 5)); switchAppMode('ego'); switchEgoTab('stop', true); return; }
       switchAppMode('ego');
-      const li = document.getElementById('egoTopLineInput');
-      if (li) { li.value = q.toUpperCase(); document.getElementById('egoTopLineForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+      switchEgoTab('routes', true);
+      const li = document.getElementById('egoLineInput');
+      if (li) { li.value = q.toUpperCase(); document.getElementById('egoLineSearchForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+    }
+
+    // =========================================================================
+    // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
+    // =========================================================================
+    const APP_VERSION = '5.8';
+    const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
+    const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
+    const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
+    let _availableUpdate = null;
+    let _updateChecking = false;
+
+    function getInstalledAppVersion() {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
+          const v = String(window.AndroidBridge.getAppVersion() || '').trim();
+          if (v) return v.replace(/^v/i, '');
+        }
+      } catch {}
+      return APP_VERSION;
+    }
+
+    function compareSemver(a, b) {
+      const pa = String(a || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+      const pb = String(b || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const da = pa[i] || 0, db = pb[i] || 0;
+        if (da !== db) return da > db ? 1 : -1;
+      }
+      return 0;
+    }
+
+    function setUpdateUI({ statusText = '', showInstall = false, progress = null, bannerShow = false, versionLabel = '' } = {}) {
+      const verEl = document.getElementById('updateVersionLabel');
+      if (verEl) verEl.textContent = `v${getInstalledAppVersion()}`;
+      const stEl = document.getElementById('updateStatusText');
+      if (stEl && statusText) stEl.textContent = statusText;
+      const instBtn = document.getElementById('installUpdateBtn');
+      if (instBtn) {
+        instBtn.classList.toggle('hidden', !showInstall);
+        if (showInstall && versionLabel) instBtn.textContent = `v${versionLabel} İndir & Kur`;
+      }
+      const pWrap = document.getElementById('updateProgressWrap');
+      const pBar = document.getElementById('updateProgressBar');
+      if (pWrap && pBar) {
+        const showProg = typeof progress === 'number';
+        pWrap.classList.toggle('hidden', !showProg);
+        if (showProg) pBar.style.width = `${Math.max(4, Math.min(100, progress))}%`;
+      }
+      const banner = document.getElementById('homeUpdateBanner');
+      const bTxt = document.getElementById('homeUpdateText');
+      if (banner) {
+        banner.classList.toggle('hidden', !bannerShow);
+        if (bannerShow && bTxt && versionLabel) bTxt.textContent = `Yeni sürüm v${versionLabel} hazır`;
+      }
+    }
+
+    window.__auOnUpdateStatus = function(status, pct, message) {
+      const btn = document.getElementById('installUpdateBtn');
+      if (status === 'downloading') {
+        if (btn) btn.disabled = true;
+        setUpdateUI({ statusText: message || `İndiriliyor... %${pct}`, showInstall: true, progress: Number(pct) || 0, bannerShow: false });
+      } else if (status === 'installing') {
+        if (btn) btn.disabled = false;
+        setUpdateUI({ statusText: message || 'Kurulum ekranı açılıyor...', showInstall: true, progress: 100, bannerShow: false });
+        showToast('Kurulum ekranı açılıyor...');
+      } else if (status === 'permission') {
+        if (btn) btn.disabled = false;
+        setUpdateUI({ statusText: message || 'Bilinmeyen uygulama yükleme iznini açın.', showInstall: true, progress: null });
+        showToast('Yükleme iznini açıp tekrar deneyin.');
+      } else if (status === 'error') {
+        if (btn) btn.disabled = false;
+        setUpdateUI({ statusText: message || 'Güncelleme başarısız.', showInstall: Boolean(_availableUpdate), progress: null });
+        showToast(message || 'Güncelleme indirilemedi.');
+      }
+    };
+
+    async function checkForAppUpdate(silent = false) {
+      if (_updateChecking) return;
+      _updateChecking = true;
+      const curVer = getInstalledAppVersion();
+      if (!silent) setUpdateUI({ statusText: 'Kontrol ediliyor...', showInstall: false, progress: null });
+      try {
+        const resp = await fetch(UPDATE_CHECK_URL, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rel = await resp.json();
+        const tag = String(rel.tag_name || '').trim();
+        const latestVer = tag.replace(/^v/i, '');
+        const apkAsset = Array.isArray(rel.assets) ? rel.assets.find(a => /\.apk$/i.test(a.name || '')) : null;
+        try { localStorage.setItem(UPDATE_LAST_CHECK_KEY, String(Date.now())); } catch {}
+
+        if (latestVer && compareSemver(latestVer, curVer) > 0 && apkAsset && apkAsset.browser_download_url) {
+          _availableUpdate = {
+            tag,
+            version: latestVer,
+            name: rel.name || tag,
+            url: apkAsset.browser_download_url,
+            sizeMb: apkAsset.size ? (apkAsset.size / (1024 * 1024)).toFixed(1) : '',
+            pageUrl: rel.html_url || `https://github.com/dorukx1/ego/releases/tag/${tag}`
+          };
+          let dismissedTag = '';
+          try { dismissedTag = localStorage.getItem(UPDATE_DISMISSED_KEY) || ''; } catch {}
+          const showBanner = isAndroidApp() && dismissedTag !== tag;
+          const sizeInfo = _availableUpdate.sizeMb ? ` (${_availableUpdate.sizeMb} MB)` : '';
+          setUpdateUI({
+            statusText: `Yeni sürüm bulundu: v${latestVer}${sizeInfo} — verileriniz korunur.`,
+            showInstall: true,
+            progress: null,
+            bannerShow: showBanner,
+            versionLabel: latestVer
+          });
+          if (!silent) showToast(`Yeni sürüm v${latestVer} mevcut!`);
+        } else {
+          _availableUpdate = null;
+          setUpdateUI({
+            statusText: `Güncel sürümü kullanıyorsunuz (v${curVer}).`,
+            showInstall: false,
+            progress: null,
+            bannerShow: false
+          });
+          if (!silent) showToast('Uygulama güncel ✓');
+        }
+      } catch {
+        if (!silent) {
+          setUpdateUI({ statusText: 'Güncelleme kontrol edilemedi. İnternet bağlantısını kontrol edin.', showInstall: false, progress: null });
+          showToast('Güncelleme sunucusuna ulaşılamadı.');
+        }
+      } finally {
+        _updateChecking = false;
+      }
+    }
+
+    function startInAppUpdate() {
+      if (!_availableUpdate) { checkForAppUpdate(false); return; }
+      if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallApk === 'function') {
+        try {
+          hapticTap('light');
+          window.AndroidBridge.downloadAndInstallApk(_availableUpdate.url, _availableUpdate.version);
+          return;
+        } catch {}
+      }
+      openExternalMapUrl(_availableUpdate.pageUrl || _availableUpdate.url);
+    }
+
+    function initAppUpdater() {
+      const verEl = document.getElementById('updateVersionLabel');
+      if (verEl) verEl.textContent = `v${getInstalledAppVersion()}`;
+      document.getElementById('checkUpdateBtn')?.addEventListener('click', () => checkForAppUpdate(false));
+      document.getElementById('installUpdateBtn')?.addEventListener('click', startInAppUpdate);
+      document.getElementById('homeUpdateInstallBtn')?.addEventListener('click', () => {
+        if (_availableUpdate) startInAppUpdate();
+      });
+      document.getElementById('homeUpdateDismissBtn')?.addEventListener('click', () => {
+        document.getElementById('homeUpdateBanner')?.classList.add('hidden');
+        if (_availableUpdate?.tag) {
+          try { localStorage.setItem(UPDATE_DISMISSED_KEY, _availableUpdate.tag); } catch {}
+        }
+      });
+      if (isAndroidApp()) {
+        let lastTs = 0;
+        try { lastTs = Number(localStorage.getItem(UPDATE_LAST_CHECK_KEY) || 0); } catch {}
+        if (Date.now() - lastTs > 6 * 3600 * 1000) {
+          setTimeout(() => checkForAppUpdate(true), 3500);
+        }
+      }
     }
 
     // =========================================================================
@@ -7853,7 +8108,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.7', exportedAt: new Date().toISOString(),
+          version: '5.8', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
@@ -7931,20 +8186,16 @@
       document.querySelectorAll('.ego-nav-btn').forEach(b => b.addEventListener('click', () => switchEgoTab(b.dataset.egoTab)));
       document.getElementById('egoStopSearchForm').addEventListener('submit', e => { e.preventDefault(); selectEgoStop(document.getElementById('egoStopInput').value); switchEgoTab('stop'); });
 
-      // Top Side-by-Side Hat Sorgulama (next to Durak Sorgulama)
-      const topLineIn = document.getElementById('egoTopLineInput'), topLineSug = document.getElementById('egoTopLineSuggestBox');
-      let _topLineTimer = null;
+      // Open Hat & Saatler screen directly on a specific line
       function openEgoLineDirectly(rawLine, subTab = 'times') {
         const v = String(rawLine || '').trim().toUpperCase();
         if (!v) { showToast('Lütfen hat numarası girin (örn. 413).'); return; }
-        topLineSug.classList.add('hidden');
         document.getElementById('egoLineSuggestBox')?.classList.add('hidden');
         state.egoRouteNo = v;
         state.egoRouteSub = subTab;
         state.egoRouteDay = getTodayEgoDayKey();
         state.egoRouteSelectedNote = '';
         state.egoRouteStopFilter = '';
-        topLineIn.value = v;
         const mainLineIn = document.getElementById('egoLineInput'); if (mainLineIn) mainLineIn.value = v;
         document.querySelectorAll('.ego-rsub-btn').forEach(b => {
           b.className = b.dataset.routeSub === subTab ? 'ego-rsub-btn py-2 rounded-lg text-[11px] font-bold seg-active' : 'ego-rsub-btn py-2 rounded-lg text-[11px] font-bold seg-idle';
@@ -7953,40 +8204,6 @@
         switchEgoTab('routes');
         if (alreadyCached && state.proxyUrl) fetchEgoRouteData(v);
       }
-      document.getElementById('egoTopLineForm').addEventListener('submit', e => {
-        e.preventDefault();
-        openEgoLineDirectly(topLineIn.value, 'times');
-      });
-      topLineIn.addEventListener('input', () => {
-        const q = topLineIn.value.trim();
-        clearTimeout(_topLineTimer);
-        if (!q) { topLineSug.classList.add('hidden'); return; }
-        const ql = q.toLocaleLowerCase('tr-TR');
-        const curSt = getCurrentEgoStop();
-        const localPool = [...new Set([...(curSt?.routes || []), ...Object.keys(ROUTES_DB)])]
-          .filter(code => code.toLocaleLowerCase('tr-TR').includes(ql) || (ROUTES_DB[code]?.name || '').toLocaleLowerCase('tr-TR').includes(ql))
-          .slice(0, 8)
-          .map(code => ({ code, label: ROUTES_DB[code] ? `${code} - ${ROUTES_DB[code].name}` : code }));
-        if (localPool.length) {
-          topLineSug.innerHTML = localPool.map(l => `<button type="button" data-top-suggest="${escHtml(l.code)}" class="px-2.5 py-1 rounded-lg surface-sub text-[10.5px] font-bold text-main">${escHtml(l.label)}</button>`).join('');
-          topLineSug.classList.remove('hidden');
-        }
-        if (!state.proxyUrl) return;
-        _topLineTimer = setTimeout(async () => {
-          try {
-            const r = await fetch(`${state.proxyUrl}/api/lines?q=${encodeURIComponent(q)}`);
-            if (!r.ok) return;
-            const d = await r.json();
-            if (!d.ok || !d.lines?.length) return;
-            topLineSug.innerHTML = d.lines.slice(0, 10).map(l => `<button type="button" data-top-suggest="${escHtml(l.code)}" class="px-2.5 py-1 rounded-lg surface-sub text-[10.5px] font-bold text-main">${escHtml(l.label || l.code)}</button>`).join('');
-            topLineSug.classList.remove('hidden');
-          } catch {}
-        }, 280);
-      });
-      topLineSug.addEventListener('click', e => {
-        const b = e.target.closest('[data-top-suggest]');
-        if (b) openEgoLineDirectly(b.dataset.topSuggest, 'times');
-      });
       let _favModalTargetCode = '', _favModalMode = 'fav'; // 'fav' | 'rename'
       function openFavStopPrompt(stopObj, mode = 'fav') {
         if (!stopObj) { showToast('Önce bir durak sorgulayın.'); return; }
@@ -8421,21 +8638,34 @@
         }, () => showToast('Konum izni alınamadı.'));
       });
 
-      // EGO Route Autocomplete (fetchEgoRouteData is defined at top-level)
+      // EGO Route Autocomplete (dedicated Hat Ara screen)
       const lineInputEl = document.getElementById('egoLineInput'), lineSuggestEl = document.getElementById('egoLineSuggestBox');
       lineInputEl.addEventListener('input', () => {
         const q = lineInputEl.value.trim(); clearTimeout(_lineSuggestTimer);
-        if (!q || !state.proxyUrl) { lineSuggestEl.classList.add('hidden'); return; }
+        if (!q) { lineSuggestEl.classList.add('hidden'); return; }
+        const ql = q.toLocaleLowerCase('tr-TR');
+        const curSt = getCurrentEgoStop();
+        const localPool = [...new Set([...(curSt?.routes || []), ...Object.keys(ROUTES_DB)])]
+          .filter(code => code.toLocaleLowerCase('tr-TR').includes(ql) || (ROUTES_DB[code]?.name || '').toLocaleLowerCase('tr-TR').includes(ql))
+          .slice(0, 8)
+          .map(code => ({ code, label: ROUTES_DB[code] ? `${code} - ${ROUTES_DB[code].name}` : code }));
+        if (localPool.length) {
+          lineSuggestEl.innerHTML = localPool.map(l => `<button type="button" data-suggest-line="${escHtml(l.code)}" class="px-2.5 py-1.5 rounded-xl surface-sub text-[11px] font-bold text-main">${escHtml(l.label)}</button>`).join('');
+          lineSuggestEl.classList.remove('hidden');
+        } else if (!state.proxyUrl) {
+          lineSuggestEl.classList.add('hidden');
+        }
+        if (!state.proxyUrl) return;
         _lineSuggestTimer = setTimeout(async () => {
           try {
             const res = await fetch(`${state.proxyUrl}/api/lines?q=${encodeURIComponent(q)}`);
-            if (!res.ok) { lineSuggestEl.classList.add('hidden'); return; }
+            if (!res.ok) return;
             const d = await res.json();
-            if (!d.ok || !d.lines?.length) { lineSuggestEl.classList.add('hidden'); return; }
-            lineSuggestEl.innerHTML = d.lines.slice(0, 12).map(l => `<button type="button" data-suggest-line="${escHtml(l.code)}" class="px-2.5 py-1 rounded-lg surface-sub text-[10.5px] font-bold text-main">${escHtml(l.label || l.code)}</button>`).join('');
+            if (!d.ok || !d.lines?.length) return;
+            lineSuggestEl.innerHTML = d.lines.slice(0, 12).map(l => `<button type="button" data-suggest-line="${escHtml(l.code)}" class="px-2.5 py-1.5 rounded-xl surface-sub text-[11px] font-bold text-main">${escHtml(l.label || l.code)}</button>`).join('');
             lineSuggestEl.classList.remove('hidden');
-          } catch { lineSuggestEl.classList.add('hidden'); }
-        }, 300);
+          } catch {}
+        }, 280);
       });
       lineSuggestEl.addEventListener('click', e => {
         const b = e.target.closest('[data-suggest-line]'); if (!b) return;
@@ -8592,11 +8822,19 @@
       document.getElementById('schedDirKBtn').addEventListener('click', () => { state.railSchedDirByLine[state.railLine] = 1; renderTrainView(); });
       document.getElementById('schedDirSBtn').addEventListener('click', () => { state.railSchedDirByLine[state.railLine] = 0; renderTrainView(); });
 
-      // Master 1-second zero-flicker ticker
+      // Master 1-second zero-flicker ticker (optimized: zero Leaflet rebuilds per tick!)
+      let _lastClockStr = '';
       function tickSecond() {
+        if (document.hidden && !state.alarm) return;
         const t = getAnkaraTimeParts(), secOfDay = t.h * 3600 + t.m * 60 + t.s, nowMin = t.h * 60 + t.m + t.s / 60;
-        document.getElementById('clockDisplay').textContent = formatClock(secOfDay);
+        const clk = formatClock(secOfDay);
+        if (clk !== _lastClockStr) {
+          _lastClockStr = clk;
+          const clkEl = document.getElementById('clockDisplay');
+          if (clkEl) clkEl.textContent = clk;
+        }
         syncSkyByAnkaraTime(); updateGlobalAlarmLoop();
+        if (document.hidden) return;
         if (!document.getElementById('busGameModal')?.classList.contains('hidden')) updateGameTrackerHud();
         if (state.mode === 'home') updateHomeTrainPreview();
         else if (state.mode === 'ego') {
@@ -8606,13 +8844,15 @@
             if (stop) tickEgoHeroStage(stop, buses);
             if (stop && buses.length && !(state.proxyUrl && (state.liveLoading || state.liveError))) tickEgoBusCardsInPlace(getFilteredEgoBuses(buses));
           } else if (state.egoTab === 'map') {
-            if (state.egoMapSub === 'road') tickEgoRoadStage(stop, buses); else renderEgoLeaflet(stop, buses);
+            if (state.egoMapSub === 'road') tickEgoRoadStage(stop, buses);
+            else tickEgoMapEtaOnly(buses);
           } else if (state.egoTab === 'go') {
             const p = state.goPlans[state.goSelectedIdx];
             const el = document.getElementById('goMiniLiveEta');
             if (p && el && p.liveSecBase !== null) {
               const rem = Math.max(0, p.liveSecBase - Math.floor((Date.now() - (p.liveFetchedMs || Date.now())) / 1000));
-              el.textContent = rem <= 20 ? '🟢 Durakta' : `🟢 ${formatCountdown(rem)} kaldı`;
+              const txt = rem <= 20 ? '🟢 Durakta' : `🟢 ${formatCountdown(rem)} kaldı`;
+              if (el.textContent !== txt) el.textContent = txt;
             }
           }
         } else if (state.mode === 'train') {
@@ -8628,6 +8868,7 @@
       if (window._auTick) clearInterval(window._auTick); window._auTick = setInterval(tickSecond, 1000);
       if (window._auEgoPoll) clearInterval(window._auEgoPoll);
       window._auEgoPoll = setInterval(() => {
+        if (document.hidden && !state.alarm) return;
         if (!state.proxyUrl) return;
         if (state.egoStopCode && (state.mode === 'ego' || (state.alarm && state.alarm.type === 'ego'))) fetchLiveEgoStop(state.egoStopCode, true);
         if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live' && !state.egoMapOverlayRoute) {
@@ -8636,6 +8877,7 @@
         }
       }, 15000);
       initPullToRefresh();
+      initAppUpdater();
     });
   </script>
 </body>
