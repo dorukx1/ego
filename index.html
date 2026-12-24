@@ -870,7 +870,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div class="px-2.5 py-1.5 rounded-full surface-sub shrink-0 flex items-center gap-1.5" title="Canlı Ankara Saati">
+          <div class="hidden px-2.5 py-1.5 rounded-full surface-sub shrink-0 items-center gap-1.5" title="Canlı Ankara Saati">
             <span id="skyDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
             <span id="clockDisplay" class="text-[12px] font-bold tabular-nums text-main tracking-tight leading-none">--:--:--</span>
           </div>
@@ -908,10 +908,10 @@
     <!-- =================================================================== -->
     <!-- VIEW 1: CALM, ACTION-FIRST HOME SCREEN                              -->
     <!-- =================================================================== -->
-    <main id="view-home" class="view-enter flex-1 px-4 pt-4 pb-10 space-y-5">
+    <main id="view-home" class="view-enter flex-1 px-4 pt-3 pb-10 space-y-4">
       <!-- Calm 2-Line Greeting (No Floating Pills) -->
       <div class="px-0.5">
-        <div class="flex items-center gap-1.5 text-[11.5px] font-semibold text-muted flex-wrap">
+        <div class="hidden items-center gap-1.5 text-[11.5px] font-semibold text-muted flex-wrap">
           <span id="homeSkyIcon">☀️</span>
           <span id="homeSkyLabel">Gündüz • Ankara</span>
           <span>·</span>
@@ -960,7 +960,7 @@
           <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Ara</button>
         </form>
         <div id="homeSearchSuggestBox" class="hidden space-y-1 pt-1 border-t" style="border-color:var(--border)"></div>
-        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+        <div class="hidden items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
           <button id="homeNearbyStopsBtn" type="button" class="px-3 py-1.5 rounded-full badge-accent-soft text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
             <span>📍</span><span>Yakınım</span>
           </button>
@@ -1008,7 +1008,7 @@
             <span class="shrink-0">🏢</span><span id="commuteWorkLbl" class="truncate">İş / Okul</span>
           </button>
         </div>
-        <button id="commuteRouteBtn" type="button" title="Ev ↔ İş rotası" class="w-full h-9 rounded-xl badge-accent-soft text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition">
+        <button id="commuteRouteBtn" type="button" title="Ev ↔ İş rotası" class="hidden w-full h-9 rounded-xl badge-accent-soft text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition">
           <span>⇄</span><span>Ev – İş Arası Rota</span>
         </button>
       </section>
@@ -1748,7 +1748,7 @@
         <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.1</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.2</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -7494,7 +7494,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.1';
+    const APP_VERSION = '5.9.2';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8108,7 +8108,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.9.1', exportedAt: new Date().toISOString(),
+          version: '5.9.2', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
