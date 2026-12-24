@@ -184,10 +184,65 @@
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0.45; transform: translateY(4px); }
       to   { opacity: 1; transform: none; }
     }
-    .view-enter { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes tabSlideIn {
+      from { opacity: 0.55; transform: translateY(3px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes modalPanelIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+    .view-enter { animation: fadeSlideUp 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .tab-enter { animation: tabSlideIn 0.13s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .modal-backdrop-enter { animation: modalBackdropIn 0.13s ease-out; }
+    .modal-panel-enter { animation: modalPanelIn 0.16s cubic-bezier(0.2, 0.85, 0.25, 1); }
+
+    #ptrIndicator {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 38;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: opacity 140ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 120ms ease;
+    }
+    #ptrIndicator[data-state="ready"] {
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+    #ptrIndicator[data-state="ready"] #ptrIcon,
+    #ptrIndicator[data-state="loading"] #ptrIcon {
+      color: var(--accent-text);
+    }
+
+    button:not(:disabled):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out),
+    a.surface-card, a.badge-accent-soft {
+      transition: transform 95ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    button:not(:disabled):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out):active {
+      transform: scale(0.972);
+    }
+    button.surface-card:active { transform: scale(0.986); }
+    .nav-dock button:active { transform: scale(0.94); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-enter, .tab-enter, .modal-backdrop-enter, .modal-panel-enter { animation: none !important; }
+      button:active { transform: none !important; }
+    }
 
     .top-bar {
       background: var(--bar-bg);
@@ -830,6 +885,12 @@
       </div>
     </header>
 
+    <!-- PASSIVE PULL-TO-REFRESH INDICATOR -->
+    <div id="ptrIndicator" data-state="idle" class="surface-card shadow-card">
+      <span id="ptrIcon" class="inline-block font-black text-xs transition-transform duration-150">↓</span>
+      <span id="ptrText" class="text-[11px] font-extrabold text-main">Yenilemek için çekin</span>
+    </div>
+
     <!-- GLOBAL ACTIVE ALARM BAR -->
     <div id="globalAlarmBar" class="hidden px-4 pt-3 z-20">
       <div id="globalAlarmCard" class="rounded-2xl p-3 text-white shadow-lg flex items-center justify-between gap-2" style="background:var(--accent)">
@@ -1044,6 +1105,9 @@
                 <span id="egoStopCodePill" class="px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
+                <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="w-8 h-8 rounded-xl surface-sub text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                </button>
                 <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="w-8 h-8 rounded-xl surface-sub text-sub flex items-center justify-center transition">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                 </button>
@@ -1150,7 +1214,10 @@
                 <span class="text-rose-500 shrink-0">★</span>
                 <span id="egoStopCompactName" class="font-extrabold text-main truncate">Durak</span>
               </div>
-              <a id="egoStopWalkLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl badge-accent-soft text-[10.5px] font-extrabold shrink-0">🚶 Yol Tarifi</a>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a id="egoStopWalkLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl badge-accent-soft text-[10.5px] font-extrabold shrink-0">🚶 Yaya</a>
+                <a id="egoStopTransitLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10.5px] font-extrabold shrink-0">🗺️ G. Maps</a>
+              </div>
             </div>
           </div>
 
@@ -1203,7 +1270,11 @@
               <div class="flex items-center surface-input rounded-xl p-1 gap-1">
                 <span class="pl-2 text-[10px] font-black text-rose-600 dark:text-rose-400 shrink-0">NEREYE</span>
                 <input id="goToInput" type="text" autocomplete="off" placeholder="Yer, cadde, AVM, hastane, durak..." class="min-w-0 flex-1 bg-transparent px-1.5 py-1.5 text-xs font-bold text-main focus:outline-none" />
-                <button id="goPlanBtn" type="button" class="h-7 px-3 rounded-lg btn-accent text-[11px] font-extrabold shrink-0">Rota Bul</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button id="goPlanBtn" type="button" class="h-10 px-3 rounded-xl btn-accent text-[11.5px] font-extrabold flex items-center justify-center gap-1.5"><span>🧭</span><span>Uygulama İçi Rota</span></button>
+                <button id="goGoogleMapsBtn" type="button" class="h-10 px-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11.5px] font-extrabold flex items-center justify-center gap-1.5"><span>🗺️</span><span>Google Haritalar</span></button>
               </div>
 
               <div id="goPlaceSuggestBox" class="hidden surface-card rounded-2xl p-1.5 space-y-1 shadow-lg border max-h-48 overflow-y-auto" style="border-color:var(--border-strong)"></div>
@@ -2742,7 +2813,10 @@
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      hapticTap('light');
       el.classList.remove('hidden');
+      replayAnim(el, 'modal-backdrop-enter', 160);
+      replayAnim(el.querySelector('.modal-panel'), 'modal-panel-enter', 190);
       try { history.pushState({ mode: state.mode, egoTab: state.egoTab, trainTab: state.trainTab, modal: id }, ''); } catch {}
     }
     function closeModal(id, fromPop = false) {
@@ -2767,16 +2841,19 @@
       document.getElementById('trainNavDock').classList.toggle('hidden', mode !== 'train');
       document.getElementById('backHomeBtn').classList.toggle('hidden', mode === 'home');
       document.getElementById('homeBrandBox').classList.toggle('hidden', mode !== 'home');
-      if (changed) window.scrollTo(0, 0);
+      if (changed) {
+        hapticTap('light');
+        window.scrollTo(0, 0);
+      }
 
       if (mode === 'ego') {
-        ve.classList.remove('view-enter'); void ve.offsetWidth; ve.classList.add('view-enter');
+        if (changed) replayAnim(ve, 'view-enter', 170);
         renderEgoView();
       } else if (mode === 'train') {
-        vt.classList.remove('view-enter'); void vt.offsetWidth; vt.classList.add('view-enter');
+        if (changed) replayAnim(vt, 'view-enter', 170);
         renderTrainView();
       } else {
-        vh.classList.remove('view-enter'); void vh.offsetWidth; vh.classList.add('view-enter');
+        if (changed) replayAnim(vh, 'view-enter', 170);
         updateHomeChips();
       }
       if (changed && !skipHistory) pushNavHistory();
@@ -2852,6 +2929,7 @@
       if (inp) inp.value = '';
       const qIn = document.getElementById('egoInlineSearch');
       if (qIn) qIn.value = '';
+      egoMapUserLocked = false;
       lastEgoFitKey = '';
       switchEgoTab('stop');
       renderEgoView();
@@ -2959,17 +3037,20 @@
           if (data.stopName && cur.name.startsWith('DURAK ')) { cur.name = String(data.stopName).toLocaleUpperCase('tr-TR'); dirty = true; }
           if (data.stopAddress && cur.address === 'Ankara') { cur.address = String(data.stopAddress); dirty = true; }
           if (Number.isFinite(Number(data.stopLat)) && Number.isFinite(Number(data.stopLng)) && Math.abs(Number(data.stopLat)) > 35) {
-            cur.lat = Number(data.stopLat); cur.lng = Number(data.stopLng); cur.hasExactCoords = true; dirty = true; lastEgoFitKey = '';
+            const newLat = Number(data.stopLat), newLng = Number(data.stopLng);
+            const coordsChanged = !cur.hasExactCoords || Math.abs(cur.lat - newLat) > 0.0002 || Math.abs(cur.lng - newLng) > 0.0002;
+            cur.lat = newLat; cur.lng = newLng; cur.hasExactCoords = true; dirty = true;
+            if (coordsChanged && !egoMapUserLocked) lastEgoFitKey = '';
           } else if (!cur.hasExactCoords) {
             const g = resolveKnownStopCoords(code);
-            if (g) { cur.lat = g.lat; cur.lng = g.lng; cur.hasExactCoords = true; dirty = true; lastEgoFitKey = ''; }
+            if (g) { cur.lat = g.lat; cur.lng = g.lng; cur.hasExactCoords = true; dirty = true; if (!egoMapUserLocked) lastEgoFitKey = ''; }
             else {
               fetchStopGeoRemote(code).then(rg => {
                 if (rg) {
                   cur.lat = rg.lat; cur.lng = rg.lng; cur.hasExactCoords = true;
                   if (rg.name && cur.name.startsWith('DURAK ')) cur.name = rg.name.toLocaleUpperCase('tr-TR');
                   if (rg.address && cur.address === 'Ankara') cur.address = rg.address;
-                  saveStops(); lastEgoFitKey = ''; if (state.mode === 'ego') renderEgoView();
+                  saveStops(); if (!egoMapUserLocked) lastEgoFitKey = ''; if (state.mode === 'ego') renderEgoView();
                 }
               });
             }
@@ -3039,6 +3120,7 @@
       state.egoFilterOpen = false;
       const qIn = document.getElementById('egoInlineSearch'); if (qIn) qIn.value = '';
       document.getElementById('egoStopInput').value = code;
+      egoMapUserLocked = false;
       lastEgoFitKey = '';
       if (state.proxyUrl) { state.liveBuses = []; fetchLiveEgoStop(code, false); }
       else renderEgoView();
@@ -3049,7 +3131,6 @@
       state.egoRouteLoading = true;
       state.egoRouteSelectedNote = '';
       lastRouteMapKey = '';
-      lastEgoFitKey = '';
       renderEgoView();
       const stCode = state.egoStopCode || '11618';
       try {
@@ -3070,7 +3151,7 @@
       } finally {
         state.egoRouteLoading = false;
         lastRouteMapKey = '';
-        lastEgoFitKey = '';
+        if (state.egoMapOverlayRoute === hat && !egoMapUserLocked) lastEgoFitKey = '';
         renderEgoView();
       }
     }
@@ -3083,7 +3164,11 @@
         const act = b.dataset.egoTab === tab;
         b.classList.toggle('nav-active', act); b.classList.toggle('nav-idle', !act);
       });
-      if (changed) window.scrollTo(0, 0);
+      if (changed) {
+        hapticTap('light');
+        window.scrollTo(0, 0);
+        replayAnim(document.getElementById(`ego-tab-${tab}`), 'tab-enter', 160);
+      }
       if (tab === 'routes' && state.proxyUrl && state.egoRouteNo && !state.egoRouteCache[state.egoRouteNo] && !state.egoRouteLoading) {
         document.getElementById('egoLineInput').value = state.egoRouteNo;
         fetchEgoRouteData(state.egoRouteNo);
@@ -3094,7 +3179,7 @@
           const hasSt = Boolean(curSt && (curSt.hasExactCoords || Math.abs(curSt.lat - 39.9208) > 0.0003));
           const cLat = hasSt ? curSt.lat : (state.mapUserCoords ? state.mapUserCoords.lat : 39.92077);
           const cLng = hasSt ? curSt.lng : (state.mapUserCoords ? state.mapUserCoords.lng : 32.85411);
-          fetchNearbyLiveBuses(cLat, cLng, false);
+          fetchNearbyLiveBuses(cLat, cLng, false, false);
         }
       }
       if (changed && !skipHistory) pushNavHistory();
@@ -3155,9 +3240,22 @@
     let egoMap = null, egoTileGroup = null, egoStopMarker = null, egoStopCircle = null, egoUserMarker = null, egoOverlayGroup = null, egoNearbyContextGroup = null;
     const egoBusMarkers = new Map();
     let lastEgoFitKey = '';
+    let egoMapUserLocked = false, _egoMapProgMove = false;
 
     let egoRouteMap = null, egoRouteTileGroup = null, egoRouteLayerGroup = null, lastRouteMapKey = '';
+    let lastRouteFitHat = '', egoRouteMapUserLocked = false, _egoRouteProgMove = false;
     let egoGoMap = null, egoGoTileGroup = null, egoGoLayerGroup = null;
+
+    function runEgoMapMove(fn) {
+      if (!egoMap) return;
+      _egoMapProgMove = true;
+      try { fn(); } finally { setTimeout(() => { _egoMapProgMove = false; }, 150); }
+    }
+    function runRouteMapMove(fn) {
+      if (!egoRouteMap) return;
+      _egoRouteProgMove = true;
+      try { fn(); } finally { setTimeout(() => { _egoRouteProgMove = false; }, 150); }
+    }
 
     function makeEsriLayerGroup() {
       if (state.theme === 'dark' || state.theme === 'liquid-dark') {
@@ -3239,6 +3337,7 @@
       const next = (state.egoMapOverlayRoute === hat) ? '' : hat;
       state.egoMapOverlayRoute = next;
       state.egoMapFocusMode = next ? 'all' : 'stop';
+      egoMapUserLocked = false;
       lastEgoFitKey = '';
       if (next && state.proxyUrl && !state.egoRouteCache[next] && !state.egoRouteLoading) fetchEgoRouteData(next);
       renderEgoView();
@@ -3320,7 +3419,7 @@
       }
     }
 
-    async function fetchNearbyLiveBuses(centerLat, centerLng, force = false) {
+    async function fetchNearbyLiveBuses(centerLat, centerLng, force = false, autoFit = false) {
       if (!state.proxyUrl || !Number.isFinite(centerLat) || !Number.isFinite(centerLng)) return;
       if (state.nearbyMapLoading) return;
       if (!force && state.nearbyMapCenter && Date.now() - state.nearbyMapFetchedAt < 12000) {
@@ -3381,7 +3480,7 @@
       } finally {
         state.nearbyMapLoading = false;
         if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live') {
-          lastEgoFitKey = '';
+          if (autoFit && !egoMapUserLocked) lastEgoFitKey = '';
           renderEgoLeaflet(getCurrentEgoStop(), getActiveEgoBuses());
         }
       }
@@ -3491,6 +3590,7 @@
         updateLeafletTileLayer();
         egoOverlayGroup = L.layerGroup().addTo(egoMap);
         egoNearbyContextGroup = L.layerGroup().addTo(egoMap);
+        egoMap.on('zoomstart dragstart', () => { if (!_egoMapProgMove) egoMapUserLocked = true; });
         egoMap.on('zoomend', () => renderNearbyStopContextPins(getCurrentEgoStop()));
         egoMap.on('moveend', () => {
           const btn = document.getElementById('egoMapScanHereBtn');
@@ -3508,11 +3608,13 @@
       const cBar = document.getElementById('egoStopCompactBar');
       const cName = document.getElementById('egoStopCompactName');
       const walkLink = document.getElementById('egoStopWalkLink');
+      const transitLink = document.getElementById('egoStopTransitLink');
       if (cBar) {
         const showStopBar = Boolean(stop && hasExactStop && !state.egoMapOverlayRoute);
         cBar.classList.toggle('hidden', !showStopBar);
         if (showStopBar && cName) cName.textContent = `${stop.code} — ${stop.name}`;
-        if (showStopBar && walkLink) walkLink.href = `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=walking`;
+        if (showStopBar && walkLink) walkLink.href = buildGoogleMapsDirUrl({ destLat: stop.lat, destLng: stop.lng, mode: 'walking' });
+        if (showStopBar && transitLink) transitLink.href = buildGoogleMapsDirUrl({ destLat: stop.lat, destLng: stop.lng, mode: 'transit' });
       }
 
       if (stop && hasExactStop) {
@@ -3595,11 +3697,13 @@
             if (state.egoMapOverlayRoute === rNo) {
               state.egoMapOverlayRoute = '';
               state.egoMapFocusMode = 'all';
+              egoMapUserLocked = false;
               lastEgoFitKey = '';
               renderEgoView();
             } else {
               state.egoMapOverlayRoute = rNo;
               state.egoMapFocusMode = 'all';
+              egoMapUserLocked = false;
               lastEgoFitKey = '';
               if (state.proxyUrl && !state.egoRouteCache[rNo] && !state.egoRouteLoading) {
                 fetchEgoRouteData(rNo);
@@ -3613,23 +3717,27 @@
       });
       for (const [k, mk] of egoBusMarkers.entries()) if (!seenKeys.has(k)) { egoMap.removeLayer(mk); egoBusMarkers.delete(k); }
 
-      const fitKey = `${stop ? `${stop.code}:${stop.lat.toFixed(4)},${stop.lng.toFixed(4)}` : 'none'}_${state.egoMapFocusMode}_${state.egoMapOverlayRoute}_${overlayPts.length}_${busPts.length > 0 ? 1 : 0}`;
+      const fitKey = `${stop ? `${stop.code}:${stop.lat.toFixed(4)},${stop.lng.toFixed(4)}` : 'none'}_${state.egoMapFocusMode}_${state.egoMapOverlayRoute}_${overlayPts.length}`;
       if (fitKey !== lastEgoFitKey) {
         lastEgoFitKey = fitKey;
-        if (state.egoMapOverlayRoute && overlayPts.length >= 2) {
-          const allPts = [...overlayPts];
-          if (stop && hasExactStop) allPts.push([stop.lat, stop.lng]);
-          egoMap.fitBounds(L.latLngBounds(allPts), { paddingTopLeft: [28, 56], paddingBottomRight: [48, 28], maxZoom: 16 });
-        } else if (state.egoMapFocusMode === 'stop' && stop && hasExactStop) {
-          egoMap.setView([stop.lat, stop.lng], 16);
-        } else if (busPts.length >= 1) {
-          const allPts = [...busPts];
-          if (stop && hasExactStop) allPts.push([stop.lat, stop.lng]);
-          else if (state.mapUserCoords) allPts.push([state.mapUserCoords.lat, state.mapUserCoords.lng]);
-          if (allPts.length >= 2) egoMap.fitBounds(L.latLngBounds(allPts), { padding: [34, 34], maxZoom: 15 });
-          else egoMap.setView(allPts[0], 15);
-        } else {
-          egoMap.setView([mapLat, mapLng], hasExactStop ? 16 : 14);
+        if (!egoMapUserLocked) {
+          runEgoMapMove(() => {
+            if (state.egoMapOverlayRoute && overlayPts.length >= 2) {
+              const allPts = [...overlayPts];
+              if (stop && hasExactStop) allPts.push([stop.lat, stop.lng]);
+              egoMap.fitBounds(L.latLngBounds(allPts), { paddingTopLeft: [28, 56], paddingBottomRight: [48, 28], maxZoom: 16 });
+            } else if (state.egoMapFocusMode === 'stop' && stop && hasExactStop) {
+              egoMap.setView([stop.lat, stop.lng], 16);
+            } else if (busPts.length >= 1) {
+              const allPts = [...busPts];
+              if (stop && hasExactStop) allPts.push([stop.lat, stop.lng]);
+              else if (state.mapUserCoords) allPts.push([state.mapUserCoords.lat, state.mapUserCoords.lng]);
+              if (allPts.length >= 2) egoMap.fitBounds(L.latLngBounds(allPts), { padding: [34, 34], maxZoom: 15 });
+              else egoMap.setView(allPts[0], 15);
+            } else {
+              egoMap.setView([mapLat, mapLng], hasExactStop ? 16 : 14);
+            }
+          });
         }
       }
 
@@ -3643,16 +3751,20 @@
       if (!el) return;
       if (egoRouteMap && egoRouteMap.getContainer() !== el) {
         try { egoRouteMap.remove(); } catch {}
-        egoRouteMap = null; egoRouteTileGroup = null; egoRouteLayerGroup = null; lastRouteMapKey = '';
+        egoRouteMap = null; egoRouteTileGroup = null; egoRouteLayerGroup = null; lastRouteMapKey = ''; lastRouteFitHat = ''; egoRouteMapUserLocked = false;
       }
       if (!egoRouteMap) {
         egoRouteMap = L.map(el, { zoomControl: true }).setView([39.925, 32.845], 12);
         egoRouteTileGroup = makeEsriLayerGroup().addTo(egoRouteMap);
         egoRouteLayerGroup = L.layerGroup().addTo(egoRouteMap);
+        egoRouteMap.on('zoomstart dragstart', () => { if (!_egoRouteProgMove) egoRouteMapUserLocked = true; });
       }
       setTimeout(() => { if (egoRouteMap) egoRouteMap.invalidateSize(); }, 90);
       setTimeout(() => { if (egoRouteMap) egoRouteMap.invalidateSize(); }, 280);
 
+      if (hat !== lastRouteFitHat) {
+        egoRouteMapUserLocked = false;
+      }
       const rStops = getResolvedRouteStops(hat);
       const liveBuses = (state.egoRouteLiveBuses || []).filter(b => b.lat && b.lng && Math.abs(Number(b.lat)) > 1);
       const rKey = `${hat}|${rStops.length}|${activeStopCode}|${state.theme}|${liveBuses.map(b => `${b.fleetNo}:${b.lat}:${b.lng}`).join(',')}`;
@@ -3672,8 +3784,13 @@
           .bindPopup(`<strong>Hat ${escHtml(hat)} Canlı Araç</strong><br/>${escHtml(lb.plate || lb.fleetNo || '')} • ${escHtml(lb.sureText || '')}`)
           .addTo(egoRouteLayerGroup);
       });
-      if (pts.length >= 2) egoRouteMap.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 15 });
-      else if (pts.length === 1) egoRouteMap.setView(pts[0], 14);
+      if (pts.length && hat !== lastRouteFitHat && !egoRouteMapUserLocked) {
+        lastRouteFitHat = hat;
+        runRouteMapMove(() => {
+          if (pts.length >= 2) egoRouteMap.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom: 15 });
+          else if (pts.length === 1) egoRouteMap.setView(pts[0], 14);
+        });
+      }
     }
 
     function getPinnedRoutesForStop(code) {
@@ -4983,7 +5100,11 @@
       // 2. Draw Selected Plan: Walking line -> Pinpoint Boarding Stop (+ Opposite Stop warning!) -> Vehicle Route Polyline -> Alighting Stop -> Destination!
       const bSt = plan.boardStop, aSt = plan.alightStop, dest = state.goTo;
       if (walkWrap) {
-        walkWrap.innerHTML = `<a href="https://www.google.com/maps/dir/?api=1&origin=${orig.lat},${orig.lng}&destination=${bSt.lat},${bSt.lng}&travelmode=walking" target="_blank" rel="noopener noreferrer" class="font-extrabold underline" style="color:var(--accent-text)">🚶 Durağa Yaya Tarifi</a>`;
+        const walkUrl = buildGoogleMapsDirUrl({ originLat: orig.lat, originLng: orig.lng, destLat: bSt.lat, destLng: bSt.lng, mode: 'walking' });
+        const transitUrl = dest
+          ? buildGoogleMapsDirUrl({ originLat: orig.isGps ? null : orig.lat, originLng: orig.isGps ? null : orig.lng, destLat: dest.lat, destLng: dest.lng, mode: 'transit' })
+          : buildGoogleMapsDirUrl({ originLat: orig.isGps ? null : orig.lat, originLng: orig.isGps ? null : orig.lng, destLat: bSt.lat, destLng: bSt.lng, mode: 'transit' });
+        walkWrap.innerHTML = `<div class="flex items-center justify-end gap-3 flex-wrap"><a href="${escHtml(walkUrl)}" target="_blank" rel="noopener noreferrer" class="font-extrabold underline" style="color:var(--accent-text)">🚶 Durağa Yaya Tarifi</a><a href="${escHtml(transitUrl)}" target="_blank" rel="noopener noreferrer" class="font-extrabold underline text-emerald-700 dark:text-emerald-400">🗺️ Google Haritalar (Toplu Taşıma)</a></div>`;
       }
 
       // Dashed walking path Origin -> Boarding Stop
@@ -5162,7 +5283,7 @@
       }
 
       if (!state.goPlans.length) {
-        resBox.innerHTML = `<div class="surface-card rounded-3xl p-4 text-xs text-rose-600 dark:text-rose-400 font-bold text-center shadow-card">Bu iki nokta arasında doğrudan tek araç/aktarma eşleşmesi bulunamadı. Başlangıç veya varışı ana cadde/istasyon yakınına seçip tekrar deneyin.</div>`;
+        resBox.innerHTML = `<div class="surface-card rounded-3xl p-4 text-center shadow-card space-y-2.5"><div class="text-xs text-rose-600 dark:text-rose-400 font-bold">Bu iki nokta arasında doğrudan tek araç/aktarma eşleşmesi bulunamadı.</div><button type="button" data-go-open-gmaps="1" class="px-3.5 py-2 rounded-xl badge-accent-soft text-[11.5px] font-extrabold">🗺️ Google Haritalar ile Rota Aç</button></div>`;
         renderGoLeafletMap(true);
         return;
       }
@@ -5397,6 +5518,7 @@
 
     function selectRailSystem(lineKey, optionalStationCode = null) {
       if (!['B1', 'M1', 'M4', 'A1'].includes(lineKey)) return;
+      hapticTap('light');
       state.railLine = lineKey;
       try { localStorage.setItem('au_rail_line', lineKey); } catch {}
       if (optionalStationCode) setActiveRailStationCode(optionalStationCode, lineKey);
@@ -5540,7 +5662,11 @@
         const act = b.dataset.trainTab === tab;
         b.classList.toggle('nav-active', act); b.classList.toggle('nav-idle', !act);
       });
-      if (changed) window.scrollTo(0, 0);
+      if (changed) {
+        hapticTap('light');
+        window.scrollTo(0, 0);
+        replayAnim(document.getElementById(`train-tab-${tab}`), 'tab-enter', 160);
+      }
       renderTrainView();
       if (changed && !skipHistory) pushNavHistory();
     }
@@ -6101,10 +6227,10 @@
     ];
 
     const GAME_SKINS = {
-      solo: { body: '#C8102E', stripe: '#FFFFFF', roof: '#991B1B', label: 'EGO', articulated: false },
-      man_mavi: { body: '#1D4ED8', stripe: '#E0F2FE', roof: '#1E3A8A', label: 'MAN', articulated: true },
-      elektrikli: { body: '#059669', stripe: '#D1FAE5', roof: '#064E3B', label: 'Elektrik', articulated: false, eco: true },
-      oho: { body: '#0284C7', stripe: '#F8FAFC', roof: '#0C4A6E', label: 'ÖHO', articulated: false }
+      solo: { body: '#C8102E', stripe: '#FFFFFF', roof: '#F8FAFC', ac: '#E2E8F0', led: '#FBBF24', label: 'EGO', articulated: false },
+      man_mavi: { body: '#1D4ED8', stripe: '#93C5FD', roof: '#EFF6FF', ac: '#CBD5E1', led: '#FBBF24', label: 'MAN', articulated: true },
+      elektrikli: { body: '#059669', stripe: '#6EE7B7', roof: '#ECFDF5', ac: '#1E293B', led: '#34D399', label: 'Elektrik', articulated: false, eco: true },
+      oho: { body: '#0284C7', stripe: '#FACC15', roof: '#F8FAFC', ac: '#CBD5E1', led: '#FDE047', label: 'ÖHO', articulated: false }
     };
 
     let _gRaf = null, _gRunning = false, _gPaused = false, _gLastTs = 0;
@@ -6309,64 +6435,232 @@
     }
 
     function drawPlayerBus(ctx, px, py, tilt, skinCfg, nightMode) {
+      const isArtic = Boolean(skinCfg.articulated);
+      const busW = 36, halfW = busW / 2;
+      const frontY = isArtic ? -50 : -42;
+      const rearY = isArtic ? 52 : 42;
+      const totalLen = rearY - frontY;
+      const routeTxt = (state.gameTrackedRoute || skinCfg.label || 'EGO').toString().slice(0, 5).toUpperCase();
+
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(tilt);
 
-      // Headlights
-      const beamAlpha = nightMode ? 0.50 : 0.28;
-      const g = ctx.createLinearGradient(0, -24, 0, -96);
-      g.addColorStop(0, `rgba(254,240,138,${beamAlpha})`);
-      g.addColorStop(1, 'rgba(254,240,138,0)');
+      // Turbo speed trail behind rear bumper
+      if (_gTurbo > 0) {
+        const tg = ctx.createLinearGradient(0, rearY, 0, rearY + 34);
+        tg.addColorStop(0, 'rgba(167,139,250,0.65)');
+        tg.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.roundRect(-halfW + 3, rearY - 2, busW - 6, 34, 6); ctx.fill();
+      }
+
+      // Twin headlight beams from front corners
+      const beamAlpha = nightMode ? 0.56 : 0.30;
+      const g = ctx.createLinearGradient(0, frontY, 0, frontY - 88);
+      g.addColorStop(0, `rgba(254,249,195,${beamAlpha})`);
+      g.addColorStop(1, 'rgba(254,249,195,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(-16, -24); ctx.lineTo(-38, -96); ctx.lineTo(38, -96); ctx.lineTo(16, -24); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-halfW + 2, frontY + 2);
+      ctx.lineTo(-halfW - 22, frontY - 88);
+      ctx.lineTo(halfW + 22, frontY - 88);
+      ctx.lineTo(halfW - 2, frontY + 2);
+      ctx.closePath();
+      ctx.fill();
 
-      // Contact shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.32)';
-      ctx.beginPath(); ctx.roundRect(-22, -24, 44, 62, 10); ctx.fill();
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath(); ctx.roundRect(-halfW - 1, frontY + 3, busW + 5, totalLen + 2, 6); ctx.fill();
 
-      if (skinCfg.articulated) {
-        // Rear trailer + accordion joint
-        ctx.fillStyle = skinCfg.body;
-        ctx.beginPath(); ctx.roundRect(-19, 12, 38, 22, 6); ctx.fill();
+      // Helper for side tinted windows & door recesses
+      const drawSideWindows = (y0, y1, drawDoors) => {
         ctx.fillStyle = '#0F172A';
-        ctx.fillRect(-17, 6, 34, 7);
+        ctx.fillRect(-halfW + 0.5, y0, 3, y1 - y0);
+        ctx.fillRect(halfW - 3.5, y0, 3, y1 - y0);
         ctx.fillStyle = skinCfg.body;
-        ctx.beginPath(); ctx.roundRect(-20, -29, 40, 36, 8); ctx.fill();
-      } else {
+        for (let wy = y0 + 8; wy < y1 - 4; wy += 9.5) {
+          ctx.fillRect(-halfW + 0.5, wy, 3, 1.5);
+          ctx.fillRect(halfW - 3.5, wy, 3, 1.5);
+        }
+        if (drawDoors) {
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(halfW - 2, y0 - 2, 2.5, 9);
+          ctx.fillRect(halfW - 2, (y0 + y1) / 2 - 4, 2.5, 9);
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.fillRect(halfW - 1.5, y0 + 2.2, 1.6, 0.8);
+          ctx.fillRect(halfW - 1.5, (y0 + y1) / 2 + 0.2, 1.6, 0.8);
+        }
+      };
+
+      // Rear trailer + flexing pleated accordion joint (MAN Körüklü)
+      if (isArtic) {
+        const bellowsShift = -tilt * 10;
+        // Articulated rear trailer (slight counter-rotation while steering)
+        ctx.save();
+        ctx.translate(bellowsShift * 0.5, 11);
+        ctx.rotate(-tilt * 0.35);
+        // Rear wheels peeking
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(-halfW - 1.2, 23, 2, 9); ctx.fillRect(halfW - 0.8, 23, 2, 9);
+        // Trailer shell
         ctx.fillStyle = skinCfg.body;
-        ctx.beginPath(); ctx.roundRect(-20, -29, 40, 58, 9); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(-halfW, 4, busW, 37, [2, 2, 4.5, 4.5]); ctx.fill();
+        // Side stripe on trailer
+        ctx.fillStyle = skinCfg.stripe;
+        ctx.fillRect(-halfW, 4, 3.5, 34); ctx.fillRect(halfW - 3.5, 4, 3.5, 34);
+        drawSideWindows(7, 34, false);
+        // Trailer roof deck
+        ctx.fillStyle = skinCfg.roof;
+        ctx.beginPath(); ctx.roundRect(-halfW + 3.5, 6, busW - 7, 31, 3); ctx.fill();
+        // Trailer AC unit with twin fan grilles
+        ctx.fillStyle = skinCfg.ac || '#CBD5E1';
+        ctx.beginPath(); ctx.roundRect(-10, 12, 20, 15, 3); ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(-4.5, 19.5, 3.6, 0, Math.PI * 2); ctx.arc(4.5, 19.5, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(-4.5, 19.5, 2, 0, Math.PI * 2); ctx.arc(4.5, 19.5, 2, 0, Math.PI * 2); ctx.stroke();
+        // Rear engine louver vents & taillights
+        ctx.fillStyle = '#1E293B';
+        for (let lv = 0; lv < 3; lv++) ctx.fillRect(-10, 35.5 + lv * 1.6, 20, 0.9);
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(-halfW + 3, 39, 6.5, 2.5); ctx.fillRect(halfW - 9.5, 39, 6.5, 2.5);
+        ctx.fillStyle = '#F59E0B'; ctx.fillRect(-halfW + 1, 39, 2, 2.5); ctx.fillRect(halfW - 3, 39, 2, 2.5);
+        ctx.restore();
+
+        // Flexible pleated accordion bellows (körük)
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(-halfW + 1 + bellowsShift * 0.15, 5, busW - 2, 11);
+        for (let ry = 6.5; ry <= 14.5; ry += 2.6) {
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(-halfW + 1.5 + bellowsShift * ((ry - 5) / 14), ry, busW - 3, 1.3);
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(-halfW + 2 + bellowsShift * ((ry - 5) / 14), ry + 1.3, busW - 4, 0.7);
+        }
       }
 
-      // Roof & Stripe
-      ctx.fillStyle = skinCfg.roof;
-      ctx.beginPath(); ctx.roundRect(-15, -10, 30, skinCfg.articulated ? 14 : 28, 5); ctx.fill();
+      // Main cabin bounds
+      const cabTop = frontY;
+      const cabBot = isArtic ? 6 : rearY;
+      const cabH = cabBot - cabTop;
+
+      // Subtle wheel edges
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(-halfW - 1.2, cabTop + 14, 2, 9); ctx.fillRect(halfW - 0.8, cabTop + 14, 2, 9);
+      if (!isArtic) {
+        ctx.fillRect(-halfW - 1.2, cabBot - 20, 2, 9); ctx.fillRect(halfW - 0.8, cabBot - 20, 2, 9);
+      }
+
+      // Twin forward-swept municipal bus side mirrors
+      ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-halfW + 1, cabTop + 6); ctx.lineTo(-halfW - 4.5, cabTop + 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(halfW - 1, cabTop + 6); ctx.lineTo(halfW + 4.5, cabTop + 2); ctx.stroke();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath(); ctx.roundRect(-halfW - 6.5, cabTop - 1, 3.2, 6, 1.2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(halfW + 3.3, cabTop - 1, 3.2, 6, 1.2); ctx.fill();
+
+      // Main bus chassis body
+      ctx.fillStyle = skinCfg.body;
+      ctx.beginPath(); ctx.roundRect(-halfW, cabTop, busW, cabH, isArtic ? [5.5, 5.5, 2, 2] : [5.5, 5.5, 4.5, 4.5]); ctx.fill();
+
+      // Side livery accent stripes (e.g. Ankara ÖHO yellow stripe)
       ctx.fillStyle = skinCfg.stripe;
-      ctx.fillRect(-20, -1, 40, 4);
+      ctx.fillRect(-halfW, cabTop + 12, busW, 2.2);
+      drawSideWindows(cabTop + 15, cabBot - (isArtic ? 4 : 9), true);
 
-      if (skinCfg.eco) {
-        ctx.fillStyle = '#A7F3D0';
-        ctx.beginPath(); ctx.roundRect(-9, -6, 18, 12, 3); ctx.fill();
-        ctx.fillStyle = '#065F46'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('⚡', 0, 0.5);
+      // Panoramic curved front windshield + sheen + wipers
+      const wg = ctx.createLinearGradient(-15, cabTop + 1, 15, cabTop + 12);
+      wg.addColorStop(0, '#0F172A');
+      wg.addColorStop(0.55, '#38BDF8');
+      wg.addColorStop(1, '#1E293B');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.roundRect(-halfW + 2.5, cabTop + 1.5, busW - 5, 10.5, [4, 4, 1.5, 1.5]); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath(); ctx.moveTo(-10, cabTop + 2.5); ctx.lineTo(-4, cabTop + 2.5); ctx.lineTo(-9, cabTop + 11); ctx.lineTo(-13, cabTop + 11); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.75)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-9, cabTop + 11.2); ctx.lineTo(-2, cabTop + 7.2); ctx.moveTo(2, cabTop + 11.2); ctx.lineTo(9, cabTop + 7.2); ctx.stroke();
+
+      // Glowing amber/emerald LED hat tabelası (destination board) above windshield
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.roundRect(-11, cabTop - 0.5, 22, 4.8, 1.2); ctx.fill();
+      ctx.fillStyle = skinCfg.led || '#FBBF24';
+      ctx.font = '900 4px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(routeTxt, 0, cabTop + 2.1);
+
+      // Front corner LED headlights & amber turn markers
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-halfW + 3, cabTop, 6, 2); ctx.fillRect(halfW - 9, cabTop, 6, 2);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(-halfW + 0.8, cabTop + 0.5, 2, 2); ctx.fillRect(halfW - 2.8, cabTop + 0.5, 2, 2);
+
+      // Elevated white/light roof deck
+      const roofY = cabTop + 13.5;
+      const roofH = cabBot - roofY - (isArtic ? 3 : 7);
+      ctx.fillStyle = skinCfg.roof;
+      ctx.beginPath(); ctx.roundRect(-halfW + 3.5, roofY, busW - 7, roofH, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.14)'; ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      if (isArtic) {
+        // CNG tank fairing pod on MAN Körüklü front cabin
+        ctx.fillStyle = skinCfg.ac || '#CBD5E1';
+        ctx.beginPath(); ctx.roundRect(-10, roofY + 3, 20, roofH - 7, 4); ctx.fill();
+        ctx.fillStyle = '#64748B';
+        ctx.fillRect(-7, roofY + 6, 14, 1.4); ctx.fillRect(-7, roofY + 9.5, 14, 1.4);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.font = '900 6.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('MAN', 0, roofY + roofH * 0.62);
+      } else if (skinCfg.eco) {
+        // Twin dark battery pods on Electric bus roof + lightning badge
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath(); ctx.roundRect(-11, roofY + 4, 22, 16, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(-11, roofY + 24, 22, 14, 3); ctx.fill();
+        ctx.strokeStyle = '#34D399'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(-11, roofY + 4, 22, 16, 3); ctx.stroke();
+        ctx.fillStyle = '#34D399';
+        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', 0, roofY + 12.5);
+        // Rear AC fan
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(-4.5, roofY + 31, 3.2, 0, Math.PI * 2); ctx.arc(4.5, roofY + 31, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Standard municipal bus: front emergency hatch + central dual-fan AC unit + rear hatch + stripe text
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillRect(-5.5, roofY + 3, 11, 8);
+        ctx.fillStyle = skinCfg.roof;
+        ctx.fillRect(-4.2, roofY + 4.2, 8.4, 5.6);
+
+        ctx.fillStyle = skinCfg.ac || '#CBD5E1';
+        ctx.beginPath(); ctx.roundRect(-11, roofY + 15, 22, 18, 3); ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(-5, roofY + 24, 4, 0, Math.PI * 2); ctx.arc(5, roofY + 24, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(-5, roofY + 24, 2.1, 0, Math.PI * 2); ctx.arc(5, roofY + 24, 2.1, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = skinCfg.body;
+        ctx.font = '900 6.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(skinCfg.label === 'ÖHO' ? 'ÖHO' : 'EGO', 0, roofY + roofH - 13);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillRect(-5.5, roofY + roofH - 9, 11, 7);
+        ctx.fillStyle = skinCfg.roof;
+        ctx.fillRect(-4.2, roofY + roofH - 7.8, 8.4, 4.6);
       }
 
-      // Windshield & Headlights
-      ctx.fillStyle = '#BAE6FD';
-      ctx.beginPath(); ctx.roundRect(-16, -24, 32, 12, 4); ctx.fill();
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillRect(-15, -29, 7, 3); ctx.fillRect(8, -29, 7, 3);
-      ctx.fillStyle = '#EF4444';
-      const tailY = skinCfg.articulated ? 32 : 26;
-      ctx.fillRect(-14, tailY, 7, 3); ctx.fillRect(7, tailY, 7, 3);
+      // Rear engine deck & brake lights (for solo/electric/oho buses)
+      if (!isArtic) {
+        ctx.fillStyle = '#1E293B';
+        for (let lv = 0; lv < 3; lv++) ctx.fillRect(-10, cabBot - 6 + lv * 1.6, 20, 0.9);
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(-halfW + 3, cabBot - 2.6, 6.5, 2.4); ctx.fillRect(halfW - 9.5, cabBot - 2.6, 6.5, 2.4);
+        ctx.fillStyle = '#F59E0B'; ctx.fillRect(-halfW + 1, cabBot - 2.6, 2, 2.4); ctx.fillRect(halfW - 3, cabBot - 2.6, 2, 2.4);
+      }
 
-      // Shield bubble
+      // Elongated shield barrier hugging the whole bus
       if (_gShield) {
         ctx.strokeStyle = 'rgba(56,189,248,0.92)';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(56,189,248,0.14)';
-        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.fillStyle = 'rgba(56,189,248,0.13)';
+        ctx.beginPath(); ctx.roundRect(-halfW - 7, frontY - 6, busW + 14, totalLen + 12, 16);
+        ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
@@ -6463,7 +6757,7 @@
         for (let y = -46; y < H + 46; y += 46) ctx.fillRect(lx, y + _gDashY, 4, 22);
       }
 
-      const px = _gX, py = H - 72;
+      const px = _gX, py = H - 76;
 
       // Update & Draw Items
       const keep = [];
@@ -6483,10 +6777,21 @@
         const ix = it.x, iy = it.y;
 
         if (it.kind === 'car') {
+          // Compact passenger sedan (clearly smaller than the municipal bus)
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath(); ctx.roundRect(ix - 14, iy - 19, 28, 42, 7); ctx.fill();
           ctx.fillStyle = it.color;
-          ctx.beginPath(); ctx.roundRect(ix - 17, iy - 22, 34, 44, 7); ctx.fill();
-          ctx.fillStyle = '#CBD5E1'; ctx.fillRect(ix - 12, iy - 9, 24, 15);
-          ctx.fillStyle = '#EF4444'; ctx.fillRect(ix - 13, iy + 19, 6, 3); ctx.fillRect(ix + 7, iy + 19, 6, 3);
+          ctx.beginPath(); ctx.roundRect(ix - 14, iy - 21, 28, 42, 7); ctx.fill();
+          // Windshield & rear glass
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath(); ctx.roundRect(ix - 11, iy - 11, 22, 8, 2.5); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(ix - 10, iy + 6, 20, 6, 2); ctx.fill();
+          // Roof panel
+          ctx.fillStyle = 'rgba(255,255,255,0.26)';
+          ctx.beginPath(); ctx.roundRect(ix - 10, iy - 4, 20, 10, 2.5); ctx.fill();
+          // Headlights & taillights
+          ctx.fillStyle = '#FEF08A'; ctx.fillRect(ix - 11, iy - 21, 5, 2.5); ctx.fillRect(ix + 6, iy - 21, 5, 2.5);
+          ctx.fillStyle = '#EF4444'; ctx.fillRect(ix - 11, iy + 18.5, 6, 2.5); ctx.fillRect(ix + 5, iy + 18.5, 6, 2.5);
         } else if (it.kind === 'cone') {
           ctx.fillStyle = '#F97316';
           ctx.beginPath(); ctx.moveTo(ix, iy - 16); ctx.lineTo(ix - 13, iy + 12); ctx.lineTo(ix + 13, iy + 12); ctx.closePath(); ctx.fill();
@@ -6512,7 +6817,7 @@
 
         const dx = Math.abs(ix - px), dy = Math.abs(iy - py);
         if (it.kind === 'car' || it.kind === 'cone') {
-          if (dx < 26 && dy < 36) {
+          if (dx < 25 && dy < 40) {
             if (_gShield) {
               _gShield = false;
               _gInvuln = 0.8;
@@ -6533,13 +6838,13 @@
               if (_gLives <= 0) died = true;
               continue;
             }
-          } else if (!it.nearMissed && it.y > py + 24 && Math.abs(ix - px) < 98 && Math.abs(ix - px) >= 26) {
+          } else if (!it.nearMissed && it.y > py + 28 && Math.abs(ix - px) < 98 && Math.abs(ix - px) >= 25) {
             it.nearMissed = true;
             _gScore += 15 * _gCombo * (_gTurbo > 0 ? 2 : 1);
-            spawnGamePopup(px, py - 36, `Sıyırdı! +${15 * _gCombo}`, '#86EFAC');
+            spawnGamePopup(px, py - 44, `Sıyırdı! +${15 * _gCombo}`, '#86EFAC');
             playGameSfx('miss');
           }
-        } else if (dx < 30 && dy < 36) {
+        } else if (dx < 30 && dy < 42) {
           if (it.kind === 'coin' || it.kind === 'star') {
             _gComboTimer = 3.2;
             _gCombo = Math.min(4, _gCombo + (it.kind === 'star' ? 1 : 0));
@@ -6836,6 +7141,174 @@
         return;
       }
       navigator.clipboard?.writeText(msg).then(() => showToast('Durak bilgileri panoya kopyalandı ✓')).catch(() => showToast('Paylaşılamadı.'));
+    }
+
+    function buildGoogleMapsDirUrl({ originLat = null, originLng = null, originText = '', destLat = null, destLng = null, destText = '', mode = 'transit' } = {}) {
+      const params = new URLSearchParams();
+      params.set('api', '1');
+      params.set('travelmode', mode || 'transit');
+      if (Number.isFinite(Number(destLat)) && Number.isFinite(Number(destLng)) && Math.abs(Number(destLat)) > 1) {
+        params.set('destination', `${Number(destLat).toFixed(6)},${Number(destLng).toFixed(6)}`);
+      } else if (destText) {
+        params.set('destination', String(destText).trim());
+      }
+      if (Number.isFinite(Number(originLat)) && Number.isFinite(Number(originLng)) && Math.abs(Number(originLat)) > 1) {
+        params.set('origin', `${Number(originLat).toFixed(6)},${Number(originLng).toFixed(6)}`);
+      } else if (originText) {
+        params.set('origin', String(originText).trim());
+      }
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    function openExternalMapUrl(url) {
+      if (!url) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+        try { window.AndroidBridge.openExternalUrl(url); return; } catch {}
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function hapticTap(style = 'light') {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.haptic === 'function') {
+          window.AndroidBridge.haptic(style);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(style === 'medium' ? 14 : 8);
+        }
+      } catch {}
+    }
+
+    function replayAnim(el, cls, ms = 180) {
+      if (!el || !cls) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      if (el._auAnimTimer) clearTimeout(el._auAnimTimer);
+      el._auAnimTimer = setTimeout(() => { el.classList.remove(cls); }, ms);
+    }
+
+    let _ptrRefreshing = false;
+    function initPullToRefresh() {
+      const ind = document.getElementById('ptrIndicator');
+      const iconEl = document.getElementById('ptrIcon');
+      const textEl = document.getElementById('ptrText');
+      if (!ind || !iconEl || !textEl || window._auPtrInit) return;
+      window._auPtrInit = true;
+
+      let armed = false, startY = 0, startX = 0, pull = 0, crossed = false;
+      const THRESHOLD = 48;
+
+      function canPull(target) {
+        if (_ptrRefreshing || window.scrollY > 1) return false;
+        const okView = (state.mode === 'ego' && (state.egoTab === 'routes' || state.egoTab === 'stop'))
+          || (state.mode === 'train' && state.trainTab !== 'map');
+        if (!okView) return false;
+        for (const id of MODAL_IDS) {
+          const m = document.getElementById(id);
+          if (m && !m.classList.contains('hidden')) return false;
+        }
+        if (target && target.closest && target.closest('.leaflet-container, canvas, input, textarea, select, .modal-panel')) return false;
+        let cur = target;
+        while (cur && cur !== document.body) {
+          if (cur.scrollTop > 0) return false;
+          cur = cur.parentElement;
+        }
+        return true;
+      }
+
+      function resetPtrUI() {
+        ind.style.transition = 'opacity 140ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+        ind.style.opacity = '0';
+        ind.style.transform = 'translate(-50%, -18px)';
+        ind.dataset.state = 'idle';
+        iconEl.classList.remove('animate-spin');
+        iconEl.style.transform = '';
+        iconEl.textContent = '↓';
+        textEl.textContent = 'Yenilemek için çekin';
+        armed = false; pull = 0; crossed = false;
+      }
+
+      function triggerRefresh() {
+        _ptrRefreshing = true;
+        ind.dataset.state = 'loading';
+        ind.style.transition = 'opacity 120ms ease, transform 140ms ease';
+        ind.style.opacity = '1';
+        ind.style.transform = 'translate(-50%, 10px)';
+        iconEl.style.transform = '';
+        iconEl.textContent = '↻';
+        iconEl.classList.add('animate-spin');
+        textEl.textContent = 'Yenileniyor...';
+        const startedAt = Date.now();
+        let job = Promise.resolve();
+        let toastMsg = 'Güncellendi ✓';
+
+        if (state.mode === 'ego' && state.egoTab === 'routes') {
+          if (state.proxyUrl && state.egoRouteNo) job = Promise.resolve(fetchEgoRouteData(state.egoRouteNo)).catch(() => {});
+          toastMsg = state.egoRouteNo ? `Hat ${state.egoRouteNo} güncellendi ✓` : 'Hat ekranı güncellendi ✓';
+        } else if (state.mode === 'ego' && state.egoTab === 'stop') {
+          if (state.proxyUrl && state.egoStopCode) job = Promise.resolve(fetchLiveEgoStop(state.egoStopCode, true)).catch(() => {});
+          toastMsg = 'Durak saatleri güncellendi ✓';
+        } else if (state.mode === 'train') {
+          toastMsg = 'Sefer saatleri güncellendi ✓';
+        }
+
+        job.finally(() => {
+          setTimeout(() => {
+            if (state.mode === 'ego') renderEgoView();
+            else if (state.mode === 'train') renderTrainView();
+            _ptrRefreshing = false;
+            resetPtrUI();
+            showToast(toastMsg);
+          }, Math.max(0, 350 - (Date.now() - startedAt)));
+        });
+      }
+
+      window.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (!canPull(e.target)) { armed = false; return; }
+        armed = true;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        pull = 0;
+        crossed = false;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!armed || _ptrRefreshing || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dy = t.clientY - startY;
+        const dx = t.clientX - startX;
+        if (window.scrollY > 1 || dy <= 0 || Math.abs(dx) > Math.abs(dy) * 1.15) {
+          resetPtrUI();
+          return;
+        }
+        if (dy > 14) {
+          pull = Math.min(72, (dy - 14) * 0.48);
+          ind.style.transition = 'none';
+          ind.style.opacity = String(Math.min(1, pull / 32));
+          ind.style.transform = `translate(-50%, ${Math.round(pull - 18)}px)`;
+          const ready = pull >= THRESHOLD;
+          ind.dataset.state = ready ? 'ready' : 'pulling';
+          iconEl.style.transform = ready ? 'rotate(180deg)' : 'rotate(0deg)';
+          textEl.textContent = ready ? 'Bırakın, yenilensin' : 'Yenilemek için çekin';
+          if (ready && !crossed) {
+            crossed = true;
+            hapticTap('medium');
+          } else if (!ready && crossed) {
+            crossed = false;
+          }
+        }
+      }, { passive: true });
+
+      const finishTouch = () => {
+        if (!armed) return;
+        const shouldRefresh = pull >= THRESHOLD && !_ptrRefreshing;
+        armed = false; pull = 0; crossed = false;
+        if (shouldRefresh) triggerRefresh();
+        else resetPtrUI();
+      };
+      window.addEventListener('touchend', finishTouch, { passive: true });
+      window.addEventListener('touchcancel', finishTouch, { passive: true });
     }
 
     function renderHomeSmartSuggest(rawQ) {
@@ -7137,21 +7610,29 @@
         selectEgoStop(b.dataset.homeStop); switchAppMode('ego'); switchEgoTab('stop', true);
       });
 
-      // Top Refresh (2s spin)
+      // Top Refresh (snappy 450ms feedback)
       let _refreshBusy = false;
       const refBtn = document.getElementById('globalRefreshBtn'), refIcon = document.getElementById('globalRefreshIcon');
       refBtn.addEventListener('click', () => {
         if (_refreshBusy) return;
         _refreshBusy = true; refBtn.disabled = true; refBtn.classList.add('opacity-70'); refIcon.classList.add('animate-spin');
+        hapticTap('light');
         const startAt = Date.now();
         let done = Promise.resolve();
-        if (state.proxyUrl && state.egoStopCode && (state.mode === 'ego' || state.mode === 'home')) done = Promise.resolve(fetchLiveEgoStop(state.egoStopCode, true)).catch(() => {});
+        if (state.proxyUrl && state.mode === 'ego' && state.egoTab === 'routes' && state.egoRouteNo) {
+          done = Promise.resolve(fetchEgoRouteData(state.egoRouteNo)).catch(() => {});
+        } else if (state.proxyUrl && state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live' && !state.egoMapOverlayRoute) {
+          const c = egoMap ? egoMap.getCenter() : (state.nearbyMapCenter || { lat: 39.92077, lng: 32.85411 });
+          done = Promise.resolve(fetchNearbyLiveBuses(c.lat, c.lng, true, false)).catch(() => {});
+        } else if (state.proxyUrl && state.egoStopCode && (state.mode === 'ego' || state.mode === 'home')) {
+          done = Promise.resolve(fetchLiveEgoStop(state.egoStopCode, true)).catch(() => {});
+        }
         done.finally(() => {
           setTimeout(() => {
             if (state.mode === 'ego') renderEgoView(); else if (state.mode === 'train') renderTrainView(); else updateHomeChips();
             refIcon.classList.remove('animate-spin'); refBtn.classList.remove('opacity-70'); refBtn.disabled = false; _refreshBusy = false;
             showToast('Güncellendi ✓');
-          }, Math.max(0, 2000 - (Date.now() - startAt)));
+          }, Math.max(0, 450 - (Date.now() - startAt)));
         });
       });
 
@@ -7345,7 +7826,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.5', exportedAt: new Date().toISOString(),
+          version: '5.6', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
@@ -7526,6 +8007,16 @@
       });
 
       document.getElementById('egoShareStopBtn')?.addEventListener('click', shareCurrentEgoStop);
+      document.getElementById('egoGoogleMapsStopBtn')?.addEventListener('click', () => {
+        const stop = getCurrentEgoStop();
+        if (!stop) { showToast('Önce bir durak seçin.'); return; }
+        const hasExact = stop.hasExactCoords || Math.abs((stop.lat || 0) - 39.9208) > 0.0003;
+        const url = hasExact
+          ? buildGoogleMapsDirUrl({ destLat: stop.lat, destLng: stop.lng, mode: 'transit' })
+          : buildGoogleMapsDirUrl({ destText: `${stop.name} ${stop.code}, Ankara`, mode: 'transit' });
+        hapticTap('light');
+        openExternalMapUrl(url);
+      });
       document.getElementById('egoStopNoteBanner')?.addEventListener('click', () => {
         const st = getCurrentEgoStop();
         if (st) openFavStopPrompt(st, 'rename');
@@ -7536,6 +8027,7 @@
       });
       document.getElementById('egoToggleFavBtn').addEventListener('click', () => {
         const st = getCurrentEgoStop(); if (!st) { renderStopsDrawer(); openModal('stopsDrawerModal'); return; }
+        hapticTap('light');
         if (st.fav) {
           st.fav = false;
           saveStops();
@@ -7656,32 +8148,39 @@
       document.getElementById('egoFocusStopBtn').addEventListener('click', () => {
         const cur = getCurrentEgoStop();
         state.egoMapOverlayRoute = '';
+        hapticTap('light');
         if (cur) {
           state.egoMapFocusMode = 'stop';
+          egoMapUserLocked = false;
           lastEgoFitKey = '';
           renderEgoView();
           if (egoStopMarker) egoStopMarker.openPopup();
         } else {
           state.egoMapFocusMode = 'all';
+          egoMapUserLocked = false;
           lastEgoFitKey = '';
-          if (egoMap) egoMap.setView([39.92077, 32.85411], 14);
-          fetchNearbyLiveBuses(39.92077, 32.85411, true);
+          if (egoMap) runEgoMapMove(() => egoMap.setView([39.92077, 32.85411], 14));
+          fetchNearbyLiveBuses(39.92077, 32.85411, true, false);
         }
       });
       document.getElementById('egoCenterMapBtn').addEventListener('click', () => {
         state.egoMapFocusMode = 'all';
+        egoMapUserLocked = false;
         lastEgoFitKey = '';
+        hapticTap('light');
         renderEgoView();
       });
       document.getElementById('egoMapScanHereBtn')?.addEventListener('click', () => {
         if (!egoMap) return;
         const c = egoMap.getCenter();
         state.egoMapFocusMode = 'all';
-        fetchNearbyLiveBuses(c.lat, c.lng, true);
+        hapticTap('light');
+        fetchNearbyLiveBuses(c.lat, c.lng, true, false);
       });
       document.getElementById('egoMapRefreshBusesBtn')?.addEventListener('click', () => {
         const c = egoMap ? egoMap.getCenter() : (state.nearbyMapCenter || { lat: 39.92077, lng: 32.85411 });
-        fetchNearbyLiveBuses(c.lat, c.lng, true);
+        hapticTap('light');
+        fetchNearbyLiveBuses(c.lat, c.lng, true, false);
       });
       document.getElementById('homeOpenGoBtn')?.addEventListener('click', () => {
         switchAppMode('ego');
@@ -7774,6 +8273,46 @@
         }
         planAnkaraJourney();
       });
+      document.getElementById('goGoogleMapsBtn')?.addEventListener('click', async () => {
+        clearTimeout(_goSuggestTimer);
+        goSugBox.classList.add('hidden');
+        const toVal = goToIn.value.trim();
+        if (!toVal && !state.goTo) {
+          goToIn.focus();
+          showToast('Önce gidilecek yeri yazın veya seçin.');
+          return;
+        }
+        let destLat = null, destLng = null, destText = '';
+        if (state.goTo && (!toVal || toVal === state.goTo.label)) {
+          destLat = state.goTo.lat; destLng = state.goTo.lng; destText = state.goTo.label;
+        } else {
+          const hits = await searchAnkaraPlaces(toVal);
+          if (hits.length) {
+            state.goTo = { label: hits[0].label, lat: hits[0].lat, lng: hits[0].lng };
+            goToIn.value = hits[0].label;
+            destLat = hits[0].lat; destLng = hits[0].lng; destText = hits[0].label;
+          } else {
+            destText = `${toVal}, Ankara`;
+          }
+        }
+        let originLat = null, originLng = null, originText = '';
+        const fromVal = goFromIn.value.trim();
+        if (fromVal && !/konumum/i.test(fromVal)) {
+          if (state.goFrom && !state.goFrom.isGps && fromVal === state.goFrom.label) {
+            originLat = state.goFrom.lat; originLng = state.goFrom.lng; originText = state.goFrom.label;
+          } else {
+            const hitsF = await searchAnkaraPlaces(fromVal);
+            if (hitsF.length) {
+              originLat = hitsF[0].lat; originLng = hitsF[0].lng; originText = hitsF[0].label;
+            } else {
+              originText = `${fromVal}, Ankara`;
+            }
+          }
+        }
+        const url = buildGoogleMapsDirUrl({ originLat, originLng, originText, destLat, destLng, destText, mode: 'transit' });
+        hapticTap('light');
+        openExternalMapUrl(url);
+      });
       goToIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('goPlanBtn').click(); } });
 
       document.getElementById('goQuickDestChips').addEventListener('click', e => {
@@ -7796,6 +8335,10 @@
         }
       });
       document.getElementById('ego-tab-go').addEventListener('click', e => {
+        if (e.target.closest('[data-go-open-gmaps]')) {
+          document.getElementById('goGoogleMapsBtn')?.click();
+          return;
+        }
         if (e.target.closest('[data-toggle-go-win]')) {
           state.goSummaryOpen = !state.goSummaryOpen;
           renderEgoGoTab();
@@ -7841,9 +8384,11 @@
           if (egoMap && typeof L !== 'undefined') {
             if (!egoUserMarker) egoUserMarker = L.circleMarker([lat, lng], { radius: 8, fillColor: '#2563EB', color: '#FFFFFF', weight: 3, fillOpacity: 1 }).bindPopup('<strong>Konumunuz</strong>').addTo(egoMap);
             else egoUserMarker.setLatLng([lat, lng]);
-            egoMap.setView([lat, lng], 15);
+            runEgoMapMove(() => egoMap.setView([lat, lng], 15));
+            egoMapUserLocked = true;
             state.egoMapFocusMode = 'all';
-            fetchNearbyLiveBuses(lat, lng, true);
+            fetchNearbyLiveBuses(lat, lng, true, false);
+            hapticTap('light');
             showToast('Konumunuz ve yakındaki otobüsler güncelleniyor 📍');
           }
         }, () => showToast('Konum izni alınamadı.'));
@@ -7890,7 +8435,7 @@
 
       document.getElementById('egoRouteBody').addEventListener('click', e => {
         const pm = e.target.closest('[data-pin-route-main]');
-        if (pm) { state.egoMapOverlayRoute = pm.dataset.pinRouteMain; state.egoMapSub = 'live'; lastEgoFitKey = ''; switchEgoTab('map'); return; }
+        if (pm) { state.egoMapOverlayRoute = pm.dataset.pinRouteMain; state.egoMapSub = 'live'; egoMapUserLocked = false; lastEgoFitKey = ''; switchEgoTab('map'); return; }
         const nb = e.target.closest('[data-sched-note]'); if (nb) { state.egoRouteSelectedNote = nb.dataset.schedNote; renderEgoView(); return; }
         if (e.target.closest('[data-clear-note]')) { state.egoRouteSelectedNote = ''; renderEgoView(); return; }
         const ga = e.target.closest('[data-gps-alight-code]');
@@ -8059,10 +8604,11 @@
         if (!state.proxyUrl) return;
         if (state.egoStopCode && (state.mode === 'ego' || (state.alarm && state.alarm.type === 'ego'))) fetchLiveEgoStop(state.egoStopCode, true);
         if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live' && !state.egoMapOverlayRoute) {
-          const c = state.nearbyMapCenter || state.mapUserCoords || { lat: 39.92077, lng: 32.85411 };
-          fetchNearbyLiveBuses(c.lat, c.lng, true);
+          const c = egoMap ? egoMap.getCenter() : (state.nearbyMapCenter || state.mapUserCoords || { lat: 39.92077, lng: 32.85411 });
+          fetchNearbyLiveBuses(c.lat, c.lng, true, false);
         }
       }, 15000);
+      initPullToRefresh();
     });
   </script>
 </body>

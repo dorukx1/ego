@@ -723,5 +723,36 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            if (url == null) return;
+            String trimmed = url.trim();
+            if (!(trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("geo:"))) {
+                return;
+            }
+            runOnUiThread(() -> openExternal(Uri.parse(trimmed)));
+        }
+
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void haptic(String style) {
+            runOnUiThread(() -> {
+                Vibrator vibrator = getVibrator();
+                if (vibrator == null || !vibrator.hasVibrator()) return;
+                boolean medium = "medium".equals(style);
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        vibrator.vibrate(VibrationEffect.createPredefined(
+                                medium ? VibrationEffect.EFFECT_CLICK : VibrationEffect.EFFECT_TICK));
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        vibrator.vibrate(VibrationEffect.createOneShot(medium ? 18L : 10L, medium ? 110 : 65));
+                    } else {
+                        vibrator.vibrate(medium ? 18L : 10L);
+                    }
+                } catch (RuntimeException ignored) {
+                }
+            });
+        }
     }
 }
