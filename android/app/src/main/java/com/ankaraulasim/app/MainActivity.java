@@ -2,56 +2,166 @@ package com.ankaraulasim.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.AlarmClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
+
+import java.io.OutputStream;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_LOCATION = 1001;
     private static final int REQ_NOTIF = 1002;
-    private static final String APP_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String APP_URL = "https://" + APP_HOST + "/assets/www/index.html";
 
+    private static final String CHANNEL_LIVE = "au_live_channel";
+    private static final String CHANNEL_ALARM = "au_alarm_channel";
+    private static final int NOTIF_ID_LIVE = 4001;
+    private static final int NOTIF_ID_ALARM = 4002;
+    private static final String ACTION_SILENCE_ALARM = "com.ankaraulasim.app.ACTION_SILENCE_ALARM";
+
+    private FrameLayout rootContainer;
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private ValueCallback<Uri[]> pendingFileCallback;
+    private String pendingSaveContent;
+    private boolean keepScreenOnActive = false;
+    private long lastBackPressMs = 0L;
+    private BroadcastReceiver silenceReceiver;
+
+    private ActivityResultLauncher<Intent> fileChooserLauncher;
+    private ActivityResultLauncher<Intent> createDocLauncher;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        webView = new WebView(this);
-        setContentView(webView);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        configureSystemBarTransparency();
 
-        // Request POST_NOTIFICATIONS on Android 13+
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this,
-                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
-            }
-        }
+        fileChooserLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (pendingFileCallback == null) return;
+                    Uri[] uris = WebChromeClient.FileChooserParams.parseResult(
+                            result.getResultCode(), result.getData());
+                    pendingFileCallback.onReceiveValue(uris);
+                    pendingFileCallback = null;
+                }
+        );
+
+        createDocLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    String content = pendingSaveContent;
+                    pendingSaveContent = null;
+                    if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                    Uri uri = result.getData().getData();
+                    if (uri == null || content == null) return;
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out != null) {
+                            out.write(content.getBytes(StandardCharsets.UTF_8));
+                            out.flush();
+                            Toast.makeText(this, "Dosya kaydedildi ✓", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Dosya kaydedilemedi.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+
+        rootContainer = new FrameLayout(this);
+        rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        webView = new WebView(this);
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+
+        rootContainer.addView(webView);
+        setContentView(rootContainer);
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottomInset = Math.max(bars.bottom, ime.bottom);
+            v.setPadding(bars.left, bars.top, bars.right, bottomInset);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(rootContainer);
+
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applySystemBarStyle(isNight ? "#0B1120" : "#EDF2F9", !isNight);
+
+        createNotificationChannels();
+        registerSilenceReceiver();
 
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -65,8 +175,13 @@ public class MainActivity extends AppCompatActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        int tz = settings.getTextZoom();
+        settings.setTextZoom(Math.max(95, Math.min(115, tz)));
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        updateWebViewCacheMode();
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
@@ -79,9 +194,14 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
                 String host = uri.getHost() == null ? "" : uri.getHost();
-                if ("appassets.androidplatform.net".equals(host)) {
+                if (APP_HOST.equals(host)) {
                     return false;
+                }
+                if ("intent".equals(scheme)) {
+                    handleIntentUrl(uri.toString());
+                    return true;
                 }
                 openExternal(uri);
                 return true;
@@ -91,10 +211,12 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED) {
+                if (hasLocationPermission()) {
                     callback.invoke(origin, true, false);
                 } else {
+                    if (pendingGeoCallback != null) {
+                        pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+                    }
                     pendingGeoOrigin = origin;
                     pendingGeoCallback = callback;
                     ActivityCompat.requestPermissions(MainActivity.this,
@@ -102,20 +224,294 @@ public class MainActivity extends AppCompatActivity {
                             REQ_LOCATION);
                 }
             }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (pendingFileCallback != null) {
+                    pendingFileCallback.onReceiveValue(null);
+                    pendingFileCallback = null;
+                }
+                pendingFileCallback = filePathCallback;
+                try {
+                    Intent intent = fileChooserParams.createIntent();
+                    fileChooserLauncher.launch(intent);
+                    return true;
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    pendingFileCallback = null;
+                    Toast.makeText(MainActivity.this, "Dosya seçici açılamadı.", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack();
-                } else {
+                if (webView == null) {
                     finish();
+                    return;
                 }
+                webView.evaluateJavascript(
+                        "window.__auHandleAndroidBack ? window.__auHandleAndroidBack() : 'exit'",
+                        val -> {
+                            if ("\"handled\"".equals(val)) {
+                                return;
+                            }
+                            if ("\"background\"".equals(val)) {
+                                Toast.makeText(MainActivity.this,
+                                        "Aktif alarm arka planda çalışmaya devam ediyor.",
+                                        Toast.LENGTH_SHORT).show();
+                                moveTaskToBack(true);
+                                return;
+                            }
+                            long now = SystemClock.elapsedRealtime();
+                            if (now - lastBackPressMs < 2000L) {
+                                finish();
+                            } else {
+                                lastBackPressMs = now;
+                                Toast.makeText(MainActivity.this,
+                                        "Çıkmak için tekrar geri basın.",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                );
             }
         });
 
         webView.loadUrl(APP_URL);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void configureSystemBarTransparency() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            } else {
+                getWindow().setNavigationBarColor(Color.parseColor("#0B1120"));
+            }
+        }
+    }
+
+    private void applySystemBarStyle(String bgHex, boolean isLightTheme) {
+        int fallback = isLightTheme ? Color.parseColor("#EDF2F9") : Color.parseColor("#0B1120");
+        int bgColor = fallback;
+        if (bgHex != null && !bgHex.trim().isEmpty()) {
+            try {
+                bgColor = Color.parseColor(bgHex.trim());
+            } catch (IllegalArgumentException ignored) {
+                bgColor = fallback;
+            }
+        }
+        if (rootContainer != null) rootContainer.setBackgroundColor(bgColor);
+        if (webView != null) webView.setBackgroundColor(bgColor);
+
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(isLightTheme);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                controller.setAppearanceLightNavigationBars(isLightTheme);
+            }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean isNetworkAvailable() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Network nw = cm.getActiveNetwork();
+            if (nw == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(nw);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        }
+        NetworkInfo info = cm.getActiveNetworkInfo();
+        return info != null && info.isConnected();
+    }
+
+    private void updateWebViewCacheMode() {
+        if (webView == null) return;
+        webView.getSettings().setCacheMode(isNetworkAvailable()
+                ? WebSettings.LOAD_DEFAULT
+                : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean isNotifGrantedInternal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED;
+        }
+        return NotificationManagerCompat.from(this).areNotificationsEnabled();
+    }
+
+    private void createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+
+        NotificationChannel live = new NotificationChannel(
+                CHANNEL_LIVE, "Canlı Takip", NotificationManager.IMPORTANCE_LOW);
+        live.setDescription("Aktif otobüs veya tren geri sayımı");
+        live.enableVibration(false);
+        live.setSound(null, null);
+        nm.createNotificationChannel(live);
+
+        NotificationChannel alarm = new NotificationChannel(
+                CHANNEL_ALARM, "Acil Ulaşım Alarmı", NotificationManager.IMPORTANCE_HIGH);
+        alarm.setDescription("Yaklaşma ve iniş alarmları");
+        alarm.enableVibration(true);
+        alarm.setVibrationPattern(new long[]{0, 500, 180, 500, 180, 650});
+        Uri alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (alarmSound == null) {
+            alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        }
+        if (alarmSound != null) {
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            alarm.setSound(alarmSound, attrs);
+        }
+        nm.createNotificationChannel(alarm);
+    }
+
+    private void registerSilenceReceiver() {
+        silenceReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                cancelNotificationsInternal();
+                cancelVibrationInternal();
+                if (webView != null) {
+                    webView.post(() -> webView.evaluateJavascript(
+                            "window.__auSilenceAlarm && window.__auSilenceAlarm()", null));
+                }
+            }
+        };
+        ContextCompat.registerReceiver(
+                this,
+                silenceReceiver,
+                new IntentFilter(ACTION_SILENCE_ALARM),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+        );
+    }
+
+    private void showNotificationInternal(String title, String body, boolean urgent) {
+        if (!isNotifGrantedInternal()) return;
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+
+        Intent openIntent = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentPi = PendingIntent.getActivity(this, urgent ? 2 : 1, openIntent, piFlags);
+
+        String channelId = urgent ? CHANNEL_ALARM : CHANNEL_LIVE;
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle(title == null ? "Ankara Ulaşım" : title)
+                .setContentText(body == null ? "" : body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body == null ? "" : body))
+                .setContentIntent(contentPi)
+                .setOnlyAlertOnce(!urgent)
+                .setOngoing(false)
+                .setAutoCancel(true)
+                .setPriority(urgent ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_LOW)
+                .setCategory(urgent ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_STATUS);
+
+        if (urgent) {
+            Intent silenceIntent = new Intent(ACTION_SILENCE_ALARM).setPackage(getPackageName());
+            PendingIntent silencePi = PendingIntent.getBroadcast(this, 3, silenceIntent, piFlags);
+            builder.addAction(android.R.drawable.ic_lock_silent_mode, "🔇 Alarmı Sustur", silencePi);
+            builder.setVibrate(new long[]{0, 500, 180, 500, 180, 650});
+        }
+
+        try {
+            NotificationManagerCompat.from(this).notify(urgent ? NOTIF_ID_ALARM : NOTIF_ID_LIVE, builder.build());
+        } catch (SecurityException ignored) {
+        }
+    }
+
+    private void cancelNotificationsInternal() {
+        NotificationManagerCompat nm = NotificationManagerCompat.from(this);
+        nm.cancel(NOTIF_ID_LIVE);
+        nm.cancel(NOTIF_ID_ALARM);
+    }
+
+    private Vibrator getVibrator() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+            return vm != null ? vm.getDefaultVibrator() : null;
+        }
+        return (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibratePatternInternal(String csv) {
+        Vibrator vibrator = getVibrator();
+        if (vibrator == null || !vibrator.hasVibrator()) return;
+        List<Long> parsed = new ArrayList<>();
+        if (csv != null) {
+            for (String part : csv.split(",")) {
+                try {
+                    long val = Long.parseLong(part.trim());
+                    if (val >= 0L) parsed.add(Math.min(val, 5000L));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        long[] pattern;
+        if (parsed.isEmpty()) {
+            pattern = new long[]{0, 500, 180, 500, 180, 650};
+        } else {
+            pattern = new long[parsed.size()];
+            for (int i = 0; i < parsed.size(); i++) pattern[i] = parsed.get(i);
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            } else {
+                vibrator.vibrate(pattern, -1);
+            }
+        } catch (SecurityException ignored) {
+        }
+    }
+
+    private void cancelVibrationInternal() {
+        Vibrator vibrator = getVibrator();
+        if (vibrator != null) {
+            try {
+                vibrator.cancel();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void handleIntentUrl(String rawUrl) {
+        try {
+            Intent intent = Intent.parseUri(rawUrl, Intent.URI_INTENT_SCHEME);
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                String fallback = intent.getStringExtra("browser_fallback_url");
+                if (fallback != null && !fallback.isEmpty()) {
+                    openExternal(Uri.parse(fallback));
+                } else {
+                    Toast.makeText(this, "Uygulama bulunamadı.", Toast.LENGTH_SHORT).show();
+                }
+            }
+        } catch (URISyntaxException e) {
+            Toast.makeText(this, "Bağlantı açılamadı.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void openExternal(Uri uri) {
@@ -128,13 +524,70 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        updateWebViewCacheMode();
+        if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (webView != null && !keepScreenOnActive) {
+            webView.onPause();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (silenceReceiver != null) {
+            try {
+                unregisterReceiver(silenceReceiver);
+            } catch (IllegalArgumentException ignored) {
+            }
+            silenceReceiver = null;
+        }
+        if (pendingGeoCallback != null) {
+            pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
+        if (pendingFileCallback != null) {
+            pendingFileCallback.onReceiveValue(null);
+            pendingFileCallback = null;
+        }
+        cancelVibrationInternal();
+        if (webView != null) {
+            webView.stopLoading();
+            webView.removeJavascriptInterface("AndroidBridge");
+            if (rootContainer != null) rootContainer.removeView(webView);
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_LOCATION && pendingGeoCallback != null) {
-            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            boolean granted = false;
+            for (int r : grantResults) {
+                if (r == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                    break;
+                }
+            }
             pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
+        } else if (requestCode == REQ_NOTIF && webView != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            webView.evaluateJavascript(
+                    "window.__auOnNotifPermission && window.__auOnNotifPermission(" + granted + ")", null);
         }
     }
 
@@ -142,15 +595,128 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void setAlarm(int hour, int minute, String message) {
             runOnUiThread(() -> {
+                int clampedHour = Math.max(0, Math.min(23, hour));
+                int clampedMin = Math.max(0, Math.min(59, minute));
                 Intent intent = new Intent(AlarmClock.ACTION_SET_ALARM)
-                        .putExtra(AlarmClock.EXTRA_HOUR, hour)
-                        .putExtra(AlarmClock.EXTRA_MINUTES, minute)
-                        .putExtra(AlarmClock.EXTRA_MESSAGE, message == null ? "Ankara Ulaşım Alarmı" : message)
+                        .putExtra(AlarmClock.EXTRA_HOUR, clampedHour)
+                        .putExtra(AlarmClock.EXTRA_MINUTES, clampedMin)
+                        .putExtra(AlarmClock.EXTRA_MESSAGE,
+                                (message == null || message.trim().isEmpty()) ? "Ankara Ulaşım Alarmı" : message)
                         .putExtra(AlarmClock.EXTRA_SKIP_UI, false);
                 try {
                     startActivity(intent);
                 } catch (ActivityNotFoundException e) {
                     Toast.makeText(MainActivity.this, "Saat uygulaması bulunamadı.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setSystemBarStyle(String bgHex, boolean isLightTheme) {
+            runOnUiThread(() -> applySystemBarStyle(bgHex, isLightTheme));
+        }
+
+        @JavascriptInterface
+        public boolean isNotificationGranted() {
+            return isNotifGrantedInternal();
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (isNotifGrantedInternal()) {
+                        if (webView != null) {
+                            webView.evaluateJavascript(
+                                    "window.__auOnNotifPermission && window.__auOnNotifPermission(true)", null);
+                        }
+                    } else {
+                        ActivityCompat.requestPermissions(MainActivity.this,
+                                new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                    }
+                } else {
+                    boolean enabled = NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled();
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "window.__auOnNotifPermission && window.__auOnNotifPermission(" + enabled + ")", null);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void showNotification(String title, String body, boolean urgent) {
+            runOnUiThread(() -> showNotificationInternal(title, body, urgent));
+        }
+
+        @JavascriptInterface
+        public void cancelNotification() {
+            runOnUiThread(MainActivity.this::cancelNotificationsInternal);
+        }
+
+        @JavascriptInterface
+        public void setKeepScreenOn(boolean keepOn) {
+            runOnUiThread(() -> {
+                keepScreenOnActive = keepOn;
+                if (keepOn) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void vibratePattern(String csv) {
+            runOnUiThread(() -> vibratePatternInternal(csv));
+        }
+
+        @JavascriptInterface
+        public void cancelVibration() {
+            runOnUiThread(MainActivity.this::cancelVibrationInternal);
+        }
+
+        @JavascriptInterface
+        public void saveFile(String filename, String mimeType, String content) {
+            runOnUiThread(() -> {
+                pendingSaveContent = content == null ? "" : content;
+                String safeName = (filename == null || filename.trim().isEmpty()) ? "ankara_ulasim.txt" : filename.trim();
+                String safeMime = (mimeType == null || mimeType.trim().isEmpty()) ? "text/plain" : mimeType.trim();
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(safeMime)
+                        .putExtra(Intent.EXTRA_TITLE, safeName);
+                try {
+                    createDocLauncher.launch(intent);
+                } catch (ActivityNotFoundException e) {
+                    pendingSaveContent = null;
+                    Toast.makeText(MainActivity.this, "Dosya kaydetme ekranı açılamadı.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, title == null ? "Ankara Ulaşım" : title)
+                        .putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                Intent chooser = Intent.createChooser(send, title == null ? "Paylaş" : title);
+                try {
+                    startActivity(chooser);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Paylaşım uygulaması bulunamadı.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copyToClipboard(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("Ankara Ulaşım", text == null ? "" : text));
                 }
             });
         }

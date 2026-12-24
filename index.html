@@ -44,6 +44,7 @@
       --shadow-sm: 0 3px 12px rgba(15, 23, 42, 0.055);
       --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.075), 0 1px 3px rgba(15, 23, 42, 0.04);
       --shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -159,12 +160,15 @@
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
       background: var(--page-bg);
       color: var(--text-main);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
     button, a, select, input { touch-action: manipulation; }
+    button, nav { -webkit-touch-callout: none; }
+    button, .top-bar, .nav-dock { user-select: none; -webkit-user-select: none; }
 
     .app-shell {
       max-width: 480px;
@@ -186,6 +190,7 @@
     .top-bar {
       background: var(--bar-bg);
       border-bottom: 1px solid var(--border);
+      padding-top: calc(0.625rem + var(--safe-top));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
@@ -788,7 +793,7 @@
   <div class="app-shell">
 
     <!-- STREAMLINED STICKY TOP BAR (Only Back/Brand + Clock + Refresh + Settings) -->
-    <header class="top-bar px-3.5 py-2.5 sticky top-0 z-30">
+    <header class="top-bar px-3.5 pb-2.5 sticky top-0 z-30">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button id="backHomeBtn" type="button" class="hidden h-9 px-2.5 rounded-xl surface-sub text-main text-xs font-extrabold flex items-center gap-1 shrink-0 transition">
@@ -1509,7 +1514,7 @@
     </div>
 
     <!-- MODAL: UNIFIED SETTINGS (Theme, Accent, Notifications, Sound, API) -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[88dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ayarlar</h3>
@@ -1585,7 +1590,7 @@
     </div>
 
     <!-- MODAL: SAVED STOPS & CENTRAL LANDMARKS DRAWER -->
-    <div id="stopsDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="stopsDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[85dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Kayıtlı Duraklarım</h3>
@@ -1610,7 +1615,7 @@
     </div>
 
     <!-- MODAL: 1-TAP QUICK ALARM SHEET -->
-    <div id="quickAlarmModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="quickAlarmModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[420px] surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
         <div class="flex items-center justify-between">
           <div class="min-w-0">
@@ -1622,13 +1627,19 @@
           </button>
         </div>
 
-        <div id="quickAlarmMinsRow" class="grid grid-cols-4 gap-1.5">
-          <button type="button" data-alarm-min="2" class="qa-min-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">2 dk</button>
-          <button type="button" data-alarm-min="3" class="qa-min-btn py-2 rounded-xl btn-accent text-xs font-extrabold">3 dk</button>
-          <button type="button" data-alarm-min="5" class="qa-min-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">5 dk</button>
-          <button type="button" data-alarm-min="10" class="qa-min-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">10 dk</button>
+        <div id="quickAlarmModeRow" class="grid grid-cols-2 gap-1 p-1 rounded-xl seg-track">
+          <button id="qaModeBeforeBtn" type="button" data-qa-mode="before" class="qa-mode-btn py-1.5 rounded-lg text-[11px] font-bold seg-active transition">Varışa Kala</button>
+          <button id="qaModeAfterBtn" type="button" data-qa-mode="after" class="qa-mode-btn py-1.5 rounded-lg text-[11px] font-bold seg-idle transition">Sabit Süre Sonra</button>
         </div>
-        <div id="quickAlarmHint" class="text-xs text-sub"></div>
+
+        <div id="quickAlarmMinsRow" class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-alarm-min="2" class="qa-min-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main transition">2 dk</button>
+          <button type="button" data-alarm-min="3" class="qa-min-btn py-2 rounded-xl btn-accent text-[11px] font-extrabold transition">3 dk</button>
+          <button type="button" data-alarm-min="5" class="qa-min-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main transition">5 dk</button>
+          <button type="button" data-alarm-min="10" class="qa-min-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main transition">10 dk</button>
+          <button type="button" data-alarm-min="15" class="qa-min-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main transition">15 dk</button>
+        </div>
+        <div id="quickAlarmHint" class="text-xs text-sub leading-relaxed"></div>
 
         <button id="quickAlarmStartBtn" type="button" class="w-full py-3 rounded-xl btn-accent text-xs font-extrabold">🔔 Yüksek Sesli Alarmı Başlat</button>
         <div class="grid grid-cols-2 gap-2">
@@ -1639,7 +1650,7 @@
     </div>
 
     <!-- MODAL: 7 BUS TYPES FLEET GUIDE -->
-    <div id="fleetModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="fleetModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[430px] max-h-[85dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ankara Otobüs Tipleri (7 Çeşit)</h3>
@@ -1652,7 +1663,7 @@
     </div>
 
     <!-- MODAL: iOS / MANUAL PWA INSTALL GUIDE -->
-    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[420px] surface-card rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-main">Ana Ekrana Ekle</h3>
@@ -1718,7 +1729,7 @@
     </div>
 
     <!-- MODAL: FAVORITE STOP NAME PROMPT ("İsmini ne diye kaydetmeli sorsun") -->
-    <div id="favStopModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3">
+    <div id="favStopModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[410px] surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -1753,7 +1764,7 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl whitespace-nowrap max-w-[92vw] truncate"></div>
+    <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl whitespace-nowrap max-w-[92vw] truncate" style="top: calc(4.25rem + var(--safe-top));"></div>
   </div>
 
   <script>
@@ -1997,11 +2008,16 @@
     // =========================================================================
     // 3. ALARM ENGINE
     // =========================================================================
+    const isAndroidApp = () => Boolean(window.AndroidBridge);
     let alarmAudioCtx = null, alarmLoopTimer = null, wakeLockSentinel = null, lastNotifSentAt = 0;
 
     function playLoudSirenPulse() {
       try {
-        if (navigator.vibrate) navigator.vibrate([500, 180, 500, 180, 650]);
+        if (window.AndroidBridge && typeof window.AndroidBridge.vibratePattern === 'function') {
+          window.AndroidBridge.vibratePattern('0,500,180,500,180,650');
+        } else if (navigator.vibrate) {
+          navigator.vibrate([500, 180, 500, 180, 650]);
+        }
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!alarmAudioCtx) alarmAudioCtx = new AudioCtx();
@@ -2033,11 +2049,50 @@
     }
 
     function startContinuousLoudAlarm() { stopContinuousLoudAlarm(); playLoudSirenPulse(); alarmLoopTimer = setInterval(playLoudSirenPulse, 1350); }
-    function stopContinuousLoudAlarm() { if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; } if (navigator.vibrate) try { navigator.vibrate(0); } catch {} }
-    async function acquireWakeLock() { try { if ('wakeLock' in navigator && !wakeLockSentinel && document.visibilityState === 'visible') { wakeLockSentinel = await navigator.wakeLock.request('screen'); wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; }); } } catch {} }
-    function releaseWakeLock() { try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch {} }
+    function stopContinuousLoudAlarm() {
+      if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
+      try { window.AndroidBridge?.cancelVibration?.(); } catch {}
+      if (navigator.vibrate) try { navigator.vibrate(0); } catch {}
+    }
+    async function acquireWakeLock() {
+      try { window.AndroidBridge?.setKeepScreenOn?.(true); } catch {}
+      try { if ('wakeLock' in navigator && !wakeLockSentinel && document.visibilityState === 'visible') { wakeLockSentinel = await navigator.wakeLock.request('screen'); wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; }); } } catch {}
+    }
+    function releaseWakeLock() {
+      try { window.AndroidBridge?.setKeepScreenOn?.(false); } catch {}
+      try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch {}
+    }
+
+    function isNotifPermissionGranted() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.isNotificationGranted === 'function') {
+        try { return Boolean(window.AndroidBridge.isNotificationGranted()); } catch { return false; }
+      }
+      return ('Notification' in window) && Notification.permission === 'granted';
+    }
+
+    window.__auOnNotifPermission = (granted) => {
+      updateNotifUI();
+      if (granted) {
+        showToast('Bildirimler açıldı!');
+        sendLiveNotification('Ankara Ulaşım', 'Canlı takip hazır.', false);
+      } else {
+        showToast('Bildirim izni verilmedi.');
+      }
+    };
+
+    window.__auSilenceAlarm = () => {
+      stopContinuousLoudAlarm();
+      if (state.alarm) state.alarm.ringing = false;
+      updateGlobalAlarmLoop();
+      try { window.AndroidBridge?.cancelNotification?.(); } catch {}
+    };
 
     async function requestNotifPermission() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.requestNotificationPermission === 'function') {
+        if (isNotifPermissionGranted()) { updateNotifUI(); return true; }
+        try { window.AndroidBridge.requestNotificationPermission(); } catch {}
+        return false;
+      }
       if (!('Notification' in window)) { showToast('Bu tarayıcı bildirimleri desteklemiyor.'); return false; }
       if (Notification.permission === 'granted') { updateNotifUI(); return true; }
       try {
@@ -2052,6 +2107,11 @@
       const now = Date.now();
       if (!urgent && now - lastNotifSentAt < 14000) return;
       lastNotifSentAt = now;
+      if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === 'function') {
+        if (!isNotifPermissionGranted()) return;
+        try { window.AndroidBridge.showNotification(String(title || 'Ankara Ulaşım'), String(body || ''), Boolean(urgent)); } catch {}
+        return;
+      }
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const opts = { body, tag: 'ankara-ulasim-live', renotify: urgent, requireInteraction: urgent, silent: !urgent, vibrate: urgent ? [500, 200, 500, 200, 650] : undefined };
       if (urgent) opts.actions = [{ action: 'silence', title: '🔇 Alarmı Sustur' }];
@@ -2063,7 +2123,7 @@
     }
 
     function updateNotifUI() {
-      const granted = ('Notification' in window) && Notification.permission === 'granted';
+      const granted = isNotifPermissionGranted();
       document.getElementById('notifDot')?.classList.toggle('hidden', !granted);
       const badge = document.getElementById('settingsNotifBadge');
       const btn = document.getElementById('settingsNotifBtn');
@@ -2074,15 +2134,25 @@
       if (btn) btn.textContent = granted ? '✓ Bildirimler Aktif' : 'Bildirimleri Aç';
     }
 
-    function triggerAndroidNativeAlarm(waitMin, label) {
-      const mins = Math.max(1, Math.round(waitMin));
-      const target = new Date(Date.now() + mins * 60000);
+    function computeNativeAlarmClock(waitMin) {
+      const num = Number(waitMin);
+      const baseMins = Number.isFinite(num) ? Math.max(1, Math.round(num)) : 1;
+      const now = new Date();
+      const extra = (baseMins === 1 && now.getSeconds() >= 45) ? 1 : 0;
+      const totalMins = baseMins + extra;
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes() + totalMins, 0, 0);
       const hr = target.getHours(), mn = target.getMinutes();
       const hhmm = `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}`;
+      return { mins: totalMins, hr, mn, hhmm, target };
+    }
+
+    function triggerAndroidNativeAlarm(waitMin, label) {
+      const clk = computeNativeAlarmClock(waitMin);
+      const { mins, hr, mn, hhmm } = clk;
       if (window.AndroidBridge && typeof window.AndroidBridge.setAlarm === 'function') {
         try {
           window.AndroidBridge.setAlarm(hr, mn, label);
-          showToast(`⏰ Telefon saatine ${hhmm} alarmı kuruldu!`);
+          showToast(`⏰ Telefon saatine ${hhmm} (${mins} dk sonra) alarmı açıldı!`);
           return;
         } catch {}
       }
@@ -2114,7 +2184,8 @@
     }
 
     function downloadIcsAlarm(waitMin, label) {
-      const start = new Date(Date.now() + Math.max(1, Math.round(waitMin)) * 60000);
+      const clk = computeNativeAlarmClock(waitMin);
+      const start = clk.target;
       const end = new Date(start.getTime() + 5 * 60000);
       const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       const safe = String(label || 'Ankara Ulaşım Alarmı').replace(/[\r\n]+/g, ' ');
@@ -2124,6 +2195,13 @@
         'BEGIN:VALARM', 'ACTION:AUDIO', 'TRIGGER:PT0M', `DESCRIPTION:${safe}`, 'END:VALARM',
         'BEGIN:VALARM', 'ACTION:AUDIO', 'TRIGGER:-PT1M', `DESCRIPTION:${safe}`, 'END:VALARM',
         'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+        try {
+          window.AndroidBridge.saveFile('ankara_ulasim_alarm.ics', 'text/calendar', ics);
+          showToast(`📅 ${clk.hhmm} takvim alarmı için kayıt konumu seçin...`);
+          return;
+        } catch {}
+      }
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'ankara_ulasim_alarm.ics';
@@ -2403,7 +2481,15 @@
       state.accent = ['red', 'blue', 'emerald', 'slate', 'violet', 'amber', 'teal', 'pink'].includes(accent) ? accent : 'red';
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-accent', state.accent);
-      document.getElementById('metaThemeColor')?.setAttribute('content', state.theme === 'dark' ? '#0B101C' : (state.theme === 'liquid-dark' ? '#060B18' : (state.theme === 'liquid' ? '#DCEBFF' : '#F6F7F9')));
+      const themeBarCfg = state.theme === 'dark'
+        ? { bg: '#0B1120', isLight: false, meta: '#0B101C' }
+        : (state.theme === 'liquid-dark'
+          ? { bg: '#060B18', isLight: false, meta: '#060B18' }
+          : (state.theme === 'liquid'
+            ? { bg: '#E8F2FF', isLight: true, meta: '#DCEBFF' }
+            : { bg: '#EDF2F9', isLight: true, meta: '#F6F7F9' }));
+      document.getElementById('metaThemeColor')?.setAttribute('content', themeBarCfg.meta);
+      window.AndroidBridge?.setSystemBarStyle?.(themeBarCfg.bg, themeBarCfg.isLight);
       document.querySelectorAll('.theme-opt-btn').forEach(b => {
         b.className = b.dataset.setTheme === state.themeMode
           ? 'theme-opt-btn py-2 rounded-xl btn-accent text-[11px] font-extrabold'
@@ -3472,7 +3558,7 @@
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-open-route="${escHtml(b.routeNo)}" class="py-1.5 rounded-xl surface-sub text-[10.5px] font-bold text-sub transition">🕒 Saatler</button>
-            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" class="py-1.5 rounded-xl surface-sub text-[10.5px] font-bold text-main transition">🔔 Alarm</button>
+            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="py-1.5 rounded-xl surface-sub text-[10.5px] font-bold text-main transition">🔔 Alarm</button>
             <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="py-1.5 rounded-xl btn-accent text-[10.5px] font-extrabold transition whitespace-nowrap">🎮 Takip &amp; Oyna</button>
           </div>
         </div>`;
@@ -5539,7 +5625,9 @@
       bar.classList.remove('hidden');
       let remSec = null, statusLine = '';
       if (state.alarm.type === 'ego') {
-        const match = getActiveEgoBuses().find(b => b.routeNo === state.alarm.targetLine);
+        const activeBuses = getActiveEgoBuses();
+        const match = (state.alarm.targetKey && activeBuses.find(b => b.key === state.alarm.targetKey))
+          || activeBuses.find(b => b.routeNo === state.alarm.targetLine);
         if (match) {
           const effSec = getEffectiveBusSec(match);
           if (effSec !== null) { remSec = effSec; statusLine = `Hat ${match.routeNo} • ${formatCountdown(remSec)} (${state.alarm.thresholdMin} dk kala çalacak)`; }
@@ -5608,31 +5696,139 @@
     }
 
     let _qaSelectedMin = 3;
+    let _qaMode = 'before';
+
+    function findQuickAlarmBus(ctx) {
+      if (!ctx || ctx.type !== 'ego') return null;
+      const list = getActiveEgoBuses();
+      if (ctx.busKey) {
+        const exact = list.find(b => b.key === ctx.busKey);
+        if (exact) return exact;
+      }
+      return list.find(b => b.routeNo === ctx.line) || null;
+    }
+
+    function parseEgoBusEtaMinutes(bus) {
+      if (!bus) return null;
+      const effSec = getEffectiveBusSec(bus);
+      if (effSec !== null && effSec !== undefined && Number.isFinite(effSec)) {
+        return Math.max(0, effSec / 60);
+      }
+      const txt = String(bus.sureText || '').trim();
+      if (!txt || /önbellek|onbellek/i.test(txt)) return null;
+      if (/durakta|yaklaşıyor|yaklasiyor|geldi/i.test(txt)) return 0;
+      const hm = /(\d+)\s*(?:saat|sa)\b/i.exec(txt);
+      const mm = /(\d+)\s*(?:dakika|dak|dk)\b/i.exec(txt);
+      if (hm || mm) {
+        const total = (hm ? Number(hm[1]) * 60 : 0) + (mm ? Number(mm[1]) : 0);
+        if (Number.isFinite(total)) return total;
+      }
+      const tm = /\b(\d{1,2}):(\d{2})\b/.exec(txt);
+      if (tm) {
+        const sh = Number(tm[1]), sm = Number(tm[2]);
+        if (sh >= 0 && sh <= 23 && sm >= 0 && sm <= 59) {
+          const t = getAnkaraTimeParts();
+          const nowMin = t.h * 60 + t.m + t.s / 60;
+          let diff = (sh * 60 + sm) - nowMin;
+          if (diff < -10) diff += 1440;
+          if (diff >= 0 && diff <= 720) return diff;
+        }
+      }
+      return null;
+    }
+
+    function refreshQuickAlarmUI() {
+      const ctx = state.qaContext;
+      if (!ctx) return;
+      const modeRow = document.getElementById('quickAlarmModeRow');
+      const minsRow = document.getElementById('quickAlarmMinsRow');
+      const beforeBtn = document.getElementById('qaModeBeforeBtn');
+      const afterBtn = document.getElementById('qaModeAfterBtn');
+      const hintEl = document.getElementById('quickAlarmHint');
+      const nativeBtn = document.getElementById('quickAlarmNativeBtn');
+
+      if (ctx.type !== 'ego') {
+        modeRow?.classList.add('hidden');
+        minsRow?.classList.add('hidden');
+        const waitMin = Math.max(1, Math.round(ctx.waitSec / 60));
+        const clk = computeNativeAlarmClock(waitMin);
+        if (hintEl) hintEl.textContent = `Yaklaşık ${waitMin} dk sonra (saat ${clk.hhmm}, varıştan 2 dk önce) yüksek sesli alarm çalar.`;
+        if (nativeBtn) nativeBtn.textContent = `⏰ Saate Kur (${clk.hhmm})`;
+        return;
+      }
+
+      modeRow?.classList.remove('hidden');
+      minsRow?.classList.remove('hidden');
+      const etaMin = parseEgoBusEtaMinutes(findQuickAlarmBus(ctx));
+      const etaRound = etaMin !== null ? Math.round(etaMin) : null;
+      const canBefore = etaRound !== null && etaRound > 2;
+      if (!canBefore) _qaMode = 'after';
+
+      if (beforeBtn) {
+        beforeBtn.disabled = !canBefore;
+        beforeBtn.className = `qa-mode-btn py-1.5 rounded-lg text-[11px] font-bold transition ${_qaMode === 'before' ? 'seg-active' : 'seg-idle'}${!canBefore ? ' opacity-40 cursor-not-allowed' : ''}`;
+      }
+      if (afterBtn) {
+        afterBtn.disabled = false;
+        afterBtn.className = `qa-mode-btn py-1.5 rounded-lg text-[11px] font-bold transition ${_qaMode === 'after' ? 'seg-active' : 'seg-idle'}`;
+      }
+
+      const validPills = [2, 3, 5, 10, 15];
+      if (_qaMode === 'before' && canBefore) {
+        if (etaRound - _qaSelectedMin < 1) {
+          _qaSelectedMin = [15, 10, 5, 3, 2].find(m => etaRound - m >= 1) || 2;
+        }
+      } else if (!validPills.includes(_qaSelectedMin)) {
+        _qaSelectedMin = 10;
+      }
+
+      document.querySelectorAll('.qa-min-btn').forEach(b => {
+        const m = Number(b.dataset.alarmMin);
+        const disabled = (_qaMode === 'before' && canBefore) ? (etaRound - m < 1) : false;
+        const selected = !disabled && m === _qaSelectedMin;
+        b.disabled = disabled;
+        b.textContent = _qaMode === 'before' ? `${m} dk kala` : `${m} dk`;
+        b.className = `qa-min-btn py-2 rounded-xl text-[10.5px] transition ${selected ? 'btn-accent font-extrabold' : 'surface-sub font-bold text-main'}${disabled ? ' opacity-40 cursor-not-allowed' : ''}`;
+      });
+
+      if (_qaMode === 'before' && canBefore) {
+        const waitMin = Math.max(1, etaRound - _qaSelectedMin);
+        const clk = computeNativeAlarmClock(waitMin);
+        if (hintEl) hintEl.textContent = `Otobüs ~${etaRound} dk içinde • ${_qaSelectedMin} dk kala (${waitMin} dk sonra, saat ${clk.hhmm}) çalacak.`;
+        if (nativeBtn) nativeBtn.textContent = `⏰ Saate Kur (${clk.hhmm})`;
+      } else {
+        const waitMin = _qaSelectedMin;
+        const clk = computeNativeAlarmClock(waitMin);
+        const etaNote = etaRound !== null ? ` (Otobüs tahmini ~${etaRound} dk)` : '';
+        if (hintEl) hintEl.textContent = `Tam ${_qaSelectedMin} dk sonra (saat ${clk.hhmm}) alarm çalacak.${etaNote}`;
+        if (nativeBtn) nativeBtn.textContent = `⏰ Saate Kur (${clk.hhmm})`;
+      }
+    }
+
     function openQuickAlarm(ctx) {
       state.qaContext = ctx;
-      _qaSelectedMin = 3;
-      const minsRow = document.getElementById('quickAlarmMinsRow');
       document.getElementById('quickAlarmTitle').textContent = ctx.type === 'ego' ? `EGO Hat ${ctx.line} Alarmı` : ctx.label;
-      minsRow.classList.toggle('hidden', ctx.type !== 'ego');
       if (ctx.type === 'ego') {
-        document.querySelectorAll('.qa-min-btn').forEach(b => {
-          b.className = Number(b.dataset.alarmMin) === 3 ? 'qa-min-btn py-2 rounded-xl btn-accent text-xs font-extrabold' : 'qa-min-btn py-2 rounded-xl surface-sub text-xs font-bold text-main';
-        });
-        document.getElementById('quickAlarmHint').textContent = `Otobüs durağa seçtiğiniz süre kala yüksek sesli siren çalar.`;
+        const etaMin = parseEgoBusEtaMinutes(findQuickAlarmBus(ctx));
+        const etaRound = etaMin !== null ? Math.round(etaMin) : null;
+        if (etaRound !== null && etaRound > 2) {
+          _qaMode = 'before';
+          _qaSelectedMin = (etaRound - 3 >= 1) ? 3 : 2;
+        } else {
+          _qaMode = 'after';
+          _qaSelectedMin = 10;
+        }
       } else {
-        document.getElementById('quickAlarmHint').textContent = `Yaklaşık ${Math.max(1, Math.round(ctx.waitSec / 60))} dk sonra (varıştan 2 dk önce) yüksek sesli alarm çalar.`;
+        _qaMode = 'after';
       }
+      refreshQuickAlarmUI();
       openModal('quickAlarmModal');
     }
 
-    function computeEgoWaitMinutes(line, thresholdMins) {
-      const match = getActiveEgoBuses().find(b => b.routeNo === line);
-      const effSec = match ? getEffectiveBusSec(match) : null;
-      if (effSec !== null) return Math.max(1, Math.round(effSec / 60) - thresholdMins);
-      if (match && match.sureText) {
-        const m = /(\d+)\s*dk/i.exec(match.sureText);
-        if (m) return Math.max(1, Number(m[1]) - thresholdMins);
-      }
+    function computeEgoWaitMinutes(line, thresholdMins, busKey = '') {
+      const bus = findQuickAlarmBus({ type: 'ego', line, busKey });
+      const etaMin = parseEgoBusEtaMinutes(bus);
+      if (etaMin !== null) return Math.max(1, Math.round(etaMin) - thresholdMins);
       return Math.max(1, thresholdMins);
     }
 
@@ -5641,8 +5837,8 @@
       if (!calc) return null;
       if (state.tripAlarmMode === 'dep' && calc.nextDeps.length) {
         const picked = calc.nextDeps[Math.min(state.tripSelectedDepIdx, calc.nextDeps.length - 1)];
-        let waitMin = Math.round(picked.arrMin - nowMin) - 2;
-        if (waitMin < 1) waitMin = Math.max(1, Math.round((picked.arrMin + 1440) - nowMin) - 2);
+        const rawDiff = picked.arrMin < nowMin - 5 ? (picked.arrMin + 1440 - nowMin) : (picked.arrMin - nowMin);
+        const waitMin = Math.max(1, Math.round(rawDiff) - 2);
         return { dur: Math.min(waitMin, 1440), label: `${calc.spec.name}: ${calc.s1.n} → ${calc.s2.n} (${picked.arrStr})`, toName: calc.s2.n };
       }
       return { dur: Math.max(1, calc.dur - 2), label: `${calc.spec.name} → ${calc.s2.n} İniş`, toName: calc.s2.n };
@@ -5857,7 +6053,23 @@
       document.getElementById('trainRoadSpriteImg').src = TRAIN_SPRITE_URI;
       syncSkyByAnkaraTime(); applyTheme(state.themeMode, state.accent); updateNotifUI();
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.__auHandleAndroidBack = function() {
+        for (const id of MODAL_IDS) {
+          if (closeModal(id)) return 'handled';
+        }
+        if (state.mode === 'ego') {
+          if (state.egoTab !== 'stop') { switchEgoTab('stop', true); return 'handled'; }
+          switchAppMode('home', true); return 'handled';
+        }
+        if (state.mode === 'train') {
+          if (state.trainTab !== 'station') { switchTrainTab('station', true); return 'handled'; }
+          switchAppMode('home', true); return 'handled';
+        }
+        if (state.alarm) return 'background';
+        return 'exit';
+      };
+
+      if (!isAndroidApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
         navigator.serviceWorker.addEventListener('message', (ev) => {
           if (ev.data && ev.data.type === 'AU_SILENCE_ALARM') { stopContinuousLoudAlarm(); if (state.alarm) state.alarm.ringing = false; updateGlobalAlarmLoop(); }
@@ -5866,7 +6078,7 @@
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.alarm) acquireWakeLock(); });
 
       // PWA Install Banner
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isStandalone = isAndroidApp() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const installCard = document.getElementById('pwaInstallCard');
       const dismissed = (() => { try { return localStorage.getItem('au_install_dismissed') === '1'; } catch { return false; } })();
       if (!isStandalone && !dismissed) installCard.classList.remove('hidden');
@@ -6012,14 +6224,16 @@
       });
       const _gCv = document.getElementById('busGameCanvas');
       if (_gCv) {
-        let sx = 0;
+        let sx = 0, lastGameTouchMs = 0;
         _gCv.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
         _gCv.addEventListener('touchend', e => {
+          lastGameTouchMs = Date.now();
           const ex = e.changedTouches[0].clientX, dx = ex - sx;
           if (Math.abs(dx) > 22) moveGameLane(dx < 0 ? -1 : 1);
           else { const rect = _gCv.getBoundingClientRect(); moveGameLane(ex < rect.left + rect.width / 2 ? -1 : 1); }
         }, { passive: true });
         _gCv.addEventListener('click', e => {
+          if (Date.now() - lastGameTouchMs < 450) return;
           const rect = _gCv.getBoundingClientRect();
           moveGameLane(e.clientX < rect.left + rect.width / 2 ? -1 : 1);
         });
@@ -6048,46 +6262,105 @@
       });
 
       // Global Alarm Bar
-      document.getElementById('globalSilenceBtn').addEventListener('click', () => { stopContinuousLoudAlarm(); if (state.alarm) state.alarm.ringing = false; updateGlobalAlarmLoop(); showToast('Ses susturuldu.'); });
-      document.getElementById('globalCancelAlarmBtn').addEventListener('click', () => { clearGpsAlarmWatch(); stopContinuousLoudAlarm(); releaseWakeLock(); state.alarm = null; updateGlobalAlarmLoop(); showToast('Alarm kapatıldı.'); });
+      document.getElementById('globalSilenceBtn').addEventListener('click', () => { stopContinuousLoudAlarm(); if (state.alarm) state.alarm.ringing = false; window.AndroidBridge?.cancelNotification?.(); updateGlobalAlarmLoop(); showToast('Ses susturuldu.'); });
+      document.getElementById('globalCancelAlarmBtn').addEventListener('click', () => { clearGpsAlarmWatch(); stopContinuousLoudAlarm(); releaseWakeLock(); window.AndroidBridge?.cancelNotification?.(); state.alarm = null; updateGlobalAlarmLoop(); showToast('Alarm kapatıldı.'); });
 
       // Quick Alarm Modal
+      document.querySelectorAll('.qa-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          _qaMode = btn.dataset.qaMode === 'after' ? 'after' : 'before';
+          refreshQuickAlarmUI();
+        });
+      });
       document.querySelectorAll('.qa-min-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           _qaSelectedMin = Number(btn.dataset.alarmMin) || 3;
-          document.querySelectorAll('.qa-min-btn').forEach(b => {
-            b.className = Number(b.dataset.alarmMin) === _qaSelectedMin ? 'qa-min-btn py-2 rounded-xl btn-accent text-xs font-extrabold' : 'qa-min-btn py-2 rounded-xl surface-sub text-xs font-bold text-main';
-          });
+          refreshQuickAlarmUI();
         });
       });
       document.getElementById('quickAlarmStartBtn').addEventListener('click', () => {
         const ctx = state.qaContext; if (!ctx) return;
-        if (ctx.type === 'ego') armAlarm({ type: 'ego', targetLine: ctx.line, thresholdMin: _qaSelectedMin, label: `Hat ${ctx.line} (${_qaSelectedMin} dk kala)` });
-        else armAlarm({ type: 'train', targetEpochMs: Date.now() + ctx.waitSec * 1000, label: ctx.label });
+        if (ctx.type === 'ego') {
+          if (_qaMode === 'after') {
+            armAlarm({ type: 'train', targetEpochMs: Date.now() + _qaSelectedMin * 60000, label: `Hat ${ctx.line} (${_qaSelectedMin} dk sonra)` });
+          } else {
+            const bus = findQuickAlarmBus(ctx);
+            const etaMin = parseEgoBusEtaMinutes(bus);
+            const etaRound = etaMin !== null ? Math.round(etaMin) : null;
+            if (etaRound === null || etaRound - _qaSelectedMin < 1) {
+              showToast('Otobüs seçilen süreden daha yakın — "Sabit Süre Sonra" modunu seçin.');
+              return;
+            }
+            armAlarm({ type: 'ego', targetLine: ctx.line, targetKey: ctx.busKey || '', thresholdMin: _qaSelectedMin, label: `Hat ${ctx.line} (${_qaSelectedMin} dk kala)` });
+          }
+        } else {
+          armAlarm({ type: 'train', targetEpochMs: Date.now() + ctx.waitSec * 1000, label: ctx.label });
+        }
         closeModal('quickAlarmModal');
       });
       document.getElementById('quickAlarmNativeBtn').addEventListener('click', () => {
         const ctx = state.qaContext; if (!ctx) return;
-        closeModal('quickAlarmModal', true);
-        if (ctx.type === 'ego') triggerAndroidNativeAlarm(computeEgoWaitMinutes(ctx.line, _qaSelectedMin), `EGO Hat ${ctx.line} yaklaşıyor`);
-        else triggerAndroidNativeAlarm(Math.max(1, Math.round(ctx.waitSec / 60)), ctx.label);
+        let waitMin = null;
+        if (ctx.type === 'ego') {
+          if (_qaMode === 'after') {
+            waitMin = _qaSelectedMin;
+          } else {
+            const etaMin = parseEgoBusEtaMinutes(findQuickAlarmBus(ctx));
+            const etaRound = etaMin !== null ? Math.round(etaMin) : null;
+            if (etaRound === null || etaRound - _qaSelectedMin < 1) {
+              showToast('Otobüs seçilen süreden daha yakın — "Sabit Süre Sonra" modunu seçin.');
+              return;
+            }
+            waitMin = etaRound - _qaSelectedMin;
+          }
+        } else {
+          waitMin = Math.max(1, Math.round(ctx.waitSec / 60));
+        }
+        closeModal('quickAlarmModal');
+        triggerAndroidNativeAlarm(waitMin, ctx.type === 'ego' ? `EGO Hat ${ctx.line} yaklaşıyor` : ctx.label);
       });
       document.getElementById('quickAlarmIcsBtn').addEventListener('click', () => {
         const ctx = state.qaContext; if (!ctx) return;
-        closeModal('quickAlarmModal', true);
-        if (ctx.type === 'ego') { const w = computeEgoWaitMinutes(ctx.line, _qaSelectedMin); downloadIcsAlarm(w, `EGO Hat ${ctx.line} Alarmı`); showToast(`${w} dk sonrası için .ics indirildi.`); }
-        else { const w = Math.max(1, Math.round(ctx.waitSec / 60)); downloadIcsAlarm(w, ctx.label); showToast(`${w} dk sonrası için .ics indirildi.`); }
+        let waitMin = null;
+        if (ctx.type === 'ego') {
+          if (_qaMode === 'after') {
+            waitMin = _qaSelectedMin;
+          } else {
+            const etaMin = parseEgoBusEtaMinutes(findQuickAlarmBus(ctx));
+            const etaRound = etaMin !== null ? Math.round(etaMin) : null;
+            if (etaRound === null || etaRound - _qaSelectedMin < 1) {
+              showToast('Otobüs seçilen süreden daha yakın — "Sabit Süre Sonra" modunu seçin.');
+              return;
+            }
+            waitMin = etaRound - _qaSelectedMin;
+          }
+        } else {
+          waitMin = Math.max(1, Math.round(ctx.waitSec / 60));
+        }
+        closeModal('quickAlarmModal');
+        downloadIcsAlarm(waitMin, ctx.type === 'ego' ? `EGO Hat ${ctx.line} Alarmı` : ctx.label);
+        if (!isAndroidApp()) showToast(`${waitMin} dk sonrası için .ics indirildi.`);
       });
 
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '4.0', exportedAt: new Date().toISOString(),
+          version: '5.4', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
         };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const jsonStr = JSON.stringify(payload, null, 2);
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+          try {
+            window.AndroidBridge.saveFile('ankara_ulasim_yedek.json', 'application/json', jsonStr);
+            showToast('📥 Yedek dosyası için kayıt konumu seçin...');
+            return;
+          } catch {}
+        }
+        const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'ankara_ulasim_yedek.json';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -6129,6 +6402,10 @@
       document.getElementById('shareFavsLinkBtn')?.addEventListener('click', async () => {
         const favs = EGO_STOPS.filter(s => s.fav);
         if (!favs.length) { showToast('Önce en az 1 favori durak ekleyin.'); return; }
+        if (isAndroidApp() && typeof window.AndroidBridge.shareText === 'function') {
+          const text = `Ankara Ulaşım Favori Duraklarım:\n${favs.map(s => `• ${s.code} — ${s.name}`).join('\n')}`;
+          try { window.AndroidBridge.shareText('Ankara Ulaşım Favori Duraklarım', text); return; } catch {}
+        }
         const packed = favs.map(s => `${s.code}:${s.name.replace(/\|/g, ' ')}`).join('|');
         const b64 = btoa(unescape(encodeURIComponent(packed)));
         const shareUrl = `${location.origin}${location.pathname}#import=${encodeURIComponent(b64)}`;
@@ -6136,7 +6413,12 @@
           if (navigator.share) { await navigator.share({ title: 'Ankara Ulaşım Favori Duraklarım', url: shareUrl }); showToast('Favori linki paylaşıldı!'); return; }
         } catch {}
         try { await navigator.clipboard.writeText(shareUrl); showToast(`🔗 Link kopyalandı (${favs.length} favori durak).`); }
-        catch { showToast('Bağlantı hazırlandı; panoya kopyalanamadı.'); }
+        catch {
+          if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === 'function') {
+            try { window.AndroidBridge.copyToClipboard(shareUrl); showToast(`🔗 Link kopyalandı (${favs.length} favori durak).`); return; } catch {}
+          }
+          showToast('Bağlantı hazırlandı; panoya kopyalanamadı.');
+        }
       });
 
       // EGO Controls
@@ -6330,7 +6612,7 @@
         const rb = e.target.closest('[data-open-route]');
         if (rb) { openEgoLineDirectly(rb.dataset.openRoute, 'times'); return; }
         const ab = e.target.closest('[data-quick-bus-alarm]');
-        if (ab) { openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm }); return; }
+        if (ab) { openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
         const gb = e.target.closest('[data-play-track]');
         if (gb) openBusGame(gb.dataset.playTrack, gb.dataset.playFleet || '', gb.dataset.playKey || '');
       });
