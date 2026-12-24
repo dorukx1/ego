@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light" data-accent="red" data-sky="day">
+<html lang="tr" data-theme="light" data-dark="0" data-accent="red" data-sky="day">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -11,7 +11,7 @@
   <title>Ankara Ulaşım — EGO Otobüs, Metro, Ankaray &amp; Başkentray</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };</script>
+  <script>tailwind.config = { darkMode: ['selector', '[data-dark="1"]'] };</script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -65,6 +65,44 @@
       --shadow-dock: 0 10px 30px rgba(0, 0, 0, 0.56);
     }
 
+    html[data-theme="warm"] {
+      --page-bg: #EBE6DC;
+      --shell-bg: #F6F2E9;
+      --card-bg: #FCFBF7;
+      --card-sub: #EFEAE0;
+      --card-sub-hover: #E5DFD2;
+      --input-bg: #F4EFE6;
+      --border: rgba(28, 25, 23, 0.085);
+      --border-strong: rgba(28, 25, 23, 0.16);
+      --glass-spec: 0 0 0 transparent;
+      --text-main: #1C1917;
+      --text-sub: #44403C;
+      --text-muted: #78716C;
+      --bar-bg: rgba(246, 242, 233, 0.92);
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 2px 8px rgba(28, 25, 23, 0.03);
+      --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.06), 0 6px 18px rgba(28, 25, 23, 0.04);
+      --shadow-dock: 0 8px 26px rgba(28, 25, 23, 0.12);
+    }
+
+    html[data-theme="amoled"] {
+      --page-bg: #000000;
+      --shell-bg: #000000;
+      --card-bg: #0D0F14;
+      --card-sub: #151821;
+      --card-sub-hover: #1E2230;
+      --input-bg: #090B10;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.19);
+      --glass-spec: 0 0 0 transparent;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --bar-bg: rgba(0, 0, 0, 0.90);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.50);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.62);
+      --shadow-dock: 0 10px 30px rgba(0, 0, 0, 0.80);
+    }
+
     html[data-theme="liquid"] {
       --page-bg: #E2EEFC;
       --shell-bg: radial-gradient(90% 55% at 10% 0%, rgba(56, 189, 248, 0.22) 0%, rgba(232, 242, 255, 0) 60%),
@@ -89,8 +127,8 @@
     html[data-theme="liquid"] .surface-sub,
     html[data-theme="liquid"] .top-bar,
     html[data-theme="liquid"] .nav-dock {
-      backdrop-filter: blur(20px) saturate(175%);
-      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
     }
 
     html[data-theme="liquid-dark"] {
@@ -117,8 +155,8 @@
     html[data-theme="liquid-dark"] .surface-sub,
     html[data-theme="liquid-dark"] .top-bar,
     html[data-theme="liquid-dark"] .nav-dock {
-      backdrop-filter: blur(20px) saturate(175%);
-      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
     }
 
     html[data-accent="red"]     { --accent: #C8102E; --accent-hover: #A60D26; --accent-soft: rgba(200,16,46,0.10); --accent-border: rgba(200,16,46,0.24); --accent-text: #C8102E; }
@@ -129,22 +167,14 @@
     html[data-accent="amber"]   { --accent: #D97706; --accent-hover: #B45309; --accent-soft: rgba(217,119,6,0.12); --accent-border: rgba(217,119,6,0.26); --accent-text: #D97706; }
     html[data-accent="teal"]    { --accent: #0D9488; --accent-hover: #0F766E; --accent-soft: rgba(13,148,136,0.10); --accent-border: rgba(13,148,136,0.24); --accent-text: #0D9488; }
     html[data-accent="pink"]    { --accent: #DB2777; --accent-hover: #BE185D; --accent-soft: rgba(219,39,119,0.10); --accent-border: rgba(219,39,119,0.24); --accent-text: #DB2777; }
-    html[data-theme="dark"][data-accent="red"]     { --accent-text: #FB7185; }
-    html[data-theme="dark"][data-accent="blue"]    { --accent-text: #60A5FA; }
-    html[data-theme="dark"][data-accent="emerald"] { --accent-text: #34D399; }
-    html[data-theme="dark"][data-accent="slate"]   { --accent: #64748B; --accent-hover: #475569; --accent-text: #CBD5E1; }
-    html[data-theme="dark"][data-accent="violet"]  { --accent-text: #A78BFA; }
-    html[data-theme="dark"][data-accent="amber"]   { --accent-text: #FBBF24; }
-    html[data-theme="dark"][data-accent="teal"]    { --accent-text: #2DD4BF; }
-    html[data-theme="dark"][data-accent="pink"]    { --accent-text: #F472B6; }
-    html[data-theme="liquid-dark"][data-accent="red"]     { --accent-text: #FB7185; }
-    html[data-theme="liquid-dark"][data-accent="blue"]    { --accent-text: #60A5FA; }
-    html[data-theme="liquid-dark"][data-accent="emerald"] { --accent-text: #34D399; }
-    html[data-theme="liquid-dark"][data-accent="slate"]   { --accent: #64748B; --accent-hover: #475569; --accent-text: #CBD5E1; }
-    html[data-theme="liquid-dark"][data-accent="violet"]  { --accent-text: #A78BFA; }
-    html[data-theme="liquid-dark"][data-accent="amber"]   { --accent-text: #FBBF24; }
-    html[data-theme="liquid-dark"][data-accent="teal"]    { --accent-text: #2DD4BF; }
-    html[data-theme="liquid-dark"][data-accent="pink"]    { --accent-text: #F472B6; }
+    html[data-dark="1"][data-accent="red"]     { --accent-text: #FB7185; }
+    html[data-dark="1"][data-accent="blue"]    { --accent-text: #60A5FA; }
+    html[data-dark="1"][data-accent="emerald"] { --accent-text: #34D399; }
+    html[data-dark="1"][data-accent="slate"]   { --accent: #64748B; --accent-hover: #475569; --accent-text: #CBD5E1; }
+    html[data-dark="1"][data-accent="violet"]  { --accent-text: #A78BFA; }
+    html[data-dark="1"][data-accent="amber"]   { --accent-text: #FBBF24; }
+    html[data-dark="1"][data-accent="teal"]    { --accent-text: #2DD4BF; }
+    html[data-dark="1"][data-accent="pink"]    { --accent-text: #F472B6; }
 
     html[data-font-scale="large"] { font-size: 18px; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -335,7 +365,7 @@
       color: #D97706 !important;
       border-color: rgba(245, 158, 11, 0.42) !important;
     }
-    html[data-theme="dark"] .fav-star-active {
+    html[data-dark="1"] .fav-star-active {
       background: rgba(245, 158, 11, 0.22) !important;
       color: #FBBF24 !important;
     }
@@ -352,7 +382,7 @@
       color: #B45309;
       border: 1px solid rgba(245, 158, 11, 0.28);
     }
-    html[data-theme="dark"] .age-pill {
+    html[data-dark="1"] .age-pill {
       background: rgba(245, 158, 11, 0.18);
       color: #FCD34D;
       border-color: rgba(245, 158, 11, 0.32);
@@ -377,8 +407,7 @@
       border: 1px solid rgba(15, 23, 42, 0.12);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
     }
-    [data-theme="dark"] .map-glass-pill,
-    [data-theme="liquid-dark"] .map-glass-pill {
+    html[data-dark="1"] .map-glass-pill {
       background: rgba(15, 23, 42, 0.86);
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -455,28 +484,28 @@
       background: linear-gradient(135deg, #9F1239 0%, #BE123C 52%, #E11D48 100%);
       box-shadow: 0 10px 24px rgba(190, 18, 60, 0.25);
     }
-    html[data-theme="dark"] .hero-train-card[data-rail="M1"] {
+    html[data-dark="1"] .hero-train-card[data-rail="M1"] {
       background: linear-gradient(135deg, #4C0519 0%, #881337 58%, #BE123C 100%);
     }
     .hero-train-card[data-rail="M4"] {
       background: linear-gradient(135deg, #0F766E 0%, #0284C7 55%, #1D4ED8 100%);
       box-shadow: 0 10px 24px rgba(2, 132, 199, 0.24);
     }
-    html[data-theme="dark"] .hero-train-card[data-rail="M4"] {
+    html[data-dark="1"] .hero-train-card[data-rail="M4"] {
       background: linear-gradient(135deg, #134E4A 0%, #075985 58%, #1E3A8A 100%);
     }
     .hero-train-card[data-rail="A1"] {
       background: linear-gradient(135deg, #9A3412 0%, #C2410C 52%, #EA580C 100%);
       box-shadow: 0 10px 24px rgba(194, 65, 12, 0.25);
     }
-    html[data-theme="dark"] .hero-train-card[data-rail="A1"] {
+    html[data-dark="1"] .hero-train-card[data-rail="A1"] {
       background: linear-gradient(135deg, #431407 0%, #7C2D12 58%, #C2410C 100%);
     }
-    html[data-theme="dark"] .leaflet-control-zoom a {
+    html[data-dark="1"] .leaflet-control-zoom a {
       background: #1B253E; color: #F1F5F9; border-color: rgba(148,163,184,0.22);
     }
-    html[data-theme="dark"] .leaflet-popup-content-wrapper,
-    html[data-theme="dark"] .leaflet-popup-tip {
+    html[data-dark="1"] .leaflet-popup-content-wrapper,
+    html[data-dark="1"] .leaflet-popup-tip {
       background: #131B2E; color: #F1F5F9;
     }
 
@@ -513,7 +542,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 10px 28px rgba(29, 78, 216, 0.24);
     }
-    html[data-theme="dark"] .hero-train-card {
+    html[data-dark="1"] .hero-train-card {
       background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
       border: 1px solid rgba(96, 165, 250, 0.24);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
@@ -527,11 +556,27 @@
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
       position: relative;
-      overflow: hidden;
-      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: visible;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .bus-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-card); }
-    .bus-card:active { transform: scale(0.992); }
+    .bus-card.bus-menu-open { z-index: 30; }
+    .bus-menu-popover {
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+    }
+    html[data-dark="1"] .bus-menu-popover {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+    }
+    .theme-card-active {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .accent-chip-active {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+    }
     .bus-card-stripe { display: none; }
 
     .sched-next-pill {
@@ -552,7 +597,7 @@
       border: 1px solid rgba(245, 158, 11, 0.34);
       color: #92400E;
     }
-    html[data-theme="dark"] .sched-note-banner {
+    html[data-dark="1"] .sched-note-banner {
       background: rgba(245, 158, 11, 0.18);
       border-color: rgba(245, 158, 11, 0.38);
       color: #FCD34D;
@@ -616,7 +661,7 @@
       background: linear-gradient(180deg, #475569 0%, #334155 58%, #1E293B 100%);
       border-top: 4px solid #CBD5E1; z-index: 3;
     }
-    html[data-theme="dark"] .anim-road-asphalt { border-top-color: #475569; }
+    html[data-dark="1"] .anim-road-asphalt { border-top-color: #475569; }
     .anim-lane-moving {
       position: absolute; left: 0; right: 0; bottom: 16px; height: 2.5px;
       background-image: repeating-linear-gradient(90deg, rgba(248,250,252,0.85) 0 22px, transparent 22px 44px);
@@ -644,7 +689,7 @@
       background: #FFFFFF; color: #0F172A; font-size: 10px; font-weight: 800;
       padding: 4px 9px; border-radius: 999px; box-shadow: 0 2px 6px rgba(15,23,42,0.16); white-space: nowrap;
     }
-    html[data-theme="dark"] .anim-station-sign { background: #1B253E; color: #F8FAFC; border: 1px solid rgba(148,163,184,0.22); }
+    html[data-dark="1"] .anim-station-sign { background: #1B253E; color: #F8FAFC; border: 1px solid rgba(148,163,184,0.22); }
     .dual-pills-bar { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
     .dual-pill-item {
       background: rgba(15,23,42,0.84); backdrop-filter: blur(8px); color: #FFFFFF;
@@ -1111,54 +1156,50 @@
         <!-- EGO TAB 1: DURAĞIM -->
         <section id="ego-tab-stop" class="space-y-2.5">
           <!-- Dedicated Stop Search & Active Stop Header Card -->
-          <div class="surface-card rounded-2xl p-3.5 space-y-2.5 shadow-card">
-            <div class="section-eyebrow">Durak Ara</div>
+          <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
             <form id="egoStopSearchForm" class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 px-3 h-11 rounded-xl surface-input min-w-0">
+              <div class="flex-1 flex items-center gap-2 px-3 h-10 rounded-xl surface-input min-w-0">
                 <i data-lucide="map-pin" class="w-4 h-4 text-muted shrink-0"></i>
-                <input id="egoStopInput" type="text" inputmode="numeric" maxlength="5" placeholder="5 haneli durak no (örn. 11618)" aria-label="5 haneli durak numarası" class="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-main focus:outline-none" />
+                <input id="egoStopInput" type="text" inputmode="numeric" maxlength="5" placeholder="Durak no (örn. 11618)" aria-label="5 haneli durak numarası" class="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-main focus:outline-none" />
               </div>
-              <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Bul</button>
+              <button type="submit" class="h-10 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Bul</button>
             </form>
 
-            <div id="egoActiveStopRow" class="space-y-2.5 pt-2.5 border-t" style="border-color:var(--border)">
+            <div id="egoActiveStopRow" class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
                   <span id="egoStopCodePill" class="hidden px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-8 h-8 rounded-xl surface-sub text-muted flex items-center justify-center shrink-0 transition">
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center shrink-0 transition">
                     <i data-lucide="star" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button id="egoOpenStopsBtn" type="button" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                  <button id="egoOpenStopsBtn" type="button" class="h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
                     <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
                     <span>Kayıtlı</span>
                   </button>
                 </div>
               </div>
-              <div class="min-w-0">
-                <div id="egoStopName" class="text-[16px] font-extrabold text-main leading-snug break-words">Durak seçin</div>
-                <div id="egoStopMeta" class="text-[11px] text-muted tabular-nums mt-0.5 break-words">Aşağıdan favori veya yakındaki duraklara dokunun</div>
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <button id="egoStopName" type="button" title="Durak kodunu ve adını kopyala" class="text-[15px] font-extrabold text-main leading-tight break-words text-left min-w-0 flex-1 active:opacity-70 transition">Durak seçin</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Yol Tarifi" class="w-7 h-7 rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="w-7 h-7 rounded-lg surface-sub text-sub flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Ad ve Not Düzenle" class="w-7 h-7 rounded-lg surface-sub text-sub flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
-              <div class="grid grid-cols-3 gap-1">
-                <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="h-7 px-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                  <i data-lucide="navigation" class="w-3 h-3 shrink-0"></i>
-                  <span class="truncate">Yol Tarifi</span>
-                </button>
-                <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="h-7 px-1.5 rounded-lg surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                  <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="truncate">Paylaş</span>
-                </button>
-                <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Düzenle" class="h-7 px-1.5 rounded-lg surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="truncate">Ad &amp; Not</span>
-                </button>
-              </div>
-              <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-3 py-2 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 transition"></button>
+              <div id="egoStopMeta" class="hidden"></div>
+              <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 transition"></button>
             </div>
 
-            <div id="egoFavRibbon" class="hidden flex items-center gap-1.5 overflow-x-auto pt-0.5 no-scrollbar"></div>
+            <div id="egoFavRibbon" class="hidden"></div>
           </div>
           <!-- Compact Approaching Strip with Prominent Right-Side Bus Bubble -->
           <div id="egoHeroCompactBar" class="hidden surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-card" aria-label="En yakın otobüs özeti">
@@ -1673,7 +1714,7 @@
           </button>
         </div>
         <div id="settingsMenu" class="space-y-1.5">
-          <button type="button" data-set-open="theme" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🎨</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Görünüm & Tema Rengi</span><span class="block text-[11px] text-muted truncate">Tema, ana renk, yazı boyutu</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="theme" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🎨</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Görünüm & Tema Rengi</span><span id="settingsThemeSummary" class="block text-[11px] text-muted truncate">Aydınlık • Kırmızı • Normal</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="notif" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🔔</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Bildirim & Alarm</span><span class="block text-[11px] text-muted truncate">Bildirimler ve alarm sesi</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="backup" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">💾</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Yedekle & Paylaş</span><span class="block text-[11px] text-muted truncate">Favori yedeği ve paylaşım</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="stats" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">📊</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Özet</span><span class="block text-[11px] text-muted truncate">Durak, favori, alarm, rekor</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
@@ -1681,36 +1722,99 @@
           <button type="button" data-set-open="adv" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⚙️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Gelişmiş</span><span class="block text-[11px] text-muted truncate">Canlı veri köprüsü</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
         </div>
 
-        <div data-set-sec="theme" class="hidden space-y-3">
-          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Görünüm & Tema Rengi</button>
-        <div class="space-y-2">
-          <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Görünüm</div>
-          <div class="space-y-1.5">
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-set-theme="light" class="theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main">☀️ Aydınlık</button>
-              <button type="button" data-set-theme="dark" class="theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main">🌙 Karanlık</button>
-              <button type="button" data-set-theme="auto" class="theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main">🕒 Otomatik</button>
+        <div data-set-sec="theme" class="hidden space-y-3.5">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Görünüm &amp; Tema Rengi</button>
+
+          <div class="space-y-2">
+            <div class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Tema Modu</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-set-theme="light" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:#F4F6F9">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(15,23,42,0.22)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:#FFFFFF"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Aydınlık</div>
+              </button>
+              <button type="button" data-set-theme="warm" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:#F6F2E9">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(28,25,23,0.22)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:#FCFBF7"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Sıcak Kağıt</div>
+              </button>
+              <button type="button" data-set-theme="dark" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:#090D16">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(241,245,249,0.30)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:#111827"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Gece</div>
+              </button>
+              <button type="button" data-set-theme="amoled" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:#000000">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(248,250,252,0.32)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:#151821"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Saf Siyah</div>
+              </button>
+              <button type="button" data-set-theme="liquid" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:linear-gradient(135deg,#DCEBFF,#EFE8FF)">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(15,23,42,0.24)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:rgba(255,255,255,0.78)"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Cam Açık</div>
+              </button>
+              <button type="button" data-set-theme="liquid-dark" class="theme-opt-btn rounded-2xl surface-sub p-2 text-left border transition space-y-1.5" style="border-color:var(--border)">
+                <div class="w-full h-9 rounded-lg p-1.5 flex flex-col justify-between border border-black/10" style="background:linear-gradient(135deg,#0B1A3A,#2B1230)">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="h-1.5 w-6 rounded-full" style="background:rgba(248,250,252,0.30)"></span>
+                    <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
+                  </div>
+                  <span class="h-2.5 w-full rounded" style="background:rgba(30,41,59,0.74)"></span>
+                </div>
+                <div class="text-[11px] font-bold text-main text-center leading-tight truncate">Cam Koyu</div>
+              </button>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-set-theme="liquid" class="theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main">🫧 Liquid</button>
-              <button type="button" data-set-theme="liquid-dark" class="theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main">🌌 Liquid Dark</button>
+            <button type="button" data-set-theme="auto" class="theme-opt-btn w-full h-10 px-3 rounded-xl surface-sub border flex items-center justify-center gap-2 text-[11.5px] font-bold text-main transition" style="border-color:var(--border)">
+              <span>🕒</span><span>Otomatik — Saate göre Aydınlık / Gece</span>
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+            <div class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Vurgu Rengi</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-set-accent="red" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#C8102E] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Kırmızı</span></button>
+              <button type="button" data-set-accent="blue" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#2563EB] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Mavi</span></button>
+              <button type="button" data-set-accent="emerald" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#059669] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Zümrüt</span></button>
+              <button type="button" data-set-accent="slate" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#334155] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Grafit</span></button>
+              <button type="button" data-set-accent="violet" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#7C3AED] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Mor</span></button>
+              <button type="button" data-set-accent="amber" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#D97706] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Turuncu</span></button>
+              <button type="button" data-set-accent="teal" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#0D9488] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Turkuaz</span></button>
+              <button type="button" data-set-accent="pink" class="accent-opt-btn py-2 px-1 rounded-xl surface-sub border flex flex-col items-center gap-1 transition" style="border-color:var(--border)"><span class="w-5 h-5 rounded-full bg-[#DB2777] shadow-sm"></span><span class="text-[10.5px] font-bold text-main leading-none">Pembe</span></button>
             </div>
           </div>
-          <div class="grid grid-cols-4 gap-1.5 pt-1">
-            <button type="button" data-set-accent="red" class="py-2 rounded-xl bg-[#C8102E] text-white text-[11px] font-bold">Kırmızı</button>
-            <button type="button" data-set-accent="blue" class="py-2 rounded-xl bg-[#2563EB] text-white text-[11px] font-bold">Mavi</button>
-            <button type="button" data-set-accent="emerald" class="py-2 rounded-xl bg-[#059669] text-white text-[11px] font-bold">Zümrüt</button>
-            <button type="button" data-set-accent="slate" class="py-2 rounded-xl bg-[#334155] text-white text-[11px] font-bold">Grafit</button>
-            <button type="button" data-set-accent="violet" class="py-2 rounded-xl bg-[#7C3AED] text-white text-[11px] font-bold">Mor</button>
-            <button type="button" data-set-accent="amber" class="py-2 rounded-xl bg-[#D97706] text-white text-[11px] font-bold">Turuncu</button>
-            <button type="button" data-set-accent="teal" class="py-2 rounded-xl bg-[#0D9488] text-white text-[11px] font-bold">Turkuaz</button>
-            <button type="button" data-set-accent="pink" class="py-2 rounded-xl bg-[#DB2777] text-white text-[11px] font-bold">Pembe</button>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+            <div class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Yazı Boyutu</div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 seg-track rounded-xl">
+              <button type="button" data-set-font="normal" class="font-opt-btn py-2 rounded-lg text-xs font-bold seg-idle">Aa Normal</button>
+              <button type="button" data-set-font="large" class="font-opt-btn py-2 rounded-lg text-xs font-bold seg-idle">AA Büyük</button>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1.5">
-            <button type="button" data-set-font="normal" class="font-opt-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">Aa Normal Yazı</button>
-            <button type="button" data-set-font="large" class="font-opt-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">AA Büyük Yazı</button>
-          </div>
-        </div>
         </div>
 
         <div data-set-sec="notif" class="hidden space-y-3">
@@ -1759,7 +1863,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.3</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.4</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2655,6 +2759,7 @@
       // EGO
       egoTab: 'stop',
       egoStopCode: '',
+      openBusMenuKey: null,
       egoFilter: 'all',
       egoFilterOpen: false,
       egoInlineQuery: '',
@@ -2720,7 +2825,7 @@
 
     try {
       const tm = localStorage.getItem('au_theme_mode') || localStorage.getItem('au_theme') || 'light';
-      state.themeMode = ['light', 'dark', 'liquid', 'liquid-dark', 'auto'].includes(tm) ? tm : 'light';
+      state.themeMode = ['light', 'warm', 'dark', 'amoled', 'liquid', 'liquid-dark', 'auto'].includes(tm) ? tm : 'light';
       state.accent = localStorage.getItem('au_accent') || 'red';
       const savedProxy = localStorage.getItem('ego_live_proxy_url');
       if (savedProxy === '__OFF__') state.proxyUrl = '';
@@ -2802,9 +2907,10 @@
       document.documentElement.setAttribute('data-font-scale', s);
       document.querySelectorAll('.font-opt-btn').forEach(b => {
         b.className = b.dataset.setFont === s
-          ? 'font-opt-btn py-2 rounded-xl btn-accent text-xs font-extrabold'
-          : 'font-opt-btn py-2 rounded-xl surface-sub text-xs font-bold text-main';
+          ? 'font-opt-btn py-2 rounded-lg text-xs font-extrabold seg-active'
+          : 'font-opt-btn py-2 rounded-lg text-xs font-bold seg-idle';
       });
+      updateSettingsThemeSummary();
       try { localStorage.setItem('au_font_scale', s); } catch {}
     }
 
@@ -2859,28 +2965,52 @@
       if (changed && state.themeMode === 'auto') applyTheme('auto', state.accent);
     }
 
+    const THEME_LABELS = { light: 'Aydınlık', warm: 'Sıcak Kağıt', dark: 'Gece', amoled: 'Saf Siyah', liquid: 'Cam Açık', 'liquid-dark': 'Cam Koyu', auto: 'Otomatik' };
+    const ACCENT_LABELS = { red: 'Kırmızı', blue: 'Mavi', emerald: 'Zümrüt', slate: 'Grafit', violet: 'Mor', amber: 'Turuncu', teal: 'Turkuaz', pink: 'Pembe' };
+    function isDarkTheme(t) { return t === 'dark' || t === 'liquid-dark' || t === 'amoled'; }
+    function updateSettingsThemeSummary() {
+      const el = document.getElementById('settingsThemeSummary');
+      if (!el) return;
+      const tLbl = THEME_LABELS[state.themeMode] || 'Aydınlık';
+      const aLbl = ACCENT_LABELS[state.accent] || 'Kırmızı';
+      const fLbl = state.fontScale === 'large' ? 'Büyük' : 'Normal';
+      el.textContent = `${tLbl} • ${aLbl} • ${fLbl}`;
+    }
+
     function applyTheme(themeMode, accent) {
-      state.themeMode = ['light', 'dark', 'liquid', 'liquid-dark', 'auto'].includes(themeMode) ? themeMode : 'light';
+      state.themeMode = ['light', 'warm', 'dark', 'amoled', 'liquid', 'liquid-dark', 'auto'].includes(themeMode) ? themeMode : 'light';
       const resolved = state.themeMode === 'auto' ? (state.sky === 'night' ? 'dark' : 'light') : state.themeMode;
       const changed = state.theme !== resolved;
       state.theme = resolved;
       state.accent = ['red', 'blue', 'emerald', 'slate', 'violet', 'amber', 'teal', 'pink'].includes(accent) ? accent : 'red';
       document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-dark', isDarkTheme(state.theme) ? '1' : '0');
       document.documentElement.setAttribute('data-accent', state.accent);
-      const themeBarCfg = state.theme === 'dark'
-        ? { bg: '#090D16', isLight: false, meta: '#090D16' }
-        : (state.theme === 'liquid-dark'
-          ? { bg: '#060B18', isLight: false, meta: '#060B18' }
-          : (state.theme === 'liquid'
-            ? { bg: '#E8F2FF', isLight: true, meta: '#E8F2FF' }
-            : { bg: '#F4F6F9', isLight: true, meta: '#F4F6F9' }));
+      const barMap = {
+        warm: { bg: '#F6F2E9', isLight: true, meta: '#F6F2E9' },
+        amoled: { bg: '#000000', isLight: false, meta: '#000000' },
+        dark: { bg: '#090D16', isLight: false, meta: '#090D16' },
+        'liquid-dark': { bg: '#060B18', isLight: false, meta: '#060B18' },
+        liquid: { bg: '#E8F2FF', isLight: true, meta: '#E8F2FF' },
+        light: { bg: '#F4F6F9', isLight: true, meta: '#F4F6F9' }
+      };
+      const themeBarCfg = barMap[state.theme] || barMap.light;
       document.getElementById('metaThemeColor')?.setAttribute('content', themeBarCfg.meta);
       window.AndroidBridge?.setSystemBarStyle?.(themeBarCfg.bg, themeBarCfg.isLight);
       document.querySelectorAll('.theme-opt-btn').forEach(b => {
-        b.className = b.dataset.setTheme === state.themeMode
-          ? 'theme-opt-btn py-2 rounded-xl btn-accent text-[11px] font-extrabold'
-          : 'theme-opt-btn py-2 rounded-xl surface-sub text-[11px] font-bold text-main';
+        const active = b.dataset.setTheme === state.themeMode;
+        if (b.dataset.setTheme === 'auto') {
+          b.classList.toggle('badge-accent-soft', active);
+          b.classList.toggle('theme-card-active', active);
+          b.classList.toggle('surface-sub', !active);
+        } else {
+          b.classList.toggle('theme-card-active', active);
+        }
       });
+      document.querySelectorAll('.accent-opt-btn').forEach(b => {
+        b.classList.toggle('accent-chip-active', b.dataset.setAccent === state.accent);
+      });
+      updateSettingsThemeSummary();
       try { localStorage.setItem('au_theme_mode', state.themeMode); localStorage.setItem('au_theme', state.theme); localStorage.setItem('au_accent', state.accent); } catch {}
       if (changed && egoMap) updateLeafletTileLayer();
       if (state.mode === 'train' && state.trainTab === 'map' && state.trainMapSub === 'global') {
@@ -3005,6 +3135,7 @@
 
     function clearEgoStopToList() {
       state.egoStopCode = '';
+      state.openBusMenuKey = null;
       state.liveBuses = [];
       state.liveError = null;
       state.egoInlineQuery = '';
@@ -3224,6 +3355,7 @@
         if (dirty) saveStops();
       }
       state.egoStopCode = code;
+      state.openBusMenuKey = null;
       state.egoInlineQuery = '';
       state.egoFilter = 'all';
       state.egoFilterOpen = false;
@@ -3367,7 +3499,7 @@
     }
 
     function makeEsriLayerGroup() {
-      if (state.theme === 'dark' || state.theme === 'liquid-dark') {
+      if (isDarkTheme(state.theme)) {
         return L.layerGroup([
           L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 16 }),
           L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })
@@ -3391,7 +3523,7 @@
         egoGoTileGroup = makeEsriLayerGroup().addTo(egoGoMap);
       }
       const tag = document.getElementById('egoMapThemeTag');
-      if (tag) tag.textContent = state.theme === 'dark' ? 'Esri Dark Gray' : 'Esri Sokak Haritası';
+      if (tag) tag.textContent = isDarkTheme(state.theme) ? 'Esri Dark Gray' : 'Esri Sokak Haritası';
     }
 
     function makePinpointStopIcon(labelHtml) {
@@ -3409,7 +3541,7 @@
       const rStops = getResolvedRouteStops(hat);
       if (rStops.length < 2) return [];
       const latlngs = rStops.map(s => [s.lat, s.lng]);
-      const rl1 = L.polyline(latlngs, { color: state.theme === 'dark' ? '#0F172A' : '#FFFFFF', weight: 8, opacity: 0.88, lineCap: 'round', lineJoin: 'round' }).addTo(group);
+      const rl1 = L.polyline(latlngs, { color: isDarkTheme(state.theme) ? '#0F172A' : '#FFFFFF', weight: 8, opacity: 0.88, lineCap: 'round', lineJoin: 'round' }).addTo(group);
       const rl2 = L.polyline(latlngs, { color: '#E11D48', weight: 4.5, opacity: 0.96, lineCap: 'round', lineJoin: 'round' }).addTo(group);
       upgradeToRoadGeometry(latlngs, [rl1, rl2], group);
 
@@ -3953,7 +4085,7 @@
     }
 
     function getBusEtaBadgeSpec(b, effSec, isLiveNow, isLongEta) {
-      const isDark = state.theme === 'dark' || state.theme === 'liquid-dark';
+      const isDark = isDarkTheme(state.theme);
       if (isLongEta) {
         return {
           cls: 'px-2.5 py-1.5 rounded-xl text-[12px] font-bold leading-snug surface-sub text-main',
@@ -3975,9 +4107,41 @@
       };
     }
 
+    function syncOpenBusMenusInDom() {
+      const box = document.getElementById('egoBusesList');
+      if (!box) return;
+      const dock = document.querySelector('#view-ego .nav-dock');
+      const dockRect = dock ? dock.getBoundingClientRect() : null;
+      const safeBottom = (dockRect && dockRect.height > 0) ? (dockRect.top - 8) : (window.innerHeight - 92);
+      box.querySelectorAll('.bus-card[data-bus-key]').forEach(card => {
+        const isOpen = Boolean(state.openBusMenuKey && card.dataset.busKey === state.openBusMenuKey);
+        card.classList.toggle('bus-menu-open', isOpen);
+        const menu = card.querySelector('[data-bus-menu]');
+        const tog = card.querySelector('[data-bus-menu-toggle]');
+        if (menu) {
+          menu.classList.toggle('hidden', !isOpen);
+          if (isOpen && tog) {
+            const tr = tog.getBoundingClientRect();
+            const openUp = (tr.bottom + 216 > safeBottom) && (tr.top - 216 > 56);
+            menu.classList.toggle('top-11', !openUp);
+            menu.classList.toggle('bottom-[calc(100%-8px)]', openUp);
+          } else {
+            menu.classList.add('top-11');
+            menu.classList.remove('bottom-[calc(100%-8px)]');
+          }
+        }
+        if (tog) {
+          tog.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          tog.classList.toggle('btn-accent', isOpen);
+          tog.classList.toggle('surface-sub', !isOpen);
+          tog.classList.toggle('text-sub', !isOpen);
+        }
+      });
+    }
+
     function buildBusCardHtml(b, stop) {
       const col = b.busType.accentHex || '#C8102E';
-      const isDark = state.theme === 'dark' || state.theme === 'liquid-dark';
+      const isDark = isDarkTheme(state.theme);
       const effSec = getEffectiveBusSec(b);
       const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
       const isLiveNow = state.proxyUrl && b.isLive;
@@ -3988,6 +4152,7 @@
       const progPct = Math.round(prog * 100);
       const etaSpec = getBusEtaBadgeSpec(b, effSec, isLiveNow, isLongEta);
       const isPinned = stop && getPinnedRoutesForStop(stop.code).includes(b.routeNo);
+      const isMenuOpen = Boolean(state.openBusMenuKey && state.openBusMenuKey === b.key);
       const metaParts = [];
       if (isLiveNow) {
         metaParts.push(b.busType.shortLabel);
@@ -3996,14 +4161,19 @@
       }
 
       return `
-        <div class="bus-card rounded-2xl p-3.5 space-y-2.5" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
+        <div class="bus-card rounded-2xl p-3 space-y-2${isMenuOpen ? ' bus-menu-open' : ''}" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
           <div class="flex items-center gap-2">
             <span class="min-w-[46px] text-center px-2.5 py-1 rounded-xl text-white text-xs font-black shrink-0" style="background:${col}">${escHtml(b.routeNo)}</span>
             <div class="text-[13px] font-bold text-main truncate flex-1">${escHtml(b.routeName)}</div>
-            <button type="button" data-pin-route="${escHtml(b.routeNo)}" title="${isPinned ? 'Sabitlemeyi kaldır' : 'Bu hattı en üste sabitle'}" class="h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isPinned ? 'px-2 badge-accent-soft text-[10.5px] font-bold gap-0.5' : 'w-7 surface-sub text-muted text-[11px] opacity-60 hover:opacity-100'}">${isPinned ? '📌 Sabit' : '📌'}</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-pin-route="${escHtml(b.routeNo)}" title="${isPinned ? 'Sabitlemeyi kaldır' : 'Bu hattı en üste sabitle'}" class="h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isPinned ? 'px-2 badge-accent-soft text-[10.5px] font-bold gap-0.5' : 'w-7 surface-sub text-muted text-[11px] opacity-60 hover:opacity-100'}">${isPinned ? '📌 Sabit' : '📌'}</button>
+              <button type="button" data-bus-menu-toggle="${escHtml(b.key)}" aria-label="İşlemler menüsü" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="İşlemler" class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isMenuOpen ? 'btn-accent' : 'surface-sub text-sub'}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
+            </div>
           </div>
           <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="min-w-0 flex-1 space-y-1">
               ${isLongEta
                 ? `<div data-bus-eta class="${etaSpec.cls}"${etaSpec.style ? ` style="${etaSpec.style}"` : ''}>${escHtml(etaTxt)}</div>
                    <div data-bus-status class="inline-flex items-center gap-1.5 text-[11px] font-semibold" style="color:${dotColor}">
@@ -4017,23 +4187,25 @@
                        <span>${escHtml(statusLbl)}</span>
                      </span>
                    </div>`}
-              <div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>
+              ${metaParts.length ? `<div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>` : ''}
             </div>
-            <button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0${isLiveNow ? '' : ' invisible'}">
+            ${isLiveNow ? `<button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0">
               <div class="bus-bubble-lane"></div>
               <div class="bus-bubble-flare"></div>
-              <img src="${b.busType.img}" alt="" class="bus-bubble-img"${isLiveNow ? '' : ' style="visibility:hidden"'} />
+              <img src="${b.busType.img}" alt="" class="bus-bubble-img" />
               <div data-bus-prog class="bus-bubble-prog" style="width:${progPct}%; background:${col};"></div>
-            </button>
+            </button>` : ''}
           </div>
-          <details class="bus-more pt-1.5 border-t" style="border-color:var(--border)">
-            <summary class="list-none cursor-pointer select-none flex items-center justify-between text-[10.5px] font-bold text-muted py-0.5"><span>İşlemler</span><span>▾</span></summary>
-            <div class="grid grid-cols-3 gap-1 pt-1.5">
-            <button type="button" data-open-route="${escHtml(b.routeNo)}" class="py-1 rounded-lg surface-sub text-[11px] font-semibold text-sub transition">🕒 Saatler</button>
-            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="py-1 rounded-lg surface-sub text-[11px] font-semibold text-main transition">🔔 Alarm</button>
-            <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="py-1 rounded-lg badge-accent-soft text-[11px] font-bold transition whitespace-nowrap">🎮 Oyna</button>
+          <div data-bus-menu="${escHtml(b.key)}" class="${isMenuOpen ? '' : 'hidden '}bus-menu-popover absolute right-3 top-11 z-30 w-44 rounded-2xl p-1.5 space-y-1">
+            <div class="flex items-center justify-between px-2 py-1 border-b" style="border-color:var(--border)">
+              <span class="text-[10.5px] font-extrabold text-muted">Hat ${escHtml(b.routeNo)}</span>
+              <button type="button" data-bus-menu-close aria-label="Menüyü kapat" class="w-5 h-5 rounded-md surface-sub text-muted flex items-center justify-center text-[11px] font-bold">✕</button>
+            </div>
+            <button type="button" data-open-route="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🕒</span><span>Saatler</span></button>
+            <button type="button" data-open-route-map="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🗺️</span><span>Güzergâh</span></button>
+            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🔔</span><span>Alarm Kur</span></button>
+            <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl badge-accent-soft text-left text-[12px] font-bold flex items-center gap-2 transition"><span>🎮</span><span>Otobüs Oyunu</span></button>
           </div>
-          </details>
         </div>`;
     }
 
@@ -4072,16 +4244,7 @@
       const heroBar = document.getElementById('egoHeroCompactBar');
       if (heroBar) heroBar.classList.add('hidden');
 
-      const rib = document.getElementById('egoFavRibbon');
-      const favs = EGO_STOPS.filter(s => s.fav);
-      rib.classList.toggle('hidden', !stop || favs.length === 0);
-      const ribKey = `${stop ? stop.code : ''}|` + favs.map(s => `${s.code}:${s.name}`).join(',');
-      if (rib.dataset.key !== ribKey) {
-        rib.dataset.key = ribKey;
-        rib.innerHTML = favs.map(s =>
-          `<button type="button" data-ego-fav="${escHtml(s.code)}" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 max-w-[180px] truncate transition ${stop && s.code === stop.code ? 'btn-accent' : 'surface-sub text-sub'}">★ ${escHtml(s.code)} ${escHtml(s.name.slice(0, 22))}</button>`
-        ).join('');
-      }
+      document.getElementById('egoFavRibbon')?.classList.add('hidden');
 
       if (state.egoTab === 'stop') {
         if (stop) tickEgoHeroStage(stop, buses);
@@ -4198,6 +4361,7 @@
           if (box.dataset.renderKey !== listKey) {
             box.dataset.renderKey = listKey;
             box.innerHTML = filtered.length ? filtered.map(b => buildBusCardHtml(b, stop)).join('') : `<div class="surface-card rounded-3xl p-5 text-center text-xs text-muted">Bu filtrede araç bulunamadı.</div>`;
+            if (state.openBusMenuKey) syncOpenBusMenusInDom();
           } else {
             tickEgoBusCardsInPlace(filtered);
           }
@@ -5270,7 +5434,7 @@
 
       // Vehicle Route Polyline
       if (plan.poly && plan.poly.length >= 2) {
-        const gl1 = L.polyline(plan.poly, { color: state.theme === 'dark' ? '#0F172A' : '#FFFFFF', weight: 8, opacity: 0.85 }).addTo(egoGoLayerGroup);
+        const gl1 = L.polyline(plan.poly, { color: isDarkTheme(state.theme) ? '#0F172A' : '#FFFFFF', weight: 8, opacity: 0.85 }).addTo(egoGoLayerGroup);
         const gl2 = L.polyline(plan.poly, { color: plan.accent || '#E11D48', weight: 4.5, opacity: 0.96 }).addTo(egoGoLayerGroup);
         if (plan.kind === 'bus') upgradeToRoadGeometry(plan.poly, [gl1, gl2], egoGoLayerGroup);
       }
@@ -5683,7 +5847,7 @@
         canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
       }
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const W = rect.width, H = rect.height, isDark = state.theme === 'dark';
+      const W = rect.width, H = rect.height, isDark = isDarkTheme(state.theme);
       clampGlobalPan(W, H);
 
       ctx.fillStyle = isDark ? '#0B1221' : '#F8FAFC'; ctx.fillRect(0, 0, W, H);
@@ -7515,7 +7679,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.3';
+    const APP_VERSION = '5.9.4';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8147,7 +8311,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.9.3', exportedAt: new Date().toISOString(),
+          version: '5.9.4', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
@@ -8322,7 +8486,22 @@
       });
       document.getElementById('egoBackToListBtn').addEventListener('click', clearEgoStopToList);
       document.getElementById('egoOpenStopsBtn').addEventListener('click', () => { renderStopsDrawer(); openModal('stopsDrawerModal'); });
-      document.getElementById('egoFavRibbon').addEventListener('click', e => { const b = e.target.closest('[data-ego-fav]'); if (b) selectEgoStop(b.dataset.egoFav); });
+      document.getElementById('egoStopName')?.addEventListener('click', () => {
+        const stop = getCurrentEgoStop();
+        if (!stop) return;
+        const txt = `${stop.code} ${stop.name}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast(`${txt} kopyalandı`)).catch(() => showToast(txt));
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            showToast(`${txt} kopyalandı`);
+          } catch { showToast(txt); }
+        }
+        hapticTap('light');
+      });
       document.getElementById('egoInlineSearch').addEventListener('input', e => { state.egoInlineQuery = e.target.value; renderEgoView(); });
       document.getElementById('egoToggleFilterBtn').addEventListener('click', () => { state.egoFilterOpen = !state.egoFilterOpen; renderEgoView(); });
       document.getElementById('egoOpenFleetBtn').addEventListener('click', () => {
@@ -8389,14 +8568,27 @@
           saveStops(); renderEgoView(); showToast('Son sorgulanan duraklar temizlendi.');
           return;
         }
+        const mt = e.target.closest('[data-bus-menu-toggle]');
+        if (mt) {
+          const mk = mt.dataset.busMenuToggle;
+          state.openBusMenuKey = (state.openBusMenuKey === mk) ? null : mk;
+          syncOpenBusMenusInDom();
+          hapticTap('light');
+          return;
+        }
+        if (e.target.closest('[data-bus-menu-close]')) {
+          state.openBusMenuKey = null;
+          syncOpenBusMenusInDom();
+          return;
+        }
         const rmb = e.target.closest('[data-open-route-map]');
-        if (rmb) { openEgoLineDirectly(rmb.dataset.openRouteMap, 'map'); return; }
+        if (rmb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openEgoLineDirectly(rmb.dataset.openRouteMap, 'map'); return; }
         const rb = e.target.closest('[data-open-route]');
-        if (rb) { openEgoLineDirectly(rb.dataset.openRoute, 'times'); return; }
+        if (rb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openEgoLineDirectly(rb.dataset.openRoute, 'times'); return; }
         const ab = e.target.closest('[data-quick-bus-alarm]');
-        if (ab) { openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
+        if (ab) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
         const gb = e.target.closest('[data-play-track]');
-        if (gb) openBusGame(gb.dataset.playTrack, gb.dataset.playFleet || '', gb.dataset.playKey || '');
+        if (gb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openBusGame(gb.dataset.playTrack, gb.dataset.playFleet || '', gb.dataset.playKey || ''); }
       });
       document.getElementById('stopsDrawerModal').addEventListener('click', e => {
         const lm = e.target.closest('[data-pick-landmark]');
