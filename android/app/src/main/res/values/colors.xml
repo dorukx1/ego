@@ -1,5 +1,5 @@
 <resources>
     <color name="ic_launcher_bg">#C8102E</color>
     <color name="status_bar">#C8102E</color>
-    <color name="app_window_bg">#EDF2F9</color>
+    <color name="app_window_bg">#F4F6F9</color>
 </resources>

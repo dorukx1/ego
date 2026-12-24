@@ -139,9 +139,12 @@ public class MainActivity extends AppCompatActivity {
         webView = new WebView(this);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        webView.setVerticalScrollBarEnabled(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        webView.setVerticalScrollBarEnabled(true);
+        webView.setScrollbarFadingEnabled(true);
         webView.setHorizontalScrollBarEnabled(false);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
 
         rootContainer.addView(webView);
         setContentView(rootContainer);
@@ -158,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
 
         boolean isNight = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        applySystemBarStyle(isNight ? "#0B1120" : "#EDF2F9", !isNight);
+        applySystemBarStyle(isNight ? "#090D16" : "#F4F6F9", !isNight);
 
         createNotificationChannels();
         registerSilenceReceiver();
