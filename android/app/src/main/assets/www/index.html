@@ -877,6 +877,10 @@
           <button id="globalRefreshBtn" type="button" title="Yenile" aria-label="Verileri yenile" class="hidden w-9 h-9 rounded-full surface-card text-sub flex items-center justify-center shrink-0 transition">
             <i id="globalRefreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
           </button>
+          <button id="headerUpdateBtn" type="button" title="Uygulama güncellemesi" aria-label="Güncelleme" class="hidden w-9 h-9 rounded-full surface-card text-sub items-center justify-center relative shrink-0 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span id="headerUpdateDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </button>
           <button id="openSettingsBtn" type="button" title="Ayarlar" aria-label="Ayarlar" class="w-9 h-9 rounded-full surface-card text-sub flex items-center justify-center relative shrink-0 transition">
             <i data-lucide="settings" class="w-4 h-4"></i>
             <span id="notifDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-slate-900"></span>
@@ -911,12 +915,12 @@
     <main id="view-home" class="view-enter flex-1 px-4 pt-3 pb-10 space-y-4">
       <!-- Calm 2-Line Greeting (No Floating Pills) -->
       <div class="px-0.5">
-        <div class="hidden items-center gap-1.5 text-[11.5px] font-semibold text-muted flex-wrap">
+        <div class="flex items-center gap-1.5 text-[11.5px] font-semibold text-muted flex-wrap">
           <span id="homeSkyIcon">☀️</span>
-          <span id="homeSkyLabel">Gündüz • Ankara</span>
-          <span>·</span>
-          <span id="homeDayBadge">Hafta İçi</span>
-          <span id="homeWeatherBadge" class="hidden px-1.5 py-0.5 rounded-md surface-sub text-[10px] font-bold text-main tabular-nums">--°C</span>
+          <span id="homeSkyLabel" class="hidden">Gündüz • Ankara</span>
+          <span class="hidden">·</span>
+          <span id="homeDayBadge" class="hidden">Hafta İçi</span>
+          <span id="homeWeatherBadge" class="hidden px-2 py-0.5 rounded-md surface-sub text-[11.5px] font-bold text-main tabular-nums">--°C</span>
         </div>
         <h2 id="homeGreeting" class="text-[22px] font-extrabold text-main tracking-tight leading-tight mt-0.5">İyi Günler Ankara</h2>
         <p id="homeSkyTip" class="hidden"></p>
@@ -969,7 +973,7 @@
       </section>
 
       <!-- Block 2: Primary 2-Column Transit Cards -->
-      <section class="grid grid-cols-2 gap-3">
+      <section class="grid grid-cols-1 gap-3">
         <button id="openEgoModeBtn" type="button" class="surface-card shadow-card rounded-2xl px-3 h-[68px] text-left flex items-center gap-3 min-w-0 transition">
           <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white" style="background:linear-gradient(135deg,#E11D48,#9F1239)">
             <i data-lucide="bus" class="w-5 h-5"></i>
@@ -980,19 +984,11 @@
           </div>
         </button>
 
-        <button id="homeOpenGoBtn" type="button" class="surface-card shadow-card rounded-2xl px-3 h-[68px] text-left flex items-center gap-3 min-w-0 transition">
-          <div class="w-10 h-10 rounded-xl badge-accent-soft flex items-center justify-center shrink-0">
-            <i data-lucide="compass" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[13px] font-bold text-main leading-tight">Rota Planla</div>
-            <div class="text-[11px] text-muted truncate mt-0.5">Rota &amp; Google Maps</div>
-          </div>
-        </button>
+        
       </section>
 
       <!-- Block 3: Spacious Home ↔ Work/School Commute Card -->
-      <section id="homeCommuteCard" class="surface-card rounded-2xl p-3 space-y-2.5">
+      <section class="hidden" aria-hidden="true" id="homeCommuteCard" class="surface-card rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2 px-0.5">
           <span class="section-eyebrow">Hızlı Geçiş</span>
           <button id="commuteEditBtn" type="button" title="Ev/İş düzenle" aria-label="Ev ve İş duraklarını düzenle" class="px-2.5 py-1 rounded-lg surface-sub text-[11px] font-bold text-sub flex items-center gap-1 shrink-0 transition">
@@ -1013,56 +1009,49 @@
         </button>
       </section>
 
-      <!-- Block 4: Calm Raylı Sistemler List -->
+      <!-- Block 4: Raylı Sistemler 2x2 boxes -->
       <section class="space-y-2.5">
         <div class="section-eyebrow">Raylı Sistemler</div>
-        <div class="surface-card shadow-card rounded-2xl overflow-hidden divide-y" style="border-color:var(--border);">
-          <button type="button" data-open-rail="M1" class="w-full px-3 h-[68px] flex items-center gap-3 text-left transition hover:bg-slate-500/5 active:bg-slate-500/10 min-w-0" style="border-color:var(--border);">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#E11D48,#9F1239)">M1–3</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Ankara Metrosu</div>
-              <div class="text-[11px] text-muted truncate mt-0.5" id="homeM1St">Kızılay • Koru–Törekent</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-open-rail="M1" class="surface-card shadow-card rounded-2xl p-3 h-[108px] flex flex-col justify-between text-left min-w-0 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#E11D48,#9F1239)">M1–3</span>
+              <div class="text-[13px] font-bold text-main leading-tight truncate">Metro</div>
             </div>
-            <span id="homeM1Eta" class="text-[13px] font-black tabular-nums text-rose-600 dark:text-rose-400 shrink-0">--</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-muted/70 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="text-[11px] text-muted truncate" id="homeM1St">Kızılay</div>
+              <div class="mt-0.5"><span id="homeM1Eta" class="text-[15px] font-black tabular-nums text-rose-600 dark:text-rose-400">--</span></div>
+            </div>
           </button>
-
-          <button type="button" data-open-rail="M4" class="w-full px-3 h-[68px] flex items-center gap-3 text-left transition hover:bg-slate-500/5 active:bg-slate-500/10 min-w-0" style="border-color:var(--border);">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#0284C7,#1D4ED8)">M4</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Keçiören Metrosu</div>
-              <div class="text-[11px] text-muted truncate mt-0.5" id="homeM4St">Kızılay • Şehitler</div>
+          <button type="button" data-open-rail="M4" class="surface-card shadow-card rounded-2xl p-3 h-[108px] flex flex-col justify-between text-left min-w-0 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#0284C7,#1D4ED8)">M4</span>
+              <div class="text-[13px] font-bold text-main leading-tight truncate">Keçiören</div>
             </div>
-            <span id="homeM4Eta" class="text-[13px] font-black tabular-nums text-sky-600 dark:text-sky-400 shrink-0">--</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-muted/70 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="text-[11px] text-muted truncate" id="homeM4St">Kızılay</div>
+              <div class="mt-0.5"><span id="homeM4Eta" class="text-[15px] font-black tabular-nums text-sky-600 dark:text-sky-400">--</span></div>
+            </div>
           </button>
-
-          <button type="button" data-open-rail="A1" class="w-full px-3 h-[68px] flex items-center gap-3 text-left transition hover:bg-slate-500/5 active:bg-slate-500/10 min-w-0" style="border-color:var(--border);">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#EA580C,#9A3412)">A1</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Ankaray</div>
-              <div class="text-[11px] text-muted truncate mt-0.5" id="homeA1StName">Kızılay</div>
+          <button type="button" data-open-rail="A1" class="surface-card shadow-card rounded-2xl p-3 h-[108px] flex flex-col justify-between text-left min-w-0 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#EA580C,#9A3412)">A1</span>
+              <div class="text-[13px] font-bold text-main leading-tight truncate">Ankaray</div>
             </div>
-            <div class="flex flex-col items-end text-[11px] font-bold tabular-nums shrink-0 leading-tight gap-0.5">
-              <span class="text-amber-600 dark:text-amber-400" id="homeA1AstiEta">← --</span>
-              <span class="text-emerald-600 dark:text-emerald-400" id="homeA1DikimeviEta">-- →</span>
+            <div class="min-w-0">
+              <div class="text-[11px] text-muted truncate" id="homeA1StName">Kızılay</div>
+              <div class="mt-0.5"><span class="inline-flex items-center gap-2 text-[12px] font-extrabold tabular-nums"><span class="text-amber-600 dark:text-amber-400" id="homeA1AstiEta">← --</span><span class="text-emerald-600 dark:text-emerald-400" id="homeA1DikimeviEta">-- →</span></span></div>
             </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-muted/70 shrink-0"></i>
           </button>
-
-          <button id="openTrainModeBtn" type="button" data-open-rail="B1" class="w-full px-3 h-[68px] flex items-center gap-3 text-left transition hover:bg-slate-500/5 active:bg-slate-500/10 min-w-0" style="border-color:var(--border);">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E3A8A)">
-              <i data-lucide="train-front" class="w-5 h-5"></i>
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Başkentray</div>
-              <div class="text-[11px] text-muted truncate mt-0.5" id="homeTrainStName">Ankara</div>
+          <button type="button" id="openTrainModeBtn" data-open-rail="B1" class="surface-card shadow-card rounded-2xl p-3 h-[108px] flex flex-col justify-between text-left min-w-0 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E3A8A)"><i data-lucide="train-front" class="w-4 h-4"></i></span>
+              <div class="text-[13px] font-bold text-main leading-tight truncate">Başkentray</div>
             </div>
-            <div class="flex flex-col items-end text-[11px] font-bold tabular-nums shrink-0 leading-tight gap-0.5">
-              <span class="text-blue-600 dark:text-blue-400" id="homeTrainSincanEta">← --</span>
-              <span class="text-rose-600 dark:text-rose-400" id="homeTrainKayasEta">-- →</span>
+            <div class="min-w-0">
+              <div class="text-[11px] text-muted truncate" id="homeTrainStName">Ankara</div>
+              <div class="mt-0.5"><span class="inline-flex items-center gap-2 text-[12px] font-extrabold tabular-nums"><span class="text-blue-600 dark:text-blue-400" id="homeTrainSincanEta">← --</span><span class="text-rose-600 dark:text-rose-400" id="homeTrainKayasEta">-- →</span></span></div>
             </div>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-muted/70 shrink-0"></i>
           </button>
         </div>
       </section>
@@ -1136,7 +1125,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-8 px-2.5 rounded-xl surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
-                  <span id="egoStopCodePill" class="px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
+                  <span id="egoStopCodePill" class="hidden px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-8 h-8 rounded-xl surface-sub text-muted flex items-center justify-center shrink-0 transition">
@@ -1152,16 +1141,16 @@
                 <div id="egoStopName" class="text-[16px] font-extrabold text-main leading-snug break-words">Durak seçin</div>
                 <div id="egoStopMeta" class="text-[11px] text-muted tabular-nums mt-0.5 break-words">Aşağıdan favori veya yakındaki duraklara dokunun</div>
               </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="h-8 px-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
-                  <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
+              <div class="grid grid-cols-3 gap-1">
+                <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Google Haritalar" class="h-7 px-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                  <i data-lucide="navigation" class="w-3 h-3 shrink-0"></i>
                   <span class="truncate">Yol Tarifi</span>
                 </button>
-                <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="h-7 px-1.5 rounded-lg surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
                   <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
                   <span class="truncate">Paylaş</span>
                 </button>
-                <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Düzenle" class="h-8 px-2 rounded-xl surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
+                <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Düzenle" class="h-7 px-1.5 rounded-lg surface-sub text-sub text-[11px] font-bold flex items-center justify-center gap-1 min-w-0 transition">
                   <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
                   <span class="truncate">Ad &amp; Not</span>
                 </button>
@@ -1172,7 +1161,7 @@
             <div id="egoFavRibbon" class="hidden flex items-center gap-1.5 overflow-x-auto pt-0.5 no-scrollbar"></div>
           </div>
           <!-- Compact Approaching Strip with Prominent Right-Side Bus Bubble -->
-          <div id="egoHeroCompactBar" class="surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-card" aria-label="En yakın otobüs özeti">
+          <div id="egoHeroCompactBar" class="hidden surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-card" aria-label="En yakın otobüs özeti">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted">
                 <span id="egoHeroDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
@@ -1683,7 +1672,17 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
+        <div id="settingsMenu" class="space-y-1.5">
+          <button type="button" data-set-open="theme" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🎨</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Görünüm & Tema Rengi</span><span class="block text-[11px] text-muted truncate">Tema, ana renk, yazı boyutu</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="notif" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🔔</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Bildirim & Alarm</span><span class="block text-[11px] text-muted truncate">Bildirimler ve alarm sesi</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="backup" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">💾</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Yedekle & Paylaş</span><span class="block text-[11px] text-muted truncate">Favori yedeği ve paylaşım</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="stats" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">📊</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Özet</span><span class="block text-[11px] text-muted truncate">Durak, favori, alarm, rekor</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="update" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⬇️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Uygulama Güncelleme</span><span class="block text-[11px] text-muted truncate">Sürüm ve güncelleme</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button type="button" data-set-open="adv" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⚙️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Gelişmiş</span><span class="block text-[11px] text-muted truncate">Canlı veri köprüsü</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+        </div>
 
+        <div data-set-sec="theme" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Görünüm & Tema Rengi</button>
         <div class="space-y-2">
           <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Görünüm</div>
           <div class="space-y-1.5">
@@ -1712,8 +1711,11 @@
             <button type="button" data-set-font="large" class="font-opt-btn py-2 rounded-xl surface-sub text-xs font-bold text-main">AA Büyük Yazı</button>
           </div>
         </div>
+        </div>
 
-        <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+        <div data-set-sec="notif" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Bildirim & Alarm</button>
+        <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-muted uppercase tracking-wider">Bildirim &amp; Alarm Sesi</span>
             <span id="settingsNotifBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full surface-sub text-muted">Kapalı</span>
@@ -1723,8 +1725,11 @@
             <button id="settingsTestSoundBtn" type="button" class="py-2.5 px-3 rounded-xl surface-sub text-main text-xs font-bold">🔊 Sesi Test Et</button>
           </div>
         </div>
+        </div>
 
-        <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+        <div data-set-sec="backup" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Yedekle & Paylaş</button>
+        <div class="space-y-2 pt-2">
           <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Yedekle &amp; Paylaş</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button id="exportFavsBtn" type="button" class="py-2 px-2 rounded-xl surface-sub text-main text-[10.5px] font-bold">📥 Yedek İndir</button>
@@ -1734,8 +1739,11 @@
           <input id="importFavsFile" type="file" accept=".json,application/json" class="hidden" />
           <div class="text-[10px] text-muted">Favori duraklarınızı ve sabitlenen hatları başka cihaza aktarın.</div>
         </div>
+        </div>
 
-        <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+        <div data-set-sec="stats" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Özet</button>
+        <div class="space-y-2 pt-2">
           <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Yolculuk &amp; Oyun Özeti</div>
           <div class="grid grid-cols-4 gap-1.5 text-center">
             <div class="surface-sub rounded-xl p-2"><div id="statsStopsCount" class="text-sm font-black tabular-nums text-main">0</div><div class="text-[9.5px] font-semibold text-muted">Durak</div></div>
@@ -1744,11 +1752,14 @@
             <div class="surface-sub rounded-xl p-2"><div id="statsGameBest" class="text-sm font-black tabular-nums" style="color:var(--accent-text)">0</div><div class="text-[9.5px] font-semibold text-muted">Rekor</div></div>
           </div>
         </div>
+        </div>
 
-        <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+        <div data-set-sec="update" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Uygulama Güncelleme</button>
+        <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.2</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.3</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -1759,8 +1770,11 @@
             <button id="installUpdateBtn" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">İndir ve Güncelle</button>
           </div>
         </div>
+        </div>
 
-        <details class="pt-2 border-t" style="border-color:var(--border)">
+        <div data-set-sec="adv" class="hidden space-y-3">
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Gelişmiş</button>
+        <details class="pt-2">
           <summary class="text-[11px] font-bold text-muted cursor-pointer select-none py-1">Gelişmiş: Canlı EGO Veri Köprüsü (API)</summary>
           <div class="pt-2.5 space-y-2">
             <input id="workerUrlInput" type="url" placeholder="https://ego-canli.kullanici.workers.dev" class="w-full px-3 py-2.5 rounded-xl surface-input text-xs font-mono" />
@@ -1772,6 +1786,8 @@
             <div class="text-[10px] text-muted">Kişisel duraklarınız yalnızca kendi cihazınızda saklanır.</div>
           </div>
         </details>
+
+        </div>
       </div>
     </div>
 
@@ -3972,9 +3988,12 @@
       const progPct = Math.round(prog * 100);
       const etaSpec = getBusEtaBadgeSpec(b, effSec, isLiveNow, isLongEta);
       const isPinned = stop && getPinnedRoutesForStop(stop.code).includes(b.routeNo);
-      const metaParts = [b.busType.shortLabel];
-      if (b.ageLabel) metaParts.push(b.ageLabel);
-      if (b.plate) metaParts.push(b.plate);
+      const metaParts = [];
+      if (isLiveNow) {
+        metaParts.push(b.busType.shortLabel);
+        if (b.ageLabel) metaParts.push(b.ageLabel);
+        if (b.plate) metaParts.push(b.plate);
+      }
 
       return `
         <div class="bus-card rounded-2xl p-3.5 space-y-2.5" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
@@ -4000,18 +4019,21 @@
                    </div>`}
               <div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>
             </div>
-            <button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0">
+            <button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0${isLiveNow ? '' : ' invisible'}">
               <div class="bus-bubble-lane"></div>
               <div class="bus-bubble-flare"></div>
-              <img src="${b.busType.img}" alt="${escHtml(b.busType.label)}" class="bus-bubble-img" />
+              <img src="${b.busType.img}" alt="" class="bus-bubble-img"${isLiveNow ? '' : ' style="visibility:hidden"'} />
               <div data-bus-prog class="bus-bubble-prog" style="width:${progPct}%; background:${col};"></div>
             </button>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 pt-2 border-t" style="border-color:var(--border)">
-            <button type="button" data-open-route="${escHtml(b.routeNo)}" class="py-1.5 rounded-xl surface-sub text-[11px] font-semibold text-sub transition">🕒 Saatler</button>
-            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="py-1.5 rounded-xl surface-sub text-[11px] font-semibold text-main transition">🔔 Alarm</button>
-            <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="py-1.5 rounded-xl badge-accent-soft text-[11px] font-bold transition whitespace-nowrap">🎮 Oyna</button>
+          <details class="bus-more pt-1.5 border-t" style="border-color:var(--border)">
+            <summary class="list-none cursor-pointer select-none flex items-center justify-between text-[10.5px] font-bold text-muted py-0.5"><span>İşlemler</span><span>▾</span></summary>
+            <div class="grid grid-cols-3 gap-1 pt-1.5">
+            <button type="button" data-open-route="${escHtml(b.routeNo)}" class="py-1 rounded-lg surface-sub text-[11px] font-semibold text-sub transition">🕒 Saatler</button>
+            <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="py-1 rounded-lg surface-sub text-[11px] font-semibold text-main transition">🔔 Alarm</button>
+            <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="py-1 rounded-lg badge-accent-soft text-[11px] font-bold transition whitespace-nowrap">🎮 Oyna</button>
           </div>
+          </details>
         </div>`;
     }
 
@@ -4048,7 +4070,7 @@
       }
 
       const heroBar = document.getElementById('egoHeroCompactBar');
-      if (heroBar) heroBar.classList.toggle('hidden', !stop || state.egoTab !== 'stop');
+      if (heroBar) heroBar.classList.add('hidden');
 
       const rib = document.getElementById('egoFavRibbon');
       const favs = EGO_STOPS.filter(s => s.fav);
@@ -4064,8 +4086,7 @@
       if (state.egoTab === 'stop') {
         if (stop) tickEgoHeroStage(stop, buses);
         const ctrl = document.getElementById('egoListControls');
-        ctrl.classList.toggle('hidden', !stop || buses.length === 0);
-        document.getElementById('egoInlineSearch').classList.toggle('hidden', buses.length <= 4);
+        ctrl.classList.add('hidden');
         const showFilterBar = state.egoFilterOpen || state.egoFilter !== 'all';
         document.getElementById('egoFilterBar').classList.toggle('hidden', !showFilterBar);
         document.getElementById('egoFilterArrow').textContent = showFilterBar ? '▴' : '▾';
@@ -7494,7 +7515,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.2';
+    const APP_VERSION = '5.9.3';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -7538,6 +7559,12 @@
         const showProg = typeof progress === 'number';
         pWrap.classList.toggle('hidden', !showProg);
         if (showProg) pBar.style.width = `${Math.max(4, Math.min(100, progress))}%`;
+      }
+      const hdrBtn = document.getElementById('headerUpdateBtn');
+      if (hdrBtn) {
+        const has = Boolean(bannerShow || showInstall);
+        document.getElementById('headerUpdateDot')?.classList.toggle('hidden', !has);
+        hdrBtn.classList.toggle('text-emerald-600', has);
       }
       const banner = document.getElementById('homeUpdateBanner');
       const bTxt = document.getElementById('homeUpdateText');
@@ -7637,6 +7664,11 @@
     function initAppUpdater() {
       const verEl = document.getElementById('updateVersionLabel');
       if (verEl) verEl.textContent = `v${getInstalledAppVersion()}`;
+      const hb = document.getElementById('headerUpdateBtn');
+      if (hb && isAndroidApp()) {
+        hb.classList.remove('hidden'); hb.classList.add('flex');
+        hb.addEventListener('click', () => { if (_availableUpdate) startInAppUpdate(); else checkForAppUpdate(false); });
+      }
       document.getElementById('checkUpdateBtn')?.addEventListener('click', () => checkForAppUpdate(false));
       document.getElementById('installUpdateBtn')?.addEventListener('click', startInAppUpdate);
       document.getElementById('homeUpdateInstallBtn')?.addEventListener('click', () => {
@@ -7941,6 +7973,13 @@
         renderSettingsStats();
         openModal('settingsModal');
       });
+      const _setReset = () => { document.getElementById('settingsMenu')?.classList.remove('hidden'); document.querySelectorAll('[data-set-sec]').forEach(s => s.classList.add('hidden')); };
+      document.getElementById('settingsModal').addEventListener('click', e => {
+        const o = e.target.closest('[data-set-open]');
+        if (o) { document.getElementById('settingsMenu').classList.add('hidden'); document.querySelectorAll('[data-set-sec]').forEach(s => s.classList.toggle('hidden', s.dataset.setSec !== o.dataset.setOpen)); return; }
+        if (e.target.closest('[data-set-back]')) _setReset();
+      });
+      document.getElementById('openSettingsBtn')?.addEventListener('click', _setReset);
       document.getElementById('closeSettingsBtn').addEventListener('click', () => closeModal('settingsModal'));
       document.getElementById('closeStopsDrawerBtn').addEventListener('click', () => closeModal('stopsDrawerModal'));
       document.getElementById('closeQuickAlarmBtn').addEventListener('click', () => closeModal('quickAlarmModal'));
@@ -8108,7 +8147,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.9.2', exportedAt: new Date().toISOString(),
+          version: '5.9.3', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
