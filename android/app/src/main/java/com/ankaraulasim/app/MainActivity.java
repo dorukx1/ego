@@ -67,6 +67,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -80,6 +82,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -106,6 +109,7 @@ public class MainActivity extends AppCompatActivity {
     private BroadcastReceiver silenceReceiver;
     private String pendingOpenStopCode = null;
     private boolean pageLoaded = false;
+    private final Map<String, byte[]> videoAssetCache = new ConcurrentHashMap<>();
 
     private ActivityResultLauncher<Intent> fileChooserLauncher;
     private ActivityResultLauncher<Intent> createDocLauncher;
@@ -385,6 +389,24 @@ public class MainActivity extends AppCompatActivity {
                 : WebSettings.LOAD_CACHE_ELSE_NETWORK);
     }
 
+    private byte[] loadVideoAssetBytes(String assetPath) throws IOException {
+        byte[] cached = videoAssetCache.get(assetPath);
+        if (cached != null) return cached;
+        try (InputStream in = getAssets().open(assetPath);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) >= 0) {
+                out.write(buf, 0, n);
+            }
+            byte[] bytes = out.toByteArray();
+            if (bytes.length > 0) {
+                videoAssetCache.put(assetPath, bytes);
+            }
+            return bytes;
+        }
+    }
+
     private WebResourceResponse serveAssetVideoWithRange(WebResourceRequest request) {
         Uri uri = request.getUrl();
         String path = uri.getPath();
@@ -392,14 +414,12 @@ public class MainActivity extends AppCompatActivity {
             return null;
         }
         String assetPath = path.substring("/assets/".length());
-        AssetFileDescriptor afd = null;
         try {
-            afd = getAssets().openFd(assetPath);
-            long total = afd.getLength();
-            if (total <= 0L) {
-                afd.close();
+            byte[] data = loadVideoAssetBytes(assetPath);
+            if (data == null || data.length == 0) {
                 return null;
             }
+            long total = data.length;
 
             String rangeHeader = null;
             Map<String, String> reqHeaders = request.getRequestHeaders();
@@ -433,11 +453,11 @@ public class MainActivity extends AppCompatActivity {
                                 end = Math.min(total - 1L, Long.parseLong(ePart));
                             }
                         }
-                        if (start < 0L || start >= total || end < start) {
+                        if (start < 0L || start >= total || end < start || start > Integer.MAX_VALUE) {
                             Map<String, String> errHeaders = new HashMap<>();
                             errHeaders.put("Content-Range", "bytes */" + total);
                             errHeaders.put("Accept-Ranges", "bytes");
-                            afd.close();
+                            errHeaders.put("Cache-Control", "no-store");
                             return new WebResourceResponse("text/plain", "UTF-8", 416,
                                     "Range Not Satisfiable", errHeaders, null);
                         }
@@ -450,67 +470,19 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            long contentLength = (end - start) + 1L;
-            InputStream rawStream = afd.createInputStream();
-            final AssetFileDescriptor afdRef = afd;
-            long toSkip = start;
-            while (toSkip > 0L) {
-                long skipped = rawStream.skip(toSkip);
-                if (skipped > 0L) {
-                    toSkip -= skipped;
-                } else {
-                    int b = rawStream.read();
-                    if (b < 0) break;
-                    toSkip--;
-                }
-            }
-
-            InputStream boundedStream = new InputStream() {
-                private long remaining = contentLength;
-
-                @Override
-                public int read() throws IOException {
-                    if (remaining <= 0L) return -1;
-                    int v = rawStream.read();
-                    if (v >= 0) remaining--;
-                    return v;
-                }
-
-                @Override
-                public int read(@NonNull byte[] buf, int off, int len) throws IOException {
-                    if (remaining <= 0L) return -1;
-                    int toRead = (int) Math.min(len, remaining);
-                    int n = rawStream.read(buf, off, toRead);
-                    if (n > 0) remaining -= n;
-                    return n;
-                }
-
-                @Override
-                public void close() throws IOException {
-                    try {
-                        rawStream.close();
-                    } finally {
-                        afdRef.close();
-                    }
-                }
-            };
+            int contentLength = (int) ((end - start) + 1L);
+            ByteArrayInputStream stream = new ByteArrayInputStream(data, (int) start, contentLength);
 
             Map<String, String> respHeaders = new HashMap<>();
             respHeaders.put("Accept-Ranges", "bytes");
             respHeaders.put("Content-Length", String.valueOf(contentLength));
-            respHeaders.put("Cache-Control", "public, max-age=31536000");
+            respHeaders.put("Cache-Control", "no-store");
             if (isPartial) {
                 respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + total);
-                return new WebResourceResponse("video/mp4", null, 206, "Partial Content", respHeaders, boundedStream);
+                return new WebResourceResponse("video/mp4", null, 206, "Partial Content", respHeaders, stream);
             }
-            return new WebResourceResponse("video/mp4", null, 200, "OK", respHeaders, boundedStream);
+            return new WebResourceResponse("video/mp4", null, 200, "OK", respHeaders, stream);
         } catch (IOException ignored) {
-            if (afd != null) {
-                try {
-                    afd.close();
-                } catch (IOException ignored2) {
-                }
-            }
             return null;
         }
     }
@@ -788,6 +760,13 @@ public class MainActivity extends AppCompatActivity {
             webView.onResume();
             webView.resumeTimers();
             flushPendingOpenStopCode();
+            if (pageLoaded) {
+                webView.postDelayed(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript("window.syncActiveSceneVideos && window.syncActiveSceneVideos()", null);
+                    }
+                }, 150);
+            }
         }
     }
 
@@ -825,6 +804,7 @@ public class MainActivity extends AppCompatActivity {
             webView.destroy();
             webView = null;
         }
+        videoAssetCache.clear();
         super.onDestroy();
     }
 
