@@ -596,6 +596,14 @@
       border-left-color: #F59E0B;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.36);
     }
+    .fav-stop-tile.fav-dragging {
+      opacity: 0.94;
+      transform: scale(1.015);
+      border-color: #F59E0B !important;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28);
+      position: relative;
+      z-index: 20;
+    }
 
     .sched-next-pill {
       background: var(--accent) !important;
@@ -1881,7 +1889,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.5</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.6</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2763,6 +2771,44 @@
       if (Array.isArray(arr)) arr.forEach(s => { if (s && s.code) EGO_STOPS.push(s); });
     } catch {}
     function saveStops() { try { localStorage.setItem(STOPS_KEY, JSON.stringify(EGO_STOPS)); } catch {} updateHomeChips(); }
+    function moveFavoriteStop(code, delta) {
+      const favIdx = [];
+      EGO_STOPS.forEach((s, i) => { if (s.fav) favIdx.push(i); });
+      const pos = favIdx.findIndex(i => EGO_STOPS[i].code === code);
+      const next = pos + delta;
+      if (pos < 0 || next < 0 || next >= favIdx.length) return false;
+      const a = favIdx[pos], b = favIdx[next];
+      const tmp = EGO_STOPS[a]; EGO_STOPS[a] = EGO_STOPS[b]; EGO_STOPS[b] = tmp;
+      saveStops();
+      hapticTap('light');
+      renderEgoView();
+      return true;
+    }
+    function applyFavoriteCodeOrder(orderedCodes) {
+      const favIdx = [];
+      EGO_STOPS.forEach((s, i) => { if (s.fav) favIdx.push(i); });
+      if (favIdx.length < 2) return false;
+      const byCode = new Map(favIdx.map(i => [EGO_STOPS[i].code, EGO_STOPS[i]]));
+      const seen = new Set();
+      const nextFavs = [];
+      orderedCodes.forEach(c => {
+        if (byCode.has(c) && !seen.has(c)) {
+          seen.add(c);
+          nextFavs.push(byCode.get(c));
+        }
+      });
+      favIdx.forEach(i => {
+        const s = EGO_STOPS[i];
+        if (!seen.has(s.code)) { seen.add(s.code); nextFavs.push(s); }
+      });
+      if (nextFavs.length !== favIdx.length) return false;
+      let changed = false;
+      favIdx.forEach((slot, k) => {
+        if (EGO_STOPS[slot] !== nextFavs[k]) { EGO_STOPS[slot] = nextFavs[k]; changed = true; }
+      });
+      if (changed) saveStops();
+      return changed;
+    }
 
     let trainFavs = [];
     try {
@@ -2778,6 +2824,7 @@
       egoTab: 'stop',
       egoStopCode: '',
       openBusMenuKey: null,
+      favReorderMode: false,
       egoFilter: 'all',
       egoFilterOpen: false,
       egoInlineQuery: '',
@@ -3153,6 +3200,7 @@
       const prevSnap = getNavSnapshot();
       const changed = state.mode !== mode;
       state.mode = mode;
+      if (mode !== 'ego') state.favReorderMode = false;
       const vh = document.getElementById('view-home');
       const ve = document.getElementById('view-ego');
       const vt = document.getElementById('view-train');
@@ -3478,6 +3526,7 @@
       }
       state.egoStopCode = code;
       state.openBusMenuKey = null;
+      state.favReorderMode = false;
       state.egoInlineQuery = '';
       state.egoFilter = 'all';
       state.egoFilterOpen = false;
@@ -3526,6 +3575,7 @@
       const prevSnap = getNavSnapshot();
       const changed = state.egoTab !== tab;
       state.egoTab = tab;
+      if (tab !== 'stop') state.favReorderMode = false;
       ['stop', 'map', 'go', 'routes'].forEach(t => document.getElementById(`ego-tab-${t}`)?.classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.ego-nav-btn').forEach(b => {
         const act = b.dataset.egoTab === tab;
@@ -4387,48 +4437,41 @@
         const box = document.getElementById('egoBusesList');
         if (!stop) {
           const favList = EGO_STOPS.filter(s => s.fav);
+          if (favList.length < 2 && state.favReorderMode) state.favReorderMode = false;
           const recentList = EGO_STOPS.filter(s => !s.fav).slice(0, 6);
           const nbKey = state.nearbyLoading ? 'L' : state.nearbyStopsList.map(s => s.code).join(',');
-          const listStateKey = `empty|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name + ':' + (s.note || '') + ':' + getPinnedRoutesForStop(s.code).join('.') + ':' + (Array.isArray(s.routes) ? s.routes.slice(0, 5).join('.') : '')).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
+          const listStateKey = `empty|RM:${state.favReorderMode ? 1 : 0}|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name + ':' + (s.note || '') + ':' + getPinnedRoutesForStop(s.code).join('.') + ':' + (Array.isArray(s.routes) ? s.routes.slice(0, 5).join('.') : '')).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
           if (box.dataset.renderKey !== listStateKey) {
             box.dataset.renderKey = listStateKey;
             const favHtml = `
               <div class="fav-section-card rounded-3xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-base leading-none shrink-0 shadow-sm" style="background:linear-gradient(135deg,#F59E0B 0%,#D97706 100%)">★</span>
                     <div class="min-w-0">
-                      <div class="text-[15px] font-extrabold text-main leading-tight">Favori Duraklarım</div>
+                      <div class="text-[15px] font-extrabold text-main leading-tight truncate">Favori Duraklarım</div>
                       <div class="text-[11px] font-medium text-muted truncate mt-0.5">Hızlı erişim duraklarınız</div>
                     </div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold tabular-nums shrink-0">${favList.length} durak</span>
+                  ${favList.length > 1
+                    ? `<div class="flex items-center gap-1.5 shrink-0">
+                         <button type="button" data-toggle-fav-reorder="1" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 transition whitespace-nowrap ${state.favReorderMode ? 'btn-accent' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${state.favReorderMode ? '✓ Bitti' : '⇅ Sırala'}</button>
+                         <span class="px-2 py-1 rounded-full surface-sub text-muted text-[11px] font-extrabold tabular-nums shrink-0">${favList.length}</span>
+                       </div>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold tabular-nums shrink-0">${favList.length} durak</span>`}
                 </div>
-                ${favList.length ? `<div class="space-y-2.5">
-                  ${favList.map(s => {
+                ${state.favReorderMode && favList.length > 1
+                  ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 px-0.5">Sürükleyin (⋮⋮) veya ↑ ↓ butonlarıyla sırayı değiştirin</div>`
+                  : ''}
+                ${favList.length ? `<div class="fav-list-wrap space-y-2.5">
+                  ${favList.map((s, idx) => {
                     const pins = getPinnedRoutesForStop(s.code);
                     const routes = [...new Set([...pins, ...(Array.isArray(s.routes) ? s.routes : [])])];
                     const shownRoutes = routes.slice(0, 4);
                     const extraCount = Math.max(0, routes.length - shownRoutes.length);
                     const noteTxt = s.note ? String(s.note).trim() : '';
                     const addrTxt = (s.address && s.address !== 'Ankara') ? String(s.address).trim() : '';
-                    return `
-                    <div class="fav-stop-tile rounded-2xl p-3.5 space-y-2">
-                      <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="px-2.5 py-1 rounded-xl btn-accent text-[12px] font-black tracking-wide tabular-nums shadow-sm shrink-0">${escHtml(s.code)}</span>
-                          ${pins.length
-                            ? `<span class="px-2 py-0.5 rounded-lg badge-accent-soft text-[10.5px] font-bold whitespace-nowrap">📌 ${pins.length} sabit hat</span>`
-                            : `<span class="px-2 py-0.5 rounded-lg bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10.5px] font-bold whitespace-nowrap">★ Favori</span>`}
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                          <button type="button" data-edit-fav-inline="${escHtml(s.code)}" title="Ad ve notu düzenle" aria-label="Ad ve notu düzenle" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center transition">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-                          </button>
-                          <button type="button" data-unfav-inline="${escHtml(s.code)}" title="Favoriden çıkar" aria-label="Favoriden çıkar" class="w-7 h-7 rounded-lg surface-sub text-muted text-[11px] font-bold flex items-center justify-center transition">✕</button>
-                        </div>
-                      </div>
-                      <button type="button" data-pick-saved="${escHtml(s.code)}" class="w-full text-left flex items-center justify-between gap-2.5 min-w-0">
+                    const bodyInner = `
                         <div class="min-w-0 flex-1 space-y-1.5">
                           <div class="text-[16px] font-extrabold text-main leading-snug break-words">${escHtml(s.name)}</div>
                           ${noteTxt
@@ -4441,11 +4484,34 @@
                             ).join('')}
                             ${extraCount > 0 ? `<span class="px-1.5 py-0.5 rounded-lg surface-sub text-muted text-[10px] font-bold tabular-nums">+${extraCount}</span>` : ''}
                           </div>` : ''}
+                        </div>`;
+                    return `
+                    <div class="fav-stop-tile rounded-2xl p-3.5 space-y-2" data-fav-code="${escHtml(s.code)}">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="px-2.5 py-1 rounded-xl btn-accent text-[12px] font-black tracking-wide tabular-nums shadow-sm shrink-0">${escHtml(s.code)}</span>
+                          ${pins.length
+                            ? `<span class="px-2 py-0.5 rounded-lg badge-accent-soft text-[10.5px] font-bold whitespace-nowrap">📌 ${pins.length} sabit hat</span>`
+                            : `<span class="px-2 py-0.5 rounded-lg bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10.5px] font-bold whitespace-nowrap">★ Favori</span>`}
                         </div>
-                        <span class="w-8 h-8 rounded-full badge-accent-soft flex items-center justify-center shrink-0">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </span>
-                      </button>
+                        ${state.favReorderMode
+                          ? `<div class="flex items-center gap-1 shrink-0">
+                               <button type="button" data-fav-drag="${escHtml(s.code)}" aria-label="Sürükleyerek taşı" title="Sürükleyerek taşı" class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0" style="touch-action:none; cursor:grab;">
+                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>
+                               </button>
+                               <button type="button" data-fav-move-up="${escHtml(s.code)}" ${idx === 0 ? 'disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı" class="w-8 h-8 rounded-lg surface-sub text-main text-xs font-black flex items-center justify-center shrink-0 transition ${idx === 0 ? 'opacity-30' : ''}">↑</button>
+                               <button type="button" data-fav-move-down="${escHtml(s.code)}" ${idx === favList.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı" class="w-8 h-8 rounded-lg surface-sub text-main text-xs font-black flex items-center justify-center shrink-0 transition ${idx === favList.length - 1 ? 'opacity-30' : ''}">↓</button>
+                             </div>`
+                          : `<div class="flex items-center gap-1 shrink-0">
+                               <button type="button" data-edit-fav-inline="${escHtml(s.code)}" title="Ad ve notu düzenle" aria-label="Ad ve notu düzenle" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center transition">
+                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                               </button>
+                               <button type="button" data-unfav-inline="${escHtml(s.code)}" title="Favoriden çıkar" aria-label="Favoriden çıkar" class="w-7 h-7 rounded-lg surface-sub text-muted text-[11px] font-bold flex items-center justify-center transition">✕</button>
+                             </div>`}
+                      </div>
+                      ${state.favReorderMode
+                        ? `<div class="w-full text-left flex items-center justify-between gap-2.5 min-w-0">${bodyInner}</div>`
+                        : `<button type="button" data-pick-saved="${escHtml(s.code)}" class="w-full text-left flex items-center justify-between gap-2.5 min-w-0">${bodyInner}<span class="w-8 h-8 rounded-full badge-accent-soft flex items-center justify-center shrink-0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>`}
                     </div>`;
                   }).join('')}
                 </div>` : `<div class="rounded-2xl p-4 text-center space-y-1.5 surface-sub" style="border:1px dashed rgba(245,158,11,0.42);">
@@ -7849,7 +7915,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.5';
+    const APP_VERSION = '5.9.6';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8047,6 +8113,11 @@
           if (hSug && !hSug.classList.contains('hidden')) { hSug.classList.add('hidden'); return 'handled'; }
           const lSug = document.getElementById('egoLineSuggestBox');
           if (lSug && !lSug.classList.contains('hidden')) { lSug.classList.add('hidden'); return 'handled'; }
+          if (state.favReorderMode) {
+            state.favReorderMode = false;
+            renderEgoView();
+            return 'handled';
+          }
 
           if (isSettingsSubViewOpen()) {
             resetSettingsSubView();
@@ -8518,7 +8589,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.9.5', exportedAt: new Date().toISOString(),
+          version: '5.9.6', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
@@ -8755,6 +8826,16 @@
           if (st) openFavStopPrompt(st, 'fav');
           return;
         }
+        if (e.target.closest('[data-toggle-fav-reorder]')) {
+          state.favReorderMode = !state.favReorderMode;
+          hapticTap('light');
+          renderEgoView();
+          return;
+        }
+        const fup = e.target.closest('[data-fav-move-up]');
+        if (fup) { moveFavoriteStop(fup.dataset.favMoveUp, -1); return; }
+        const fdn = e.target.closest('[data-fav-move-down]');
+        if (fdn) { moveFavoriteStop(fdn.dataset.favMoveDown, 1); return; }
         const efi = e.target.closest('[data-edit-fav-inline]');
         if (efi) {
           const st = EGO_STOPS.find(s => s.code === efi.dataset.editFavInline);
@@ -8802,6 +8883,50 @@
         if (ab) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
         const gb = e.target.closest('[data-play-track]');
         if (gb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openBusGame(gb.dataset.playTrack, gb.dataset.playFleet || '', gb.dataset.playKey || ''); }
+      });
+      // Touch & mouse pointer drag-and-drop reordering for Favori Duraklarım
+      document.getElementById('egoBusesList').addEventListener('pointerdown', e => {
+        const handle = e.target.closest('[data-fav-drag]');
+        if (!handle || !state.favReorderMode) return;
+        const tile = handle.closest('.fav-stop-tile[data-fav-code]');
+        const wrap = tile ? tile.closest('.fav-list-wrap') : null;
+        if (!tile || !wrap) return;
+        e.preventDefault();
+        tile.classList.add('fav-dragging');
+        hapticTap('light');
+        const onMove = ev => {
+          const y = ev.clientY;
+          const siblings = [...wrap.querySelectorAll('.fav-stop-tile[data-fav-code]')];
+          const curIdx = siblings.indexOf(tile);
+          for (let i = 0; i < siblings.length; i++) {
+            if (i === curIdx) continue;
+            const sib = siblings[i];
+            const rect = sib.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (i < curIdx && y < mid) {
+              wrap.insertBefore(tile, sib);
+              hapticTap('light');
+              break;
+            }
+            if (i > curIdx && y > mid) {
+              wrap.insertBefore(tile, sib.nextSibling);
+              hapticTap('light');
+              break;
+            }
+          }
+        };
+        const onEnd = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          tile.classList.remove('fav-dragging');
+          const orderedCodes = [...wrap.querySelectorAll('.fav-stop-tile[data-fav-code]')].map(el => el.dataset.favCode);
+          applyFavoriteCodeOrder(orderedCodes);
+          renderEgoView();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
       });
       document.getElementById('stopsDrawerModal').addEventListener('click', e => {
         const lm = e.target.closest('[data-pick-landmark]');
