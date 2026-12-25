@@ -895,7 +895,63 @@
     @keyframes mastScroll { from { background-position-x: 0; } to { background-position-x: -110px; } }
     @keyframes lensPulse { 0%, 100% { opacity: 0.92; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
 
-    .train-stage { position: relative; height: 188px; border-radius: 22px; overflow: hidden; border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(15,23,42,0.14); user-select: none; }
+    .train-stage-3d {
+      position: relative;
+      perspective: 1100px;
+      perspective-origin: 50% 50%;
+    }
+    .train-stage {
+      position: relative;
+      height: 188px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+      user-select: none;
+      transform-origin: center center;
+      will-change: transform, filter;
+      backface-visibility: visible;
+    }
+    @keyframes platformHeadTurnRight {
+      0%   { transform: rotateY(0deg) scale(1); filter: blur(0px) brightness(1); }
+      45%  { transform: rotateY(88deg) scale(0.90); filter: blur(2.5px) brightness(0.86); }
+      55%  { transform: rotateY(-88deg) scale(0.90); filter: blur(2.5px) brightness(0.86); }
+      100% { transform: rotateY(0deg) scale(1); filter: blur(0px) brightness(1); }
+    }
+    @keyframes platformHeadTurnLeft {
+      0%   { transform: rotateY(0deg) scale(1); filter: blur(0px) brightness(1); }
+      45%  { transform: rotateY(-88deg) scale(0.90); filter: blur(2.5px) brightness(0.86); }
+      55%  { transform: rotateY(88deg) scale(0.90); filter: blur(2.5px) brightness(0.86); }
+      100% { transform: rotateY(0deg) scale(1); filter: blur(0px) brightness(1); }
+    }
+    .train-stage.turning-right { animation: platformHeadTurnRight 0.46s cubic-bezier(0.32, 0.08, 0.22, 1) both; }
+    .train-stage.turning-left  { animation: platformHeadTurnLeft  0.46s cubic-bezier(0.32, 0.08, 0.22, 1) both; }
+    .train-turn-btn {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .train-turn-btn:active { transform: translateX(-50%) scale(0.92); }
+    .train-turn-icon { display: inline-block; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); font-size: 12px; }
+    .train-turn-btn.spun .train-turn-icon { transform: rotate(180deg); }
     html[data-sky="day"] .train-stage { background: linear-gradient(180deg, #38BDF8 0%, #93C5FD 46%, #DBEAFE 78%, #1E293B 100%); }
     html[data-sky="dawn"] .train-stage { background: linear-gradient(180deg, #475569 0%, #818CF8 42%, #FCD34D 78%, #1E293B 100%); }
     html[data-sky="sunset"] .train-stage { background: linear-gradient(180deg, #1E1B4B 0%, #9D174D 44%, #FB923C 78%, #0F172A 100%); }
@@ -1421,6 +1477,9 @@
               <button id="trainFavBtn" type="button" title="Favori İstasyon" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
                 <i data-lucide="star" class="w-4 h-4"></i>
               </button>
+              <button id="trainExitStopsBtn" type="button" title="Çıkıştaki EGO Durakları" aria-label="Çıkıştaki EGO Durakları" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
+                <span>🚌</span><span>Çıkış</span>
+              </button>
               <button id="trainGpsBtn" type="button" title="En Yakın İstasyon" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
                 <i data-lucide="locate-fixed" class="w-4 h-4"></i>
               </button>
@@ -1443,7 +1502,12 @@
         <!-- TRAIN TAB 1: CANLI TREN -->
         <section id="train-tab-station" class="space-y-3">
           <!-- Optical-Grade Animated Track + Volumetric SVG Headlight + Backlit Countdown HUD -->
-          <div class="train-stage" aria-label="Seçili yön canlı Başkentray tren animasyonu">
+          <div class="train-stage-3d">
+          <div id="trainStageCard" class="train-stage" aria-label="Seçili yön canlı Başkentray tren animasyonu">
+            <button id="trainTurn180Btn" type="button" class="train-turn-btn" title="180° dönüp karşı yöne bak" aria-label="180 derece dönüp karşı yöne bak">
+              <span class="train-turn-icon">↻</span>
+              <span id="trainTurn180Lbl">180° Dön</span>
+            </button>
             <div class="sky-orb" style="top:34px; right:22px;"></div>
             <div class="anim-cloud" style="top:16px; width:46px; height:10px; animation-duration:30s;"></div>
             <div class="anim-cloud" style="top:30px; width:30px; height:8px; animation-duration:22s; animation-delay:-8s;"></div>
@@ -1525,6 +1589,7 @@
               </div>
             </div>
           </div>
+          </div>
 
           <!-- Unified Status + 3-Stop Journey + Next Departures + Alarm Card -->
           <div class="surface-card rounded-3xl p-4 shadow-card space-y-3">
@@ -1539,6 +1604,11 @@
             <div id="trainJourneyCard"></div>
 
             <div id="trainNextTwoBox" class="grid grid-cols-2 gap-2"></div>
+
+            <button id="trainOppDirStrip" type="button" class="w-full rounded-xl surface-sub px-3 py-2 flex items-center justify-between text-[11px] font-bold text-main transition active:scale-[0.98]" title="180° dönüp karşı yönü gör">
+              <span id="trainOppDirLabel" class="truncate text-sub">⇄ Karşı yön</span>
+              <span id="trainOppDirEta" class="font-black tabular-nums shrink-0" style="color:var(--accent-text)">--</span>
+            </button>
 
             <div id="railLastDepBanner" class="hidden rounded-2xl px-3 py-2 text-[11px] font-extrabold bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 border border-indigo-500/30"></div>
 
@@ -1615,8 +1685,11 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label for="tripTimeInput" class="text-[10px] font-bold text-muted">Saat</label>
-                  <button id="tripNowBtn" type="button" class="text-[10px] font-extrabold" style="color:var(--accent-text)">Şimdi</button>
+                  <label for="tripTimeInput" id="tripTimeModeLbl" class="text-[10px] font-bold text-muted">Kalkış Saati</label>
+                  <div class="flex items-center gap-1.5">
+                    <button id="tripTimeModeToggleBtn" type="button" class="text-[10px] font-extrabold text-sub underline decoration-dotted">Varış?</button>
+                    <button id="tripNowBtn" type="button" class="text-[10px] font-extrabold" style="color:var(--accent-text)">Şimdi</button>
+                  </div>
                 </div>
                 <input id="tripTimeInput" type="time" class="w-full px-2.5 py-2 rounded-xl surface-input text-xs font-extrabold tabular-nums" />
               </div>
@@ -1855,7 +1928,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.9</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.0.0</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2833,6 +2906,7 @@
       tripToId: 5,
       tripAlarmMode: 'dep',
       tripSelectedDepIdx: 0,
+      tripTimeMode: 'dep', // 'dep' | 'arr'
       // Alarm & Quick Alarm Sheet
       alarm: null,
       gameTrackedRoute: '',
@@ -4807,20 +4881,48 @@
         setTimeout(() => renderEgoRouteSubMap(state.egoRouteNo, stop ? stop.code : ''), 20);
       } else if (state.egoRouteSub === 'stops') {
         if (cached && cached.stops && cached.stops.length) {
+          const liveByStop = new Map();
+          if (Array.isArray(state.egoRouteLiveBuses) && state.egoRouteLiveBuses.length) {
+            state.egoRouteLiveBuses.forEach(lb => {
+              const bla = Number(lb.lat), blo = Number(lb.lng);
+              if (!bla || !blo || Math.abs(bla) < 1) return;
+              let best = null, bestKm = 1.2;
+              cached.stops.forEach(st => {
+                const sla = Number(st.lat), slo = Number(st.lng);
+                if (!sla || !slo || Math.abs(sla) < 1) return;
+                const d = haversineKm(bla, blo, sla, slo);
+                if (d < bestKm) { bestKm = d; best = st; }
+              });
+              if (best) {
+                const arr = liveByStop.get(best.code) || [];
+                arr.push(lb.plate || lb.fleetNo || 'Canlı');
+                liveByStop.set(best.code, arr);
+              }
+            });
+          }
           const fq = state.egoRouteStopFilter.trim().toLocaleLowerCase('tr-TR');
           const shown = fq ? cached.stops.filter(st => st.name.toLocaleLowerCase('tr-TR').includes(fq) || st.code.includes(fq)) : cached.stops;
           body.innerHTML = `
-            <div class="text-xs font-extrabold text-main mb-2">${escHtml(state.egoRouteNo)} Durak Sırası (${cached.stops.length})</div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-extrabold text-main">${escHtml(state.egoRouteNo)} Durak Sırası (${cached.stops.length})</div>
+              ${liveByStop.size ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">🚌 ${liveByStop.size} canlı konum</span>` : ''}
+            </div>
             <input id="egoRouteStopFilterInput" type="search" value="${escHtml(state.egoRouteStopFilter)}" placeholder="Durak adı veya no ara..." class="w-full px-3 py-2 rounded-xl surface-input text-xs font-semibold mb-2" />
             <div class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5">
-              ${shown.length ? shown.map(st => `
-                <div class="p-2 rounded-xl surface-sub flex items-center justify-between gap-1.5 text-xs">
-                  <button type="button" data-jump-stop="${escHtml(st.code)}" data-jump-name="${escHtml(st.name)}" data-jump-addr="${escHtml(st.address || '')}" class="min-w-0 flex-1 text-left flex items-center justify-between gap-2">
+              ${shown.length ? shown.map(st => {
+                const busesHere = liveByStop.get(st.code) || [];
+                const liveBadge = busesHere.length
+                  ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold shrink-0">🚌 ${escHtml(busesHere[0])}${busesHere.length > 1 ? ' +' + (busesHere.length - 1) : ''}</span>`
+                  : '';
+                return `
+                <div class="p-2 rounded-xl surface-sub flex items-center justify-between gap-1.5 text-xs${busesHere.length ? ' border-l-[3px] border-l-emerald-500' : ''}">
+                  <button type="button" data-jump-stop="${escHtml(st.code)}" data-jump-name="${escHtml(st.name)}" data-jump-addr="${escHtml(st.address || '')}" class="min-w-0 flex-1 text-left flex items-center justify-between gap-1.5">
                     <span class="truncate text-main font-semibold">${escHtml(st.seq)}. ${escHtml(st.name)}</span>
-                    <span class="font-bold text-muted shrink-0 tabular-nums">${escHtml(st.code)}</span>
+                    <span class="flex items-center gap-1 shrink-0">${liveBadge}<span class="font-bold text-muted tabular-nums">${escHtml(st.code)}</span></span>
                   </button>
                   <button type="button" data-gps-alight-code="${escHtml(st.code)}" data-gps-alight-name="${escHtml(st.name)}" title="Bu durağa yaklaşınca alarm çal (GPS)" class="w-7 h-7 rounded-lg badge-accent-soft text-[11px] font-black shrink-0 flex items-center justify-center">🔔</button>
-                </div>`).join('') : '<div class="text-xs text-muted text-center py-3">Eşleşen durak bulunamadı.</div>'}
+                </div>`;
+              }).join('') : '<div class="text-xs text-muted text-center py-3">Eşleşen durak bulunamadı.</div>'}
             </div>`;
         } else {
           body.innerHTML = `<div class="text-xs text-muted text-center py-4">Hat <strong>${escHtml(state.egoRouteNo)}</strong> durak sırası için <strong>Göster</strong> butonuna dokunun.</div>`;
@@ -6409,6 +6511,22 @@
             <span class="font-bold tabular-nums text-muted">${formatCountdownCompact(tr.diffSec)}</span>
           </div>`).join('');
       }
+
+      // Opposite direction preview strip & floating 180° turn button label
+      const oppIdx = isRight ? 0 : 1;
+      const oppObj = spec.dirs[oppIdx] || spec.dirs[0];
+      const oppNext = getNextRailForStation(lk, stCode, oppIdx, nowMin)[0];
+      const turnLbl = document.getElementById('trainTurn180Lbl');
+      if (turnLbl) turnLbl.textContent = `180° • ${oppObj.to}`;
+      const oppLbl = document.getElementById('trainOppDirLabel');
+      const oppEta = document.getElementById('trainOppDirEta');
+      if (oppLbl) oppLbl.textContent = `⇄ Karşı yön (${oppIdx === 0 ? '← ' : ''}${oppObj.to}${oppIdx === 1 ? ' →' : ''})`;
+      if (oppEta) {
+        oppEta.textContent = oppNext
+          ? (oppNext.isTomorrow ? `İlk ${oppNext.arrStr}` : `${formatCountdownCompact(oppNext.diffSec)} • ${oppNext.arrStr}`)
+          : 'Sefer yok';
+        oppEta.style.color = th.dirCols[oppIdx] || 'var(--accent-text)';
+      }
     }
 
     function tickTrainCloseMap(nowMin) {
@@ -6458,19 +6576,30 @@
       const dayVal = document.getElementById('tripDaySel')?.value || state.railDay;
       const arrAtFrom = getStationArrivalsForDir(lk, dirIdx, fromCode, dayVal);
       const nextDeps = [];
-      for (const depM of arrAtFrom) {
-        if (depM >= pickedMin) {
-          nextDeps.push({ depMin: depM, arrMin: depM + dur, depStr: formatMinHHMM(depM), arrStr: formatMinHHMM(depM + dur) });
-          if (nextDeps.length >= 3) break;
+      const isArrMode = state.tripTimeMode === 'arr';
+      if (isArrMode) {
+        const candidates = [];
+        for (const depM of arrAtFrom) {
+          if (depM + dur <= pickedMin) {
+            candidates.push({ depMin: depM, arrMin: depM + dur, depStr: formatMinHHMM(depM), arrStr: formatMinHHMM(depM + dur) });
+          }
+        }
+        nextDeps.push(...candidates.slice(-3).reverse());
+      } else {
+        for (const depM of arrAtFrom) {
+          if (depM >= pickedMin) {
+            nextDeps.push({ depMin: depM, arrMin: depM + dur, depStr: formatMinHHMM(depM), arrStr: formatMinHHMM(depM + dur) });
+            if (nextDeps.length >= 3) break;
+          }
         }
       }
-      return { lk, spec, dirIdx, dirObj, fCol: th.dirCols[dirIdx] || th.lineCol, s1, s2, dur, stops, airKm, railKm, pickedTimeStr, dayVal, nextDeps };
+      return { lk, spec, dirIdx, dirObj, fCol: th.dirCols[dirIdx] || th.lineCol, s1, s2, dur, stops, airKm, railKm, pickedTimeStr, dayVal, isArrMode, nextDeps };
     }
 
     function renderTrainTripCalculator(nowMin) {
       const box = document.getElementById('tripSummaryBox'), calc = getTripCalculations(nowMin);
       if (!calc) { box.dataset.key = 'invalid'; box.innerHTML = '<div class="text-xs text-muted text-center py-2">İki farklı istasyon seçin.</div>'; return; }
-      const key = `${calc.lk}|${calc.s1.c}|${calc.s2.c}|${calc.pickedTimeStr}|${calc.dayVal}|${state.tripSelectedDepIdx}`;
+      const key = `${calc.lk}|${calc.s1.c}|${calc.s2.c}|${calc.pickedTimeStr}|${calc.dayVal}|${calc.isArrMode ? 'A' : 'D'}|${state.tripSelectedDepIdx}`;
       if (box.dataset.key === key) return;
       box.dataset.key = key;
       const fCol = calc.fCol;
@@ -6488,7 +6617,7 @@
         <div class="space-y-1.5">${calc.nextDeps.length ? calc.nextDeps.map((nd, idx) => {
           const sel = idx === state.tripSelectedDepIdx;
           return `<button type="button" data-pick-dep="${idx}" class="w-full surface-card rounded-xl px-3 py-2 flex items-center justify-between text-[11px] border transition" style="${sel ? `border-color:${fCol}; box-shadow:0 0 0 2px ${fCol}22;` : ''}"><span class="font-bold text-sub">${idx + 1}. Sefer • <strong class="text-main tabular-nums">${nd.depStr}</strong></span><span class="font-extrabold tabular-nums" style="color:${fCol}">Varış ${nd.arrStr}${sel ? ' ✓' : ''}</span></button>`;
-        }).join('') : '<div class="text-[11px] text-muted">Bu saat sonrası bugün sefer yok.</div>'}</div>`;
+        }).join('') : `<div class="text-[11px] text-muted">${calc.isArrMode ? 'Bu saate yetişecek daha erken sefer bulunamadı.' : 'Bu saat sonrası bugün sefer yok.'}</div>`}</div>`;
     }
 
     function renderTrainScheduleGrid(nowMin) {
@@ -6511,7 +6640,11 @@
         const past = dispMin < nowMin && !(nowMin < 120 && m >= 1440 && (m - 1440) >= nowMin);
         const isNext = !past && !nextMarked;
         if (isNext) nextMarked = true;
-        return `<div class="py-2 rounded-xl text-center text-[11px] font-bold tabular-nums ${isNext ? 'sched-next-pill' : (past ? 'surface-sub text-muted opacity-45' : 'surface-sub text-main')}">${formatMinHHMM(m)}</div>`;
+        const hhmm = formatMinHHMM(m);
+        if (past) {
+          return `<div class="py-2 rounded-xl text-center text-[11px] font-bold tabular-nums surface-sub text-muted opacity-45">${hhmm}</div>`;
+        }
+        return `<button type="button" data-sched-alarm-min="${m}" data-sched-alarm-str="${hhmm}" class="py-2 rounded-xl text-center text-[11px] font-bold tabular-nums transition active:scale-95 ${isNext ? 'sched-next-pill' : 'surface-sub text-main hover:border-amber-400'}">${hhmm}</button>`;
       }).join('');
     }
 
@@ -7874,7 +8007,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.9';
+    const APP_VERSION = '6.0.0';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -9331,15 +9464,56 @@
           setActiveRailStationCode(best.c); renderTrainView(); showToast(`En yakın: ${best.n} (${bestD.toFixed(1)} km)`);
         }, () => showToast('Konum izni alınamadı.'));
       });
-      document.getElementById('focusDirSincanBtn').addEventListener('click', () => {
-        state.railDirByLine[state.railLine] = 0;
-        if (state.railLine === 'B1') { state.trainFocusDir = 'sincan'; try { localStorage.setItem('au_train_focus_dir', 'sincan'); } catch {} }
-        renderTrainView();
-      });
-      document.getElementById('focusDirKayasBtn').addEventListener('click', () => {
-        state.railDirByLine[state.railLine] = 1;
-        if (state.railLine === 'B1') { state.trainFocusDir = 'kayas'; try { localStorage.setItem('au_train_focus_dir', 'kayas'); } catch {} }
-        renderTrainView();
+      let _railTurning = false;
+      function triggerRailDirectionTurn(targetDir) {
+        const lk = state.railLine;
+        const curDir = state.railDirByLine[lk] ?? 1;
+        const nextDir = (typeof targetDir === 'number') ? targetDir : (curDir === 1 ? 0 : 1);
+        if (nextDir === curDir || _railTurning) return;
+        const stage = document.getElementById('trainStageCard');
+        const turnBtn = document.getElementById('trainTurn180Btn');
+        const applyDir = () => {
+          state.railDirByLine[lk] = nextDir;
+          if (lk === 'B1') {
+            const name = nextDir === 1 ? 'kayas' : 'sincan';
+            state.trainFocusDir = name;
+            try { localStorage.setItem('au_train_focus_dir', name); } catch {}
+          }
+          renderTrainView();
+        };
+        hapticTap('medium');
+        if (!stage || state.trainTab !== 'station' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          applyDir();
+          return;
+        }
+        _railTurning = true;
+        const cls = nextDir === 1 ? 'turning-right' : 'turning-left';
+        stage.classList.remove('turning-right', 'turning-left');
+        void stage.offsetWidth;
+        stage.classList.add(cls);
+        if (turnBtn) turnBtn.classList.toggle('spun');
+        setTimeout(() => { applyDir(); }, 220);
+        setTimeout(() => {
+          stage.classList.remove(cls);
+          _railTurning = false;
+        }, 490);
+      }
+      document.getElementById('trainTurn180Btn')?.addEventListener('click', () => triggerRailDirectionTurn());
+      document.getElementById('trainOppDirStrip')?.addEventListener('click', () => triggerRailDirectionTurn());
+      document.getElementById('focusDirSincanBtn').addEventListener('click', () => triggerRailDirectionTurn(0));
+      document.getElementById('focusDirKayasBtn').addEventListener('click', () => triggerRailDirectionTurn(1));
+      document.getElementById('trainExitStopsBtn')?.addEventListener('click', () => {
+        const spec = getRailSystemSpec(state.railLine);
+        const stCode = getActiveRailStationCode(state.railLine);
+        const st = spec.canonical.find(s => s.c === stCode);
+        if (!st) return;
+        state.mapUserCoords = { lat: st.la, lng: st.lo };
+        state.nearbyStopsList = findNearbyEgoStopsLocal(st.la, st.lo, 750, 6);
+        state.egoStopCode = '';
+        switchAppMode('ego');
+        switchEgoTab('stop');
+        if (state.proxyUrl) fetchNearbyLiveBuses(st.la, st.lo, true, false);
+        showToast(`🚌 ${st.n} çıkışı yakınındaki EGO durakları gösteriliyor`);
       });
       document.getElementById('trainDayToggleBtn').addEventListener('click', () => { cycleRailDay(); updateHomeChips(); renderTrainView(); });
       document.getElementById('trainQuickBoardAlarmBtn').addEventListener('click', () => {
@@ -9407,6 +9581,30 @@
       document.getElementById('trainStartAlarmBtn').addEventListener('click', () => { const info = getTripAlertMinutes(); if (!info) { showToast('İki farklı istasyon seçin.'); return; } openQuickAlarm({ type: 'train', waitSec: info.dur * 60, label: info.label }); });
       document.getElementById('schedDirKBtn').addEventListener('click', () => { state.railSchedDirByLine[state.railLine] = 1; renderTrainView(); });
       document.getElementById('schedDirSBtn').addEventListener('click', () => { state.railSchedDirByLine[state.railLine] = 0; renderTrainView(); });
+      document.getElementById('tripTimeModeToggleBtn')?.addEventListener('click', () => {
+        state.tripTimeMode = state.tripTimeMode === 'arr' ? 'dep' : 'arr';
+        const lbl = document.getElementById('tripTimeModeLbl');
+        const btn = document.getElementById('tripTimeModeToggleBtn');
+        if (lbl) lbl.textContent = state.tripTimeMode === 'arr' ? 'Varış Saati' : 'Kalkış Saati';
+        if (btn) btn.textContent = state.tripTimeMode === 'arr' ? 'Kalkış?' : 'Varış?';
+        state.tripSelectedDepIdx = 0;
+        renderTrainView();
+      });
+      document.getElementById('trainSchedGrid')?.addEventListener('click', e => {
+        const b = e.target.closest('[data-sched-alarm-min]');
+        if (!b) return;
+        const depM = Number(b.dataset.schedAlarmMin);
+        const hhmm = b.dataset.schedAlarmStr || formatMinHHMM(depM);
+        const t = getAnkaraTimeParts(), nowM = t.h * 60 + t.m + t.s / 60;
+        let diffM = depM - nowM;
+        if (diffM < -60) diffM += 1440;
+        if (diffM <= 0) { showToast('Bu sefer kalkmak üzere veya geçti.'); return; }
+        const lk = state.railLine, spec = getRailSystemSpec(lk), stCode = getActiveRailStationCode(lk);
+        const st = spec.canonical.find(s => s.c === stCode) || spec.canonical[0];
+        const dirIdx = state.railSchedDirByLine[lk] ?? (state.railDirByLine[lk] ?? 1);
+        const dirObj = spec.dirs[dirIdx];
+        openQuickAlarm({ type: 'train', waitSec: Math.max(10, Math.round(diffM * 60) - 120), label: `${spec.name} ${st.n} (${dirObj.to} ${hhmm})` });
+      });
 
       // Master 1-second zero-flicker ticker (optimized: zero Leaflet rebuilds per tick!)
       let _lastClockStr = '';

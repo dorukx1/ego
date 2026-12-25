@@ -8,6 +8,9 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -32,7 +35,9 @@ import java.util.Locale;
 public class LiveTrackService extends Service {
 
     public static final String CHANNEL_LIVE = "au_live_channel";
+    public static final String CHANNEL_ALARM = "au_alarm_channel";
     public static final int NOTIF_ID_LIVE = 4001;
+    public static final int NOTIF_ID_ALERT = 4003;
     public static final String ACTION_START = "com.ankaraulasim.app.LIVE_TRACK_START";
     public static final String ACTION_STOP = "com.ankaraulasim.app.ACTION_STOP_LIVE_TRACK";
 
@@ -43,16 +48,27 @@ public class LiveTrackService extends Service {
 
     private static final long POLL_INTERVAL_MS = 20_000L;
     private static final long MAX_DURATION_MS = 60L * 60L * 1000L; // 60 dk güvenli limit
+    private static final int ALERT_THRESHOLD_SEC = 180; // 3 dk kala tek seferlik uyarı
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean running = false;
     private long startedAtMs = 0L;
     private int generation = 0;
+    private boolean thresholdAlertFired = false;
 
     private String stopCode = "";
     private String stopName = "";
     private String routeNo = "";
     private String proxyUrl = BusWidgetProvider.DEFAULT_PROXY_URL;
+
+    private static class PollResult {
+        final String body;
+        final int bestSec;
+        PollResult(String body, int bestSec) {
+            this.body = body;
+            this.bestSec = bestSec;
+        }
+    }
 
     private final Runnable pollTask = new Runnable() {
         @Override
@@ -68,10 +84,14 @@ public class LiveTrackService extends Service {
             final String rn = routeNo;
             final String px = proxyUrl;
             new Thread(() -> {
-                String body = fetchLiveStatus(px, sc, rn);
+                PollResult res = fetchLiveStatus(px, sc, rn);
                 handler.post(() -> {
                     if (!running || gen != generation) return;
-                    updateNotification(buildTitle(rn, sn), body, sc);
+                    updateNotification(buildTitle(rn, sn), res.body, sc);
+                    if (!thresholdAlertFired && res.bestSec >= 0 && res.bestSec <= ALERT_THRESHOLD_SEC) {
+                        thresholdAlertFired = true;
+                        fireThresholdAlert(rn, sn, sc, res.bestSec);
+                    }
                     handler.postDelayed(pollTask, POLL_INTERVAL_MS);
                 });
             }).start();
@@ -106,7 +126,9 @@ public class LiveTrackService extends Service {
         } catch (RuntimeException ignored) {
         }
         try {
-            NotificationManagerCompat.from(ctx).cancel(NOTIF_ID_LIVE);
+            NotificationManagerCompat nm = NotificationManagerCompat.from(ctx);
+            nm.cancel(NOTIF_ID_LIVE);
+            nm.cancel(NOTIF_ID_ALERT);
         } catch (RuntimeException ignored) {
         }
     }
@@ -114,7 +136,7 @@ public class LiveTrackService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        ensureChannel();
+        ensureChannels();
     }
 
     @Override
@@ -137,10 +159,11 @@ public class LiveTrackService extends Service {
 
         generation++;
         startedAtMs = System.currentTimeMillis();
+        thresholdAlertFired = false;
         running = true;
         handler.removeCallbacks(pollTask);
 
-        Notification notif = buildNotification(buildTitle(routeNo, stopName), "Canlı süre alınıyor...", stopCode);
+        Notification notif = buildNotification(buildTitle(routeNo, stopName), "Canlı süre alınıyor... (3 dk kala uyarılacak)", stopCode);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIF_ID_LIVE, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
@@ -178,7 +201,9 @@ public class LiveTrackService extends Service {
         } catch (RuntimeException ignored) {
         }
         try {
-            NotificationManagerCompat.from(this).cancel(NOTIF_ID_LIVE);
+            NotificationManagerCompat nm = NotificationManagerCompat.from(this);
+            nm.cancel(NOTIF_ID_LIVE);
+            nm.cancel(NOTIF_ID_ALERT);
         } catch (RuntimeException ignored) {
         }
         stopSelf();
@@ -189,16 +214,62 @@ public class LiveTrackService extends Service {
         return "Hat " + rn + " • " + label;
     }
 
-    private void ensureChannel() {
+    private void ensureChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CHANNEL_LIVE) == null) {
+            if (nm == null) return;
+            if (nm.getNotificationChannel(CHANNEL_LIVE) == null) {
                 NotificationChannel ch = new NotificationChannel(
                         CHANNEL_LIVE, "Canlı Takip", NotificationManager.IMPORTANCE_LOW);
                 ch.setDescription("Takip edilen otobüsün canlı varış süresi");
                 ch.setShowBadge(false);
                 nm.createNotificationChannel(ch);
             }
+            if (nm.getNotificationChannel(CHANNEL_ALARM) == null) {
+                NotificationChannel alarm = new NotificationChannel(
+                        CHANNEL_ALARM, "Otobüs & Tren Alarmları", NotificationManager.IMPORTANCE_HIGH);
+                alarm.setDescription("Yaklaşan otobüs ve trenler için sesli uyarılar");
+                alarm.enableVibration(true);
+                alarm.setVibrationPattern(new long[]{0, 450, 180, 450, 180, 600});
+                Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                alarm.setSound(soundUri, aa);
+                nm.createNotificationChannel(alarm);
+            }
+        }
+    }
+
+    private void fireThresholdAlert(String rn, String sn, String code, int bestSec) {
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+        Intent openIntent = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (!code.isEmpty()) openIntent.putExtra("open_stop_code", code);
+        PendingIntent contentPi = PendingIntent.getActivity(this, 43, openIntent, piFlags);
+
+        String label = sn.isEmpty() ? ("Durak " + code) : sn;
+        String msg = bestSec <= 45
+                ? "Hat " + rn + " şu an " + label + " durağına girmek üzere!"
+                : "Hat " + rn + " yaklaşık " + Math.max(1, (int) Math.round(bestSec / 60.0)) + " dk içinde " + label + " durağında!";
+
+        Notification alert = new NotificationCompat.Builder(this, CHANNEL_ALARM)
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle("🔔 Otobüs Yaklaşıyor — Hat " + rn)
+                .setContentText(msg)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(msg))
+                .setContentIntent(contentPi)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
+                .build();
+        try {
+            NotificationManagerCompat.from(this).notify(NOTIF_ID_ALERT, alert);
+        } catch (RuntimeException ignored) {
         }
     }
 
@@ -239,7 +310,7 @@ public class LiveTrackService extends Service {
         }
     }
 
-    private String fetchLiveStatus(String baseUrl, String code, String targetRoute) {
+    private PollResult fetchLiveStatus(String baseUrl, String code, String targetRoute) {
         String timeStr = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
         HttpURLConnection conn = null;
         try {
@@ -277,19 +348,20 @@ public class LiveTrackService extends Service {
                         }
                     }
                     if (bestSec != Integer.MAX_VALUE) {
-                        if (bestSec <= 45) return "Otobüs durağa yaklaşıyor! • " + timeStr;
+                        if (bestSec <= 45) return new PollResult("Otobüs durağa yaklaşıyor! • " + timeStr, bestSec);
                         int mins = Math.max(1, (int) Math.round(bestSec / 60.0));
-                        return "Yaklaşık " + mins + " dk kaldı • " + timeStr;
+                        String suffix = thresholdAlertFired ? " • Uyarı verildi" : (mins > 3 ? " • 3 dk'da uyarır" : "");
+                        return new PollResult("Yaklaşık " + mins + " dk kaldı" + suffix + " • " + timeStr, bestSec);
                     }
                     if (fallbackText != null) {
-                        return fallbackText + " • " + timeStr;
+                        return new PollResult(fallbackText + " • " + timeStr, -1);
                     }
-                    return "Aktif sefer bulunamadı • " + timeStr;
+                    return new PollResult("Aktif sefer bulunamadı • " + timeStr, -1);
                 }
             }
-            return "Bağlantı bekleniyor • " + timeStr;
+            return new PollResult("Bağlantı bekleniyor • " + timeStr, -1);
         } catch (Exception e) {
-            return "Yenilenemedi • " + timeStr;
+            return new PollResult("Yenilenemedi • " + timeStr, -1);
         } finally {
             if (conn != null) conn.disconnect();
         }
