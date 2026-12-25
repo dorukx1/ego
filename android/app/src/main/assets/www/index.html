@@ -282,8 +282,6 @@
       background: var(--bar-bg);
       border-bottom: 1px solid var(--border);
       padding-top: calc(0.625rem + var(--safe-top));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .surface-card {
       background: var(--card-bg);
@@ -367,8 +365,6 @@
       background: var(--bar-bg);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-dock);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .nav-active {
       background: var(--accent-soft);
@@ -739,7 +735,7 @@
     }
     .anim-stage-pill {
       position: absolute; top: 8px; left: 10px; z-index: 15;
-      background: rgba(15,23,42,0.82); backdrop-filter: blur(8px); color: #FFFFFF;
+      background: rgba(15,23,42,0.88); color: #FFFFFF;
       font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 5px; max-width: 72%;
     }
@@ -751,7 +747,7 @@
     html[data-dark="1"] .anim-station-sign { background: #1B253E; color: #F8FAFC; border: 1px solid rgba(148,163,184,0.22); }
     .dual-pills-bar { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
     .dual-pill-item {
-      background: rgba(15,23,42,0.84); backdrop-filter: blur(8px); color: #FFFFFF;
+      background: rgba(15,23,42,0.88); color: #FFFFFF;
       font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
@@ -799,7 +795,6 @@
       left: 0; right: 0; bottom: 8px; height: 1.8px;
       background-image: repeating-linear-gradient(90deg, rgba(248,250,252,0.78) 0 10px, transparent 10px 20px);
       background-size: 40px 1.8px;
-      animation: laneScroll 1.15s linear infinite;
       z-index: 2;
       pointer-events: none;
     }
@@ -818,8 +813,6 @@
       height: auto;
       object-fit: contain;
       margin-bottom: 3px;
-      filter: drop-shadow(0 3px 5px rgba(2, 6, 23, 0.46));
-      animation: busBubbleBob 0.65s ease-in-out infinite;
       pointer-events: none;
     }
     .bus-bubble--hero .bus-bubble-img {
@@ -921,14 +914,12 @@
       width: 28px;
       height: 28px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.26);
       color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 4px 12px rgba(2, 6, 23, 0.32);
       flex-shrink: 0;
       cursor: pointer;
@@ -972,8 +963,8 @@
     .train-svg-beam-wrap.dir-left  { right: 150px; left: auto; transform: scaleX(-1); }
     .train-eta-hud {
       position: absolute; bottom: 50px; z-index: 14; pointer-events: none;
-      background: linear-gradient(135deg, rgba(15,23,42,0.86) 0%, rgba(15,23,42,0.68) 100%);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.82) 100%);
+      border-radius: 16px;
       padding: 7px 12px; border: 1px solid rgba(254,240,138,0.28);
       box-shadow: 0 0 26px rgba(253,224,71,0.22), 0 8px 20px rgba(2,6,23,0.42);
       min-width: 112px; transition: opacity 0.18s ease, transform 0.22s ease;
@@ -1011,13 +1002,7 @@
     .scene-bg-video.dir-left { transform: scaleX(-1) translateZ(0); }
     html[data-video-anims="0"] .scene-bg-video { display: none !important; }
 
-    /* Sky-adaptive tinting without hue-rotate so crimson EGO buses stay true red */
-    html[data-sky="dawn"] .scene-bg-video--outdoor,
-    html[data-sky="dawn"] .home-bus-hero-poster { filter: brightness(0.90) saturate(1.06) contrast(1.03); }
-    html[data-sky="sunset"] .scene-bg-video--outdoor,
-    html[data-sky="sunset"] .home-bus-hero-poster { filter: brightness(0.82) saturate(1.10) contrast(1.05); }
-    html[data-sky="night"] .scene-bg-video--outdoor,
-    html[data-sky="night"] .home-bus-hero-poster { filter: brightness(0.52) saturate(0.88) contrast(1.10); }
+    /* Sky-adaptive tinting handled via lightweight scrim overlays so <video> composites natively */
 
     /* Hide redundant CSS road/rail layers only when a live MP4 frame is actively ready */
     html[data-video-anims="1"] .road-scene.has-live-video .curb-layer,
@@ -1086,7 +1071,6 @@
       opacity: 0.92;
       pointer-events: none;
       z-index: 0;
-      filter: drop-shadow(0 2px 4px rgba(15,23,42,0.22));
     }
     .home-rail-thumb--b1 { width: 96px; right: 6px; bottom: 4px; }
   </style>
@@ -1257,7 +1241,7 @@
             </div>
           </button>
           <button type="button" data-open-rail="M4" class="home-rail-card surface-card shadow-card rounded-2xl p-3 h-[118px] flex flex-col justify-between text-left min-w-0 transition">
-            <img src="./media/img/metro_m4.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+            <img src="./media/img/metro_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
             <div class="relative z-10 flex items-center gap-2 min-w-0">
               <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#0284C7,#1D4ED8)">M4</span>
               <div class="text-[13px] font-bold text-main leading-tight truncate">Keçiören</div>
@@ -1325,6 +1309,16 @@
               <div class="text-[11px] text-muted truncate mt-0.5">Bakiye &amp; kart</div>
             </div>
           </a>
+
+          <button id="openFleetGuideBtn" type="button" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <i data-lucide="bus-front" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13px] font-bold text-main leading-tight truncate">Filo &amp; Araçlar</div>
+              <div class="text-[11px] text-muted truncate mt-0.5">Otobüs &amp; tren detayı</div>
+            </div>
+          </button>
         </div>
       </section>
     </main>
@@ -1385,6 +1379,32 @@
               <span id="liveTrackBannerTxt" class="truncate">Canlı takip aktif</span>
             </span>
             <button id="stopLiveTrackBannerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-extrabold shrink-0">Durdur</button>
+          </div>
+          <!-- Animated EGO Stop Video Stage (mirrors Rail Stage) -->
+          <div id="egoStopStageCard" class="hidden rounded-3xl overflow-hidden shadow-card border" style="border-color:var(--border-strong);">
+            <div id="egoStopStageScene" class="road-scene relative w-full overflow-hidden select-none" style="height:148px;">
+              <video id="egoStopBgVideo" class="scene-bg-video scene-bg-video--outdoor" src="./media/video/road_loop.mp4" poster="./media/img/poster_road_loop.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+              <div class="curb-layer"></div>
+              <div class="asphalt-layer"></div>
+              <div class="lane-dashes"></div>
+              <div class="absolute inset-x-0 top-0 h-14 pointer-events-none z-[5]" style="background:linear-gradient(180deg,rgba(2,6,23,0.45) 0%,rgba(2,6,23,0) 100%);"></div>
+              <div class="anim-stage-pill" style="top:9px;left:10px;">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="egoStopStagePill" class="truncate">Ankara Bulvarı</span>
+              </div>
+              <button id="egoStopStageFleetBtn" type="button" title="Araç ve filo detaylarını gör" class="anim-station-sign flex items-center gap-1 cursor-pointer active:scale-95 transition" style="top:9px;right:10px;">
+                <span id="egoStopStageCode">DURAK</span>
+                <span class="opacity-70">›</span>
+              </button>
+              <div id="egoStopStageSpriteWrap" style="position:absolute;bottom:24px;left:10%;width:142px;z-index:10;pointer-events:auto;cursor:pointer;transition:left 0.9s cubic-bezier(0.25,0.46,0.45,0.94);" title="Araç detayını gör">
+                <img id="egoStopStageImg" src="./media/img/bus_solo.webp" alt="Yaklaşan EGO Otobüsü" class="w-full h-auto object-contain block" />
+              </div>
+              <div id="egoStopStageHud" class="train-eta-hud dir-right" style="bottom:18px;right:10px;padding:6px 10px;min-width:96px;max-width:148px;">
+                <div class="train-hud-sub"><span>SIRADAKİ OTOBÜS</span></div>
+                <div id="egoStopStageEta" class="train-hud-eta" style="font-size:16px;">--</div>
+                <div id="egoStopStageMeta" class="text-[9.5px] font-bold text-slate-200/90 truncate mt-0.5">--</div>
+              </div>
+            </div>
           </div>
           <div id="egoRouteChipsBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
           <div id="egoBusesList" class="space-y-2.5"></div>
@@ -1577,6 +1597,9 @@
               </button>
               <button id="trainExitStopsBtn" type="button" title="Çıkıştaki EGO Durakları" aria-label="Çıkıştaki EGO Durakları" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
                 <span>🚌</span><span>Çıkış</span>
+              </button>
+              <button id="trainFleetBtn" type="button" title="Tren ve Metro Araç Detayı" aria-label="Tren ve Metro Araç Detayı" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center gap-1 transition">
+                <span>🚆</span><span>Filo</span>
               </button>
               <button id="trainGpsBtn" type="button" title="En Yakın İstasyon" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
                 <i data-lucide="locate-fixed" class="w-4 h-4"></i>
@@ -1990,7 +2013,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.0.2</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.0.3</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2082,16 +2105,24 @@
       </div>
     </div>
 
-    <!-- MODAL: 7 BUS TYPES FLEET GUIDE -->
+    <!-- MODAL: FULL TRANSIT FLEET & VISUAL VEHICLE SHOWCASE -->
     <div id="fleetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
-      <div class="modal-panel w-full max-w-[430px] max-h-[85dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3 shadow-xl">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-main">Ankara Otobüs Tipleri (7 Çeşit)</h3>
-          <button id="closeFleetBtn" type="button" class="w-8 h-8 rounded-full surface-sub flex items-center justify-center text-muted">
+      <div class="modal-panel w-full max-w-[440px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-main">Ankara Ulaşım Filosu</h3>
+            <p class="text-[11px] text-muted">Otobüs, Metro, Ankaray ve Başkentray araç detayları</p>
+          </div>
+          <button id="closeFleetBtn" type="button" class="w-8 h-8 rounded-full surface-sub flex items-center justify-center text-muted shrink-0">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <div id="egoFleetGuide" class="space-y-2"></div>
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl seg-track">
+          <button type="button" data-fleet-tab="all" class="py-1.5 rounded-xl text-[11.5px] font-extrabold seg-active transition">Tümü (11)</button>
+          <button type="button" data-fleet-tab="bus" class="py-1.5 rounded-xl text-[11.5px] font-extrabold seg-idle transition">Otobüs (7)</button>
+          <button type="button" data-fleet-tab="rail" class="py-1.5 rounded-xl text-[11.5px] font-extrabold seg-idle transition">Raylı (4)</button>
+        </div>
+        <div id="egoFleetGuide" class="space-y-2.5"></div>
       </div>
     </div>
 
@@ -2422,7 +2453,7 @@
 
     const TRAIN_SPRITE_URI = './media/img/train_baskentray.webp';
     const METRO_SPRITE_URI = './media/img/metro_m1.webp';
-    const METRO_M4_SPRITE_URI = './media/img/metro_m4.webp';
+    const METRO_M4_SPRITE_URI = './media/img/metro_m1.webp';
     const ANKARAY_SPRITE_URI = './media/img/ankaray_a1.webp';
 
     // 8.557 Resmî EGO Durak Koordinatı (Kuantize 11m hassasiyet, anında çevrimdışı çözümleme)
@@ -3092,7 +3123,7 @@
     }
 
     window._auTrainStageVideoReady = false;
-    const _AU_SCENE_VIDEO_IDS = ['homeBusHeroVideo', 'egoRoadBgVideo', 'trainStageBgVideo', 'trainRoadBgVideo'];
+    const _AU_SCENE_VIDEO_IDS = ['homeBusHeroVideo', 'egoStopBgVideo', 'egoRoadBgVideo', 'trainStageBgVideo', 'trainRoadBgVideo'];
     let _auVideoListenersBound = false;
 
     function _bindSceneVideoListeners() {
@@ -3150,6 +3181,8 @@
       if (state.videoAnims && !document.hidden && !_anyModalOpen()) {
         if (state.mode === 'home') {
           activeId = 'homeBusHeroVideo';
+        } else if (state.mode === 'ego' && state.egoTab === 'stop' && Boolean(state.egoStopCode)) {
+          activeId = 'egoStopBgVideo';
         } else if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'road') {
           activeId = 'egoRoadBgVideo';
         } else if (state.mode === 'train' && state.trainTab === 'station') {
@@ -4824,6 +4857,7 @@
       document.getElementById('egoFavRibbon')?.classList.add('hidden');
 
       if (state.egoTab === 'stop') {
+        tickEgoStopStage(stop, buses);
         renderEgoRouteChipsBar(stop, buses);
         const box = document.getElementById('egoBusesList');
         if (!stop) {
@@ -5061,7 +5095,46 @@
       document.getElementById('egoRoadStrip').innerHTML = `<span>Yaklaşıyor</span><span class="text-rose-300 font-bold">★ ${escHtml(stop.code)} ${escHtml(stop.name.slice(0, 22))}</span>`;
     }
 
+    function tickEgoStopStage(stop, buses) {
+      const card = document.getElementById('egoStopStageCard');
+      if (!card) return;
+      const shouldShow = Boolean(stop);
+      const wasHidden = card.classList.contains('hidden');
+      card.classList.toggle('hidden', !shouldShow);
+      if (wasHidden !== !shouldShow && typeof syncActiveSceneVideos === 'function') syncActiveSceneVideos();
+      if (!shouldShow) return;
+      const codeEl = document.getElementById('egoStopStageCode');
+      const pillEl = document.getElementById('egoStopStagePill');
+      const etaEl = document.getElementById('egoStopStageEta');
+      const metaEl = document.getElementById('egoStopStageMeta');
+      const imgEl = document.getElementById('egoStopStageImg');
+      const wrapEl = document.getElementById('egoStopStageSpriteWrap');
+      if (codeEl) codeEl.textContent = stop.code;
+      const list = (Array.isArray(buses) && buses.length) ? getFilteredEgoBuses(buses) : [];
+      const b = list[0] || (Array.isArray(buses) ? buses[0] : null);
+      if (!b) {
+        if (pillEl) pillEl.textContent = stop.name;
+        if (etaEl) etaEl.textContent = '--';
+        if (metaEl) metaEl.textContent = 'Araç bekleniyor';
+        if (wrapEl) wrapEl.style.left = '16%';
+        return;
+      }
+      const effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
+      const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
+      const prog = isLiveNow ? Math.max(0.08, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
+      if (pillEl) pillEl.textContent = isLiveNow ? `Canlı GPS • ${b.routeNo}` : (b.currentLabel || stop.name);
+      if (etaEl) etaEl.textContent = etaTxt;
+      if (metaEl) metaEl.textContent = `${b.routeNo} • ${b.busType.shortLabel}`;
+      if (imgEl && imgEl.dataset.srcKey !== b.busTypeKey) {
+        imgEl.dataset.srcKey = b.busTypeKey;
+        imgEl.src = b.busType.img;
+      }
+      if (wrapEl) wrapEl.style.left = `${(6 + prog * 15).toFixed(1)}%`;
+    }
+
     function tickEgoBusCardsInPlace(filtered) {
+      const activeStop = state.egoStopCode ? EGO_STOPS.find(s => s.code === state.egoStopCode) : null;
+      tickEgoStopStage(activeStop, state.liveBuses);
       filtered.forEach(b => {
         const card = document.querySelector(`[data-bus-key="${CSS.escape(b.key)}"]`);
         if (!card) return;
@@ -6937,22 +7010,38 @@
     }
 
     function ensureRailPanoLoop() {
-      if (_railPano.rafId) return;
+      if (_railPano.rafId || _railPano.timerId) return;
       if (document.hidden || state.mode !== 'train' || state.trainTab !== 'station') return;
       _railPano.lastTs = performance.now();
+      const scheduleNext = () => {
+        if (document.hidden || state.mode !== 'train' || state.trainTab !== 'station') return;
+        if (_railPano.animating || _railPano.dragging) {
+          _railPano.rafId = requestAnimationFrame(step);
+        } else {
+          const useVid = Boolean(state.videoAnims && window._auTrainStageVideoReady);
+          _railPano.timerId = setTimeout(() => {
+            _railPano.timerId = 0;
+            step(performance.now());
+          }, useVid ? 150 : 80);
+        }
+      };
       const step = (ts) => {
         _railPano.rafId = 0;
         if (document.hidden || state.mode !== 'train' || state.trainTab !== 'station') return;
         renderRailPanoramaFrame(ts);
-        _railPano.rafId = requestAnimationFrame(step);
+        scheduleNext();
       };
-      _railPano.rafId = requestAnimationFrame(step);
+      scheduleNext();
     }
 
     function stopRailPanoLoop() {
       if (_railPano.rafId) {
         cancelAnimationFrame(_railPano.rafId);
         _railPano.rafId = 0;
+      }
+      if (_railPano.timerId) {
+        clearTimeout(_railPano.timerId);
+        _railPano.timerId = 0;
       }
     }
 
@@ -7075,7 +7164,7 @@
       const rect = canvas.getBoundingClientRect();
       const W = Math.max(1, Math.round(rect.width));
       const H = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
         canvas.width = W * dpr;
         canvas.height = H * dpr;
@@ -8937,7 +9026,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '6.0.2';
+    const APP_VERSION = '6.0.3';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -9483,6 +9572,95 @@
       document.getElementById('closeSettingsBtn').addEventListener('click', () => closeModal('settingsModal'));
       document.getElementById('closeStopsDrawerBtn').addEventListener('click', () => closeModal('stopsDrawerModal'));
       document.getElementById('closeQuickAlarmBtn').addEventListener('click', () => closeModal('quickAlarmModal'));
+      const BUS_FLEET_META = {
+        koruklu:    { length: '18 m Körüklü', fuel: 'Euro 6 Dizel / CNG', note: 'Yüksek yoğunluklu ana arter hatları (4 kapılı, alçak taban)' },
+        man_mavi:   { length: '18 m Körüklü', fuel: 'Doğalgaz (CNG)', note: 'Çevreci tavan tüplü mavi-beyaz MAN körüklü EGO filosu' },
+        solo:       { length: '12 m Solo', fuel: 'Euro 6 Dizel / CNG', note: 'Ankara standart kırmızı-beyaz alçak taban şehir içi otobüsü' },
+        man_solo:   { length: '12 m Solo', fuel: 'Doğalgaz (CNG)', note: 'Klasik mavi-beyaz MAN solo CNG şehir içi otobüsü' },
+        midibus:    { length: '8.3 m Midibüs', fuel: 'Euro 6 Dizel', note: 'Dar cadde, mahalle ringi ve besleme hatları için kompakt gövde' },
+        oho:        { length: '12 m Solo', fuel: 'Euro 6 Dizel', note: '06 HO plakalı mavi Özel Halk Otobüsü / ÖTA filosu' },
+        elektrikli: { length: '10–12 m Eko', fuel: '%100 Elektrikli', note: 'BELKA / Bozankaya sessiz sıfır emisyonlu elektrikli otobüs' }
+      };
+      const RAIL_FLEET_SPECS = [
+        { id: 'M1', name: 'Ankara Metrosu (M1–M2–M3)', badge: 'Ağır Metro', model: 'CRRC / Bombardier 6 Vagonlu Set', capacity: '1.250+ yolcu', power: '750V DC Üçüncü Ray', accentHex: '#E11D48', img: METRO_SPRITE_URI, note: 'Koru – Kızılay – Batıkent – OSB Törekent hattında çalışan kırmızı-gümüş metro setleri.' },
+        { id: 'M4', name: 'Keçiören Metrosu (M4)', badge: 'Ağır Metro', model: 'CRRC / Bombardier M4 Seti', capacity: '1.250+ yolcu', power: '750V DC Üçüncü Ray', accentHex: '#E11D48', img: METRO_M4_SPRITE_URI, note: 'Kızılay – Gar – AKM – Şehitler (Keçiören) hattında çalışan kırmızı-gümüş metro trenleri.' },
+        { id: 'A1', name: 'Ankaray Hafif Raylı (A1)', badge: 'Hafif Raylı (LRT)', model: 'AnsaldoBreda / Siemens A1', capacity: '600+ yolcu (3 vagon)', power: '750V DC Katener', accentHex: '#059669', img: ANKARAY_SPRITE_URI, note: 'AŞTİ – Kızılay – Dikimevi arasında çalışan turkuaz-beyaz pantograflı hafif raylı araçlar.' },
+        { id: 'B1', name: 'Başkentray Banliyö (B1)', badge: 'Banliyö (EMU)', model: 'TCDD E32000 (Hyundai Rotem)', capacity: '1.000+ yolcu (3–6 vagon)', power: '25kV AC Katener', accentHex: '#2563EB', img: TRAIN_SPRITE_URI, note: 'Sincan – Ankara Gar – Kayaş arasında yüksek tabanlı hızlı banliyö elektrikli tren seti.' }
+      ];
+      let _activeFleetTab = 'all';
+      function renderFleetModal(tab) {
+        _activeFleetTab = tab || _activeFleetTab || 'all';
+        document.querySelectorAll('[data-fleet-tab]').forEach(btn => {
+          const active = btn.dataset.fleetTab === _activeFleetTab;
+          btn.className = `py-1.5 rounded-xl text-[11.5px] font-extrabold transition ${active ? 'seg-active' : 'seg-idle'}`;
+        });
+        const guide = document.getElementById('egoFleetGuide');
+        if (!guide) return;
+        const cards = [];
+        if (_activeFleetTab === 'all' || _activeFleetTab === 'bus') {
+          if (_activeFleetTab === 'all') {
+            cards.push(`<div class="text-[11px] font-extrabold uppercase tracking-wider text-muted px-1 pt-0.5">EGO &amp; ÖHO Otobüs Filosu (7 Çeşit)</div>`);
+          }
+          Object.values(BUS_TYPES).forEach(bt => {
+            const meta = BUS_FLEET_META[bt.id] || {};
+            cards.push(`
+              <div class="surface-sub rounded-2xl p-3 space-y-2 border" style="border-color:var(--border-strong)">
+                <div class="relative rounded-xl overflow-hidden flex items-end justify-center px-3 pt-2 pb-2.5" style="height:92px;background:linear-gradient(180deg, rgba(148,163,184,0.14) 0%, rgba(148,163,184,0.04) 76%, rgba(15,23,42,0.22) 77%, rgba(15,23,42,0.34) 100%);">
+                  <img src="${bt.img}" alt="${escHtml(bt.label)}" decoding="async" style="max-height:74px;width:100%;object-fit:contain;" />
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[13px] font-extrabold text-main leading-tight">${escHtml(bt.label)}</div>
+                    <div class="text-[11px] font-semibold text-sub mt-0.5">${escHtml(bt.model)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-black text-white shrink-0" style="background:${bt.accentHex}">${escHtml(meta.length || bt.shortLabel)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                  <span class="px-2 py-0.5 rounded-md surface-card text-main border" style="border-color:var(--border)">👥 ${escHtml(bt.capacity)}</span>
+                  <span class="px-2 py-0.5 rounded-md surface-card text-sub border" style="border-color:var(--border)">⛽ ${escHtml(meta.fuel || '')}</span>
+                </div>
+                ${meta.note ? `<p class="text-[11px] text-muted leading-snug">${escHtml(meta.note)}</p>` : ''}
+              </div>`);
+          });
+        }
+        if (_activeFleetTab === 'all' || _activeFleetTab === 'rail') {
+          if (_activeFleetTab === 'all') {
+            cards.push(`<div class="text-[11px] font-extrabold uppercase tracking-wider text-muted px-1 pt-2">Raylı Sistem Araçları (4 Hat)</div>`);
+          }
+          RAIL_FLEET_SPECS.forEach(rv => {
+            cards.push(`
+              <div class="surface-sub rounded-2xl p-3 space-y-2 border" style="border-color:var(--border-strong)">
+                <div class="relative rounded-xl overflow-hidden flex items-end justify-center px-3 pt-2 pb-2.5" style="height:92px;background:linear-gradient(180deg, rgba(148,163,184,0.14) 0%, rgba(148,163,184,0.04) 76%, rgba(30,41,59,0.28) 77%, rgba(15,23,42,0.40) 100%);">
+                  <img src="${rv.img}" alt="${escHtml(rv.name)}" decoding="async" style="max-height:74px;width:100%;object-fit:contain;" />
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[13px] font-extrabold text-main leading-tight">${escHtml(rv.name)}</div>
+                    <div class="text-[11px] font-semibold text-sub mt-0.5">${escHtml(rv.model)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-black text-white shrink-0" style="background:${rv.accentHex}">${escHtml(rv.badge)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                  <span class="px-2 py-0.5 rounded-md surface-card text-main border" style="border-color:var(--border)">👥 ${escHtml(rv.capacity)}</span>
+                  <span class="px-2 py-0.5 rounded-md surface-card text-sub border" style="border-color:var(--border)">⚡ ${escHtml(rv.power)}</span>
+                </div>
+                <p class="text-[11px] text-muted leading-snug">${escHtml(rv.note)}</p>
+              </div>`);
+          });
+        }
+        guide.innerHTML = cards.join('');
+      }
+      function openFleetModal(tab = 'all') {
+        renderFleetModal(tab);
+        openModal('fleetModal');
+      }
+      document.querySelectorAll('[data-fleet-tab]').forEach(btn => {
+        btn.addEventListener('click', () => renderFleetModal(btn.dataset.fleetTab));
+      });
+      document.getElementById('openFleetGuideBtn')?.addEventListener('click', () => openFleetModal('all'));
+      document.getElementById('egoStopStageFleetBtn')?.addEventListener('click', () => openFleetModal('bus'));
+      document.getElementById('egoStopStageSpriteWrap')?.addEventListener('click', () => openFleetModal('bus'));
+      document.getElementById('trainFleetBtn')?.addEventListener('click', () => openFleetModal('rail'));
       document.getElementById('closeFleetBtn').addEventListener('click', () => closeModal('fleetModal'));
       document.getElementById('closeInstallBtn').addEventListener('click', () => closeModal('installModal'));
 
