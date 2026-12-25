@@ -266,6 +266,7 @@ public class MainActivity extends AppCompatActivity {
                         "window.__auHandleAndroidBack ? window.__auHandleAndroidBack() : 'exit'",
                         val -> {
                             if ("\"handled\"".equals(val)) {
+                                lastBackPressMs = 0L;
                                 return;
                             }
                             if ("\"background\"".equals(val)) {
@@ -274,6 +275,12 @@ public class MainActivity extends AppCompatActivity {
                                         Toast.LENGTH_SHORT).show();
                                 moveTaskToBack(true);
                                 return;
+                            }
+                            if (val == null || "null".equals(val)) {
+                                if (webView.canGoBack()) {
+                                    webView.goBack();
+                                    return;
+                                }
                             }
                             long now = SystemClock.elapsedRealtime();
                             if (now - lastBackPressMs < 2000L) {
