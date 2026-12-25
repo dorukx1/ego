@@ -476,7 +476,7 @@ public class MainActivity extends AppCompatActivity {
             Map<String, String> respHeaders = new HashMap<>();
             respHeaders.put("Accept-Ranges", "bytes");
             respHeaders.put("Content-Length", String.valueOf(contentLength));
-            respHeaders.put("Cache-Control", "no-store");
+            respHeaders.put("Cache-Control", "public, max-age=31536000, immutable");
             if (isPartial) {
                 respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + total);
                 return new WebResourceResponse("video/mp4", null, 206, "Partial Content", respHeaders, stream);
