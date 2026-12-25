@@ -214,25 +214,25 @@
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0.45; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
       to   { opacity: 1; transform: none; }
     }
     @keyframes tabSlideIn {
-      from { opacity: 0.55; transform: translateY(3px); }
+      from { opacity: 0.15; transform: translateY(7px) scale(0.995); }
       to   { opacity: 1; transform: none; }
     }
     @keyframes modalBackdropIn {
-      from { opacity: 0; }
-      to   { opacity: 1; }
+      from { opacity: 0; backdrop-filter: blur(0px); }
+      to   { opacity: 1; backdrop-filter: blur(3px); }
     }
     @keyframes modalPanelIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
       to   { opacity: 1; transform: none; }
     }
-    .view-enter { animation: fadeSlideUp 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .tab-enter { animation: tabSlideIn 0.13s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .modal-backdrop-enter { animation: modalBackdropIn 0.13s ease-out; }
-    .modal-panel-enter { animation: modalPanelIn 0.16s cubic-bezier(0.2, 0.85, 0.25, 1); }
+    .view-enter { animation: fadeSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tab-enter { animation: tabSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal-backdrop-enter { animation: modalBackdropIn 0.18s ease-out both; }
+    .modal-panel-enter { animation: modalPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     #ptrIndicator {
       position: fixed;
@@ -261,13 +261,17 @@
 
     button:not(:disabled):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out),
     a.surface-card, a.badge-accent-soft {
-      transition: transform 95ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, filter 160ms ease, opacity 140ms ease;
     }
     button:not(:disabled):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out):active {
-      transform: scale(0.972);
+      transform: scale(0.945);
     }
-    button.surface-card:active { transform: scale(0.986); }
-    .nav-dock button:active { transform: scale(0.94); }
+    button.surface-card:active { transform: scale(0.975); }
+    .nav-dock button { position: relative; border-radius: 14px; }
+    .nav-dock button:active { transform: scale(0.91); }
+    .nav-dock button.nav-active {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 12px -4px var(--accent-soft);
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .view-enter, .tab-enter, .modal-backdrop-enter, .modal-panel-enter { animation: none !important; }
@@ -307,19 +311,36 @@
     .text-sub { color: var(--text-sub); }
     .text-muted { color: var(--text-muted); }
     .btn-accent {
-      background: var(--accent);
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 58%), var(--accent);
       color: #FFFFFF;
-      box-shadow: 0 2px 8px var(--accent-soft);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -6px var(--accent);
+      letter-spacing: 0.01em;
     }
-    .btn-accent:hover { background: var(--accent-hover); }
-    .btn-accent:active { transform: scale(0.98); }
+    .btn-accent:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0) 58%), var(--accent-hover);
+      filter: saturate(1.06);
+    }
+    .btn-accent:active {
+      transform: scale(0.945);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.18), 0 2px 6px -2px var(--accent);
+    }
     .badge-accent-soft {
       background: var(--accent-soft);
       color: var(--accent-text);
       border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
     }
-    .seg-track { background: var(--card-sub); border: 1px solid var(--border); }
-    .seg-active { background: var(--accent); color: #FFFFFF; box-shadow: 0 2px 6px var(--accent-soft); }
+    button.surface-sub {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 1px 2px rgba(15,23,42,0.05);
+    }
+    .seg-track { background: var(--card-sub); border: 1px solid var(--border); box-shadow: inset 0 1px 2px rgba(15,23,42,0.06); }
+    .seg-active {
+      background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 60%), var(--accent);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 4px 12px -4px var(--accent);
+    }
     .seg-idle { color: var(--text-muted); }
     .seg-idle:hover { color: var(--text-main); }
 
@@ -564,10 +585,22 @@
     .bus-menu-popover {
       background: var(--card-bg);
       border: 1px solid var(--border-strong);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
     }
     html[data-dark="1"] .bus-menu-popover {
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
+    }
+    html[data-theme="liquid"] .bus-menu-popover {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 14px 34px rgba(30, 58, 138, 0.20), 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="liquid-dark"] .bus-menu-popover {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72);
     }
     .theme-card-active {
       border-color: var(--accent) !important;
@@ -1058,27 +1091,6 @@
         
       </section>
 
-      <!-- Block 3: Spacious Home ↔ Work/School Commute Card -->
-      <section class="hidden" aria-hidden="true" id="homeCommuteCard" class="surface-card rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2 px-0.5">
-          <span class="section-eyebrow">Hızlı Geçiş</span>
-          <button id="commuteEditBtn" type="button" title="Ev/İş düzenle" aria-label="Ev ve İş duraklarını düzenle" class="px-2.5 py-1 rounded-lg surface-sub text-[11px] font-bold text-sub flex items-center gap-1 shrink-0 transition">
-            <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
-            <span>Düzenle</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="commuteHomeBtn" type="button" class="h-11 px-3 rounded-xl surface-sub flex items-center gap-2 text-[12px] font-bold text-main min-w-0 transition">
-            <span class="shrink-0">🏠</span><span id="commuteHomeLbl" class="truncate">Ev Ekle</span>
-          </button>
-          <button id="commuteWorkBtn" type="button" class="h-11 px-3 rounded-xl surface-sub flex items-center gap-2 text-[12px] font-bold text-main min-w-0 transition">
-            <span class="shrink-0">🏢</span><span id="commuteWorkLbl" class="truncate">İş / Okul</span>
-          </button>
-        </div>
-        <button id="commuteRouteBtn" type="button" title="Ev ↔ İş rotası" class="hidden w-full h-9 rounded-xl badge-accent-soft text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition">
-          <span>⇄</span><span>Ev – İş Arası Rota</span>
-        </button>
-      </section>
 
       <!-- Block 4: Raylı Sistemler 2x2 boxes -->
       <section class="space-y-2.5">
@@ -1186,14 +1198,11 @@
                 <div class="flex items-center gap-1.5 min-w-0">
                   <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
                   <span id="egoStopCodePill" class="hidden px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
+                  <button id="egoFreshnessBadge" type="button" title="Dokunarak yenile" class="hidden h-6 px-2 rounded-full surface-sub text-[10.5px] font-bold text-muted inline-flex items-center gap-1 shrink-0 active:scale-95 transition tabular-nums"></button>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center shrink-0 transition">
                     <i data-lucide="star" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button id="egoOpenStopsBtn" type="button" class="hidden h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold items-center gap-1 shrink-0 transition">
-                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-                    <span>Kayıtlı</span>
                   </button>
                 </div>
               </div>
@@ -1217,48 +1226,14 @@
 
             <div id="egoFavRibbon" class="hidden"></div>
           </div>
-          <!-- Compact Approaching Strip with Prominent Right-Side Bus Bubble -->
-          <div id="egoHeroCompactBar" class="hidden surface-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-card" aria-label="En yakın otobüs özeti">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted">
-                <span id="egoHeroDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                <span>En Yakın Otobüs</span>
-              </div>
-              <div class="flex items-center gap-2 mt-0.5 min-w-0">
-                <span id="egoHeroPillTxt" class="text-xs font-extrabold text-main truncate">EGO Ankara Hattı</span>
-                <span id="egoHeroAnimSign" class="px-2.5 py-1 rounded-xl btn-accent text-[14px] font-black tabular-nums shadow-sm shrink-0">Durak Seçin</span>
-              </div>
-            </div>
-            <div id="egoHeroBusWrap" class="bus-bubble bus-bubble--hero" title="Canlı yaklaşan araç">
-              <div class="bus-bubble-lane"></div>
-              <div class="bus-bubble-flare"></div>
-              <img id="egoHeroBusImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="EGO Otobüs" class="bus-bubble-img" />
-              <div id="egoHeroProg" class="bus-bubble-prog" style="width:38%; background:var(--accent);"></div>
-            </div>
+          <div id="liveTrackBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11.5px] font-bold">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <span id="liveTrackBannerTxt" class="truncate">Canlı takip aktif</span>
+            </span>
+            <button id="stopLiveTrackBannerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-extrabold shrink-0">Durdur</button>
           </div>
-
-          <!-- Compact Filter & Fleet Guide Row -->
-          <div id="egoListControls" class="hidden space-y-2">
-            <div class="flex items-center gap-1.5">
-              <input id="egoInlineSearch" type="search" placeholder="Durakta filtrele..." class="hidden min-w-0 flex-1 px-2.5 py-2 rounded-xl surface-input text-xs font-semibold" />
-              <button id="egoToggleFilterBtn" type="button" class="px-2.5 py-2 rounded-xl surface-card text-[11.5px] font-bold text-sub shrink-0 flex items-center gap-1 transition">
-                <span>Filtrele</span>
-                <span id="egoFilterArrow">▾</span>
-              </button>
-              <button id="egoOpenFleetBtn" type="button" class="px-2.5 py-2 rounded-xl surface-card text-[11.5px] font-bold text-sub shrink-0 transition whitespace-nowrap">7 Araç Tipi</button>
-            </div>
-            <div id="egoFilterBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-              <button type="button" data-ego-filter="all" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold btn-accent shrink-0">Tümü</button>
-              <button type="button" data-ego-filter="solo" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Solo 12m</button>
-              <button type="button" data-ego-filter="koruklu" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Körüklü 18m</button>
-              <button type="button" data-ego-filter="man_mavi" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Mavi Körüklü</button>
-              <button type="button" data-ego-filter="man_solo" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Mavi Solo</button>
-              <button type="button" data-ego-filter="midibus" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Karsan Atak</button>
-              <button type="button" data-ego-filter="oho" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Mavi ÖHO/ÖTA</button>
-              <button type="button" data-ego-filter="elektrikli" class="ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0">Elektrikli</button>
-            </div>
-          </div>
-
+          <div id="egoRouteChipsBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
           <div id="egoBusesList" class="space-y-2.5"></div>
         </section>
 
@@ -1732,6 +1707,7 @@
         <div id="settingsMenu" class="space-y-1.5">
           <button type="button" data-set-open="theme" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🎨</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Görünüm & Tema Rengi</span><span id="settingsThemeSummary" class="block text-[11px] text-muted truncate">Aydınlık • Kırmızı • Normal</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="notif" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🔔</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Bildirim & Alarm</span><span class="block text-[11px] text-muted truncate">Bildirimler ve alarm sesi</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <button id="settingsPinWidgetBtn" type="button" class="hidden w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">🧩</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Ana Ekrana Widget Ekle</span><span class="block text-[11px] text-muted truncate">Canlı otobüs widget'ını ana ekrana sabitle</span></span><i data-lucide="plus" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="backup" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">💾</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Yedekle & Paylaş</span><span class="block text-[11px] text-muted truncate">Favori yedeği ve paylaşım</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="stats" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">📊</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Özet</span><span class="block text-[11px] text-muted truncate">Durak, favori, alarm, rekor</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="update" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⬇️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Uygulama Güncelleme</span><span class="block text-[11px] text-muted truncate">Sürüm ve güncelleme</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
@@ -1879,7 +1855,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.8</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.9</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2183,39 +2159,6 @@
       </div>
     </div>
 
-    <!-- MODAL: HOME ↔ WORK/SCHOOL COMMUTE SETUP -->
-    <div id="commuteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
-      <div class="modal-panel w-full max-w-[420px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-extrabold text-main">Ev ↔ İş / Okul Kısayolu</h3>
-            <p class="text-[11px] text-muted">Tek dokunuşla durak ve rota açın</p>
-          </div>
-          <button id="closeCommuteBtn" type="button" class="w-8 h-8 rounded-full surface-sub flex items-center justify-center text-muted">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <form id="commuteForm" class="space-y-3">
-          <div class="space-y-1">
-            <label for="commuteHomeCodeIn" class="block text-xs font-bold text-sub">🏠 Ev Durağı (Durak No)</label>
-            <input id="commuteHomeCodeIn" type="text" inputmode="numeric" maxlength="5" placeholder="Örn: 11618" class="w-full px-3.5 py-2.5 rounded-xl surface-input text-xs font-bold" />
-            <input id="commuteHomeNameIn" type="text" maxlength="24" placeholder="Etiket (opsiyonel, örn: Ev)" class="w-full px-3.5 py-2 rounded-xl surface-input text-xs font-semibold" />
-          </div>
-          <div class="space-y-1">
-            <label for="commuteWorkCodeIn" class="block text-xs font-bold text-sub">🏢 İş / Okul Durağı (Durak No)</label>
-            <input id="commuteWorkCodeIn" type="text" inputmode="numeric" maxlength="5" placeholder="Örn: 12206" class="w-full px-3.5 py-2.5 rounded-xl surface-input text-xs font-bold" />
-            <input id="commuteWorkNameIn" type="text" maxlength="24" placeholder="Etiket (opsiyonel, örn: Kampüs)" class="w-full px-3.5 py-2 rounded-xl surface-input text-xs font-semibold" />
-          </div>
-          <div id="commuteQuickPickBox" class="flex flex-wrap gap-1.5"></div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="clearCommuteBtn" type="button" class="py-2.5 rounded-xl surface-sub text-xs font-bold text-sub">Temizle</button>
-            <button type="submit" class="py-2.5 rounded-xl btn-accent text-xs font-extrabold">Kaydet</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
     <!-- MODAL: FAVORITE STOP NAME & PERSONAL NOTE PROMPT -->
     <div id="favStopModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3" style="padding-bottom: calc(0.75rem + var(--safe-bottom));">
       <div class="modal-panel w-full max-w-[410px] surface-card rounded-3xl p-4 space-y-3.5 shadow-xl">
@@ -2235,9 +2178,15 @@
             <input id="favStopNameInput" type="text" maxlength="42" autocomplete="off" placeholder="Örn: Ev Durağı, İş, Kızılay..." class="w-full px-3.5 py-2.5 rounded-xl surface-input text-xs font-extrabold text-main" />
           </div>
 
-          <div>
-            <label for="favStopNoteInput" class="block text-[11px] font-bold text-muted mb-1">Kişisel Not (opsiyonel)</label>
-            <input id="favStopNoteInput" type="text" maxlength="60" autocomplete="off" placeholder="Örn: Ön perondan biniş, üst geçit yanı..." class="w-full px-3.5 py-2 rounded-xl surface-input text-xs font-semibold text-main" />
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label for="favStopNoteInput" class="block text-[11px] font-bold text-muted mb-1">Kişisel Not (opsiyonel)</label>
+              <input id="favStopNoteInput" type="text" maxlength="60" autocomplete="off" placeholder="Örn: Ön perondan biniş..." class="w-full px-3.5 py-2 rounded-xl surface-input text-xs font-semibold text-main" />
+            </div>
+            <div>
+              <label for="favStopWalkMinInput" class="block text-[11px] font-bold text-muted mb-1">Yürüyüş (dk)</label>
+              <input id="favStopWalkMinInput" type="number" inputmode="numeric" min="0" max="45" placeholder="0" title="Bu durağa yürüme süreniz (dakika). Girilirse otobüs kartlarında 'Şimdi çık' uyarısı görünür." class="w-full px-3 py-2 rounded-xl surface-input text-xs font-extrabold text-main tabular-nums text-center" />
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5" id="favPresetChips">
@@ -2829,6 +2778,7 @@
       favReorderMode: false,
       liveTrack: null,
       egoFilter: 'all',
+      egoRouteChip: '',
       egoFilterOpen: false,
       egoInlineQuery: '',
       egoMapSub: 'live',          // Default directly to real Esri street map!
@@ -3176,7 +3126,7 @@
         _handlingPopState = false;
       }
     }
-    const MODAL_IDS = ['settingsModal', 'stopsDrawerModal', 'quickAlarmModal', 'fleetModal', 'installModal', 'favStopModal', 'busGameModal', 'fareCalcModal', 'nightGuideModal', 'commuteModal'];
+    const MODAL_IDS = ['settingsModal', 'stopsDrawerModal', 'quickAlarmModal', 'fleetModal', 'installModal', 'favStopModal', 'busGameModal', 'fareCalcModal', 'nightGuideModal'];
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -3304,6 +3254,7 @@
       state.egoInlineQuery = '';
       state.egoFilter = 'all';
       state.egoFilterOpen = false;
+      state.egoRouteChip = '';
       const inp = document.getElementById('egoStopInput');
       if (inp) inp.value = '';
       const qIn = document.getElementById('egoInlineSearch');
@@ -3533,6 +3484,7 @@
       state.egoInlineQuery = '';
       state.egoFilter = 'all';
       state.egoFilterOpen = false;
+      state.egoRouteChip = '';
       const qIn = document.getElementById('egoInlineSearch'); if (qIn) qIn.value = '';
       document.getElementById('egoStopInput').value = code;
       egoMapUserLocked = false;
@@ -3756,13 +3708,25 @@
       selectEgoStop(code, name || '');
       switchEgoTab('stop');
     };
-    window.__auToggleMapRoute = function(hat) {
+    window.__auToggleMapRoute = function(hat, shouldFit = false) {
       const next = (state.egoMapOverlayRoute === hat) ? '' : hat;
       state.egoMapOverlayRoute = next;
-      state.egoMapFocusMode = next ? 'all' : 'stop';
+      if (shouldFit) {
+        state.egoMapFocusMode = next ? 'all' : 'stop';
+        egoMapUserLocked = false;
+        lastEgoFitKey = '';
+      } else {
+        // Keep current map zoom/center so tapping a bus never zooms out unexpectedly
+        egoMapUserLocked = true;
+      }
+      if (next && state.proxyUrl && !state.egoRouteCache[next] && !state.egoRouteLoading) fetchEgoRouteData(next);
+      renderEgoView();
+    };
+    window.__auFitMapRoute = function() {
+      if (!state.egoMapOverlayRoute) return;
+      state.egoMapFocusMode = 'all';
       egoMapUserLocked = false;
       lastEgoFitKey = '';
-      if (next && state.proxyUrl && !state.egoRouteCache[next] && !state.egoRouteLoading) fetchEgoRouteData(next);
       renderEgoView();
     };
 
@@ -3973,8 +3937,9 @@
               <span class="text-[10.5px] font-bold text-muted truncate">${state.mapSummaryOpen ? '' : escHtml(routeTitle)}</span>
             </button>
             <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="window.__auFitMapRoute()" title="Tüm güzergâhı sığdır" aria-label="Tüm güzergâhı sığdır" class="w-6 h-6 rounded-lg surface-card text-main text-[12px] font-black flex items-center justify-center border" style="border-color:var(--border-strong)">⤢</button>
               <button type="button" data-toggle-map-win="1" class="px-2 py-1 rounded-lg surface-card text-[10px] font-extrabold text-main border" style="border-color:var(--border-strong)">${state.mapSummaryOpen ? '▾ Küçült' : '▴ Özeti Aç'}</button>
-              <button type="button" onclick="window.__auToggleMapRoute('${escHtml(hat)}')" title="Güzergâhı kapat" class="w-6 h-6 rounded-lg surface-card text-muted text-xs font-black flex items-center justify-center">✕</button>
+              <button type="button" onclick="window.__auToggleMapRoute('${escHtml(hat)}', false)" title="Güzergâhı kapat" class="w-6 h-6 rounded-lg surface-card text-muted text-xs font-black flex items-center justify-center">✕</button>
             </div>
           </div>
           ${state.mapSummaryOpen ? `
@@ -4120,29 +4085,15 @@
           const mk = egoBusMarkers.get(b._mKey);
           mk.setLatLng([lat, lng]).setIcon(icon);
           mk._auRouteNo = b.routeNo;
+          if (mk.getPopup()) mk.setPopupContent(popupHtml);
         } else {
           const mk = L.marker([lat, lng], { icon, zIndexOffset: isSelectedRoute ? 520 : 420 }).addTo(egoMap);
           mk._auRouteNo = b.routeNo;
+          mk.bindPopup(popupHtml, { offset: [0, -8], autoPan: false });
           mk.on('click', () => {
-            const rNo = mk._auRouteNo;
-            if (!rNo) return;
-            if (state.egoMapOverlayRoute === rNo) {
-              state.egoMapOverlayRoute = '';
-              state.egoMapFocusMode = 'all';
-              egoMapUserLocked = false;
-              lastEgoFitKey = '';
-              renderEgoView();
-            } else {
-              state.egoMapOverlayRoute = rNo;
-              state.egoMapFocusMode = 'all';
-              egoMapUserLocked = false;
-              lastEgoFitKey = '';
-              if (state.proxyUrl && !state.egoRouteCache[rNo] && !state.egoRouteLoading) {
-                fetchEgoRouteData(rNo);
-              } else {
-                renderEgoView();
-              }
-            }
+            // Preserve current zoom/center instead of zooming out to the whole route
+            egoMapUserLocked = true;
+            mk.openPopup();
           });
           egoBusMarkers.set(b._mKey, mk);
         }
@@ -4241,6 +4192,7 @@
 
     function getFilteredEgoBuses(buses) {
       let list = state.egoFilter === 'all' ? buses : buses.filter(b => b.busTypeKey === state.egoFilter);
+      if (state.egoRouteChip) list = list.filter(b => String(b.routeNo || '') === state.egoRouteChip);
       const q = state.egoInlineQuery.trim().toLocaleLowerCase('tr-TR');
       if (q) list = list.filter(b => b.routeNo.toLocaleLowerCase('tr-TR').includes(q) || b.routeName.toLocaleLowerCase('tr-TR').includes(q) || b.plate.toLocaleLowerCase('tr-TR').includes(q));
       const pins = getPinnedRoutesForStop(state.egoStopCode);
@@ -4252,19 +4204,6 @@
       return list;
     }
 
-    function updateEgoFilterCounts(buses) {
-      const counts = { all: buses.length };
-      buses.forEach(b => { counts[b.busTypeKey] = (counts[b.busTypeKey] || 0) + 1; });
-      document.querySelectorAll('.ego-filter-btn').forEach(btn => {
-        const key = btn.dataset.egoFilter;
-        const base = FILTER_LABELS.find(x => x[0] === key)?.[1] || key;
-        const cnt = counts[key] || 0;
-        btn.textContent = buses.length && cnt > 0 ? `${base} (${cnt})` : base;
-        btn.className = key === state.egoFilter
-          ? 'ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold btn-accent shrink-0 transition'
-          : 'ego-filter-btn px-3 py-1.5 rounded-full text-[11px] font-semibold surface-card text-sub shrink-0 transition';
-      });
-    }
 
     function getBusEtaBadgeSpec(b, effSec, isLiveNow, isLongEta) {
       const isDark = isDarkTheme(state.theme);
@@ -4341,6 +4280,19 @@
         if (b.ageLabel) metaParts.push(b.ageLabel);
         if (b.plate) metaParts.push(b.plate);
       }
+      const walkMin = (stop && stop.walkMin > 0) ? Number(stop.walkMin) : 0;
+      let walkPillHtml = '';
+      if (walkMin > 0 && isLiveNow && effSec !== null) {
+        const leaveSec = effSec - walkMin * 60;
+        if (leaveSec >= 120) {
+          const lm = Math.floor(leaveSec / 60);
+          walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold tabular-nums">🚶 ${lm} dk sonra çık</span>`;
+        } else if (leaveSec >= -20) {
+          walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-500/18 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏃 Hemen çık!</span>`;
+        } else {
+          walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md surface-sub text-muted text-[10px] font-bold">Yetişmez</span>`;
+        }
+      }
 
       return `
         <div class="bus-card rounded-2xl p-3 space-y-2${isMenuOpen ? ' bus-menu-open' : ''}" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
@@ -4358,9 +4310,10 @@
             <div class="min-w-0 flex-1 space-y-1">
               ${isLongEta
                 ? `<div data-bus-eta class="${etaSpec.cls}"${etaSpec.style ? ` style="${etaSpec.style}"` : ''}>${escHtml(etaTxt)}</div>
-                   <div data-bus-status class="inline-flex items-center gap-1.5 text-[11px] font-semibold" style="color:${dotColor}">
+                   <div data-bus-status class="inline-flex items-center gap-1.5 text-[11px] font-semibold flex-wrap" style="color:${dotColor}">
                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${dotColor}"></span>
                      <span>${escHtml(statusLbl)}</span>
+                     ${walkPillHtml}
                    </div>`
                 : `<div class="flex items-baseline gap-2 flex-wrap">
                      <span data-bus-eta class="${etaSpec.cls}"${etaSpec.style ? ` style="${etaSpec.style}"` : ''}>${escHtml(etaTxt)}</span>
@@ -4368,6 +4321,7 @@
                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${dotColor}"></span>
                        <span>${escHtml(statusLbl)}</span>
                      </span>
+                     ${walkPillHtml}
                    </div>`}
               ${metaParts.length ? `<div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>` : ''}
             </div>
@@ -4394,16 +4348,82 @@
 
     function updateEgoStopMeta(stop, buses) {
       const metaEl = document.getElementById('egoStopMeta');
-      if (!metaEl) return;
-      if (!stop) { metaEl.textContent = 'Aşağıdan hazır duraklara dokunun'; return; }
-      if (!state.proxyUrl) { metaEl.textContent = `${stop.address} • Simülasyon`; return; }
-      if (state.liveLoading) { metaEl.textContent = 'Canlı veriler alınıyor...'; return; }
-      const ago = state.liveFetchedAtMs ? Math.max(0, Math.floor((Date.now() - state.liveFetchedAtMs) / 1000)) : null;
-      const fresh = ago === null ? '' : (ago < 3 ? 'Az önce' : `${ago} sn önce`);
-      const liveCnt = buses.filter(b => b.isLive).length;
-      metaEl.textContent = state.liveFromCache
-        ? `📶 Çevrimdışı önbellek • ${buses.length} hat`
-        : `${buses.length} araç (${liveCnt} canlı)${fresh ? ' • ' + fresh : ''}`;
+      const badgeEl = document.getElementById('egoFreshnessBadge');
+      if (metaEl) {
+        if (!stop) { metaEl.textContent = 'Aşağıdan hazır duraklara dokunun'; }
+        else if (!state.proxyUrl) { metaEl.textContent = `${stop.address} • Simülasyon`; }
+        else if (state.liveLoading) { metaEl.textContent = 'Canlı veriler alınıyor...'; }
+        else {
+          const ago = state.liveFetchedAtMs ? Math.max(0, Math.floor((Date.now() - state.liveFetchedAtMs) / 1000)) : null;
+          const fresh = ago === null ? '' : (ago < 3 ? 'Az önce' : `${ago} sn önce`);
+          const liveCnt = buses.filter(b => b.isLive).length;
+          metaEl.textContent = state.liveFromCache
+            ? `📶 Çevrimdışı önbellek • ${buses.length} hat`
+            : `${buses.length} araç (${liveCnt} canlı)${fresh ? ' • ' + fresh : ''}`;
+        }
+      }
+      if (!badgeEl) return;
+      if (!stop) { badgeEl.classList.add('hidden'); return; }
+      badgeEl.classList.remove('hidden');
+      let html = '';
+      let cls = 'h-6 px-2 rounded-full text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0 active:scale-95 transition tabular-nums ';
+      if (!state.proxyUrl) {
+        cls += 'bg-amber-500/12 text-amber-700 dark:text-amber-300';
+        html = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Sim</span>';
+      } else if (state.liveLoading) {
+        cls += 'surface-sub text-muted animate-pulse';
+        html = '<span>↻</span><span>Alınıyor</span>';
+      } else if (state.liveFromCache) {
+        cls += 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        html = '<span>⚠</span><span>Önbellek</span>';
+      } else {
+        const ago = state.liveFetchedAtMs ? Math.max(0, Math.floor((Date.now() - state.liveFetchedAtMs) / 1000)) : null;
+        const stale = ago !== null && ago > 90;
+        const label = ago === null ? 'Canlı' : (ago < 4 ? 'Az önce' : (ago < 60 ? `${ago}s` : `${Math.floor(ago / 60)}dk`));
+        cls += stale
+          ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+          : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
+        html = `<span class="w-1.5 h-1.5 rounded-full ${stale ? 'bg-amber-500' : 'bg-emerald-500'}"></span><span>${label}</span>`;
+      }
+      if (badgeEl.className !== cls) badgeEl.className = cls;
+      if (badgeEl.innerHTML !== html) badgeEl.innerHTML = html;
+    }
+
+    function renderEgoRouteChipsBar(stop, buses) {
+      const bar = document.getElementById('egoRouteChipsBar');
+      if (!bar) return;
+      if (!stop || !buses || !buses.length || (state.proxyUrl && (state.liveLoading || state.liveError))) {
+        bar.classList.add('hidden');
+        bar.dataset.key = '';
+        return;
+      }
+      const pins = getPinnedRoutesForStop(stop.code);
+      const uniqueSet = new Set();
+      buses.forEach(b => { if (b.routeNo) uniqueSet.add(String(b.routeNo)); });
+      const routes = [...uniqueSet].sort((a, b) => {
+        const ap = pins.includes(a) ? 0 : 1, bp = pins.includes(b) ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+        return a.localeCompare(b, 'tr', { numeric: true });
+      });
+      if (state.egoRouteChip && !uniqueSet.has(state.egoRouteChip)) state.egoRouteChip = '';
+      if (routes.length < 2) {
+        bar.classList.add('hidden');
+        bar.dataset.key = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      const key = `${stop.code}|${state.egoRouteChip}|${pins.join(',')}|${routes.join(',')}`;
+      if (bar.dataset.key === key) return;
+      bar.dataset.key = key;
+      const chipCls = (act) => act
+        ? 'px-3 py-1 rounded-full btn-accent text-[11.5px] font-extrabold shrink-0 transition'
+        : 'px-3 py-1 rounded-full surface-card border text-main text-[11.5px] font-bold shrink-0 transition';
+      bar.innerHTML = `<button type="button" data-route-chip="" class="${chipCls(!state.egoRouteChip)}"${!state.egoRouteChip ? '' : ' style="border-color:var(--border-strong)"'}>Tümü (${buses.length})</button>` +
+        routes.map(rn => {
+          const act = state.egoRouteChip === rn;
+          const isPin = pins.includes(rn);
+          return `<button type="button" data-route-chip="${escHtml(rn)}" class="${chipCls(act)}"${act ? '' : ' style="border-color:var(--border-strong)"'}>${isPin ? '📌 ' : ''}${escHtml(rn)}</button>`;
+        }).join('');
     }
 
     function renderEgoView() {
@@ -4424,20 +4444,10 @@
         noteBanner.textContent = noteTxt ? `📝 ${noteTxt}` : '';
       }
 
-      const heroBar = document.getElementById('egoHeroCompactBar');
-      if (heroBar) heroBar.classList.add('hidden');
-
       document.getElementById('egoFavRibbon')?.classList.add('hidden');
 
       if (state.egoTab === 'stop') {
-        if (stop) tickEgoHeroStage(stop, buses);
-        const ctrl = document.getElementById('egoListControls');
-        ctrl.classList.add('hidden');
-        const showFilterBar = state.egoFilterOpen || state.egoFilter !== 'all';
-        document.getElementById('egoFilterBar').classList.toggle('hidden', !showFilterBar);
-        document.getElementById('egoFilterArrow').textContent = showFilterBar ? '▴' : '▾';
-        updateEgoFilterCounts(buses);
-
+        renderEgoRouteChipsBar(stop, buses);
         const box = document.getElementById('egoBusesList');
         if (!stop) {
           const favList = EGO_STOPS.filter(s => s.fav);
@@ -4593,7 +4603,7 @@
           box.innerHTML = `<div class="surface-card rounded-3xl p-5 text-center text-xs font-bold text-muted">Bu durakta şu an aktif araç görünmüyor.</div>`;
         } else {
           const filtered = getFilteredEgoBuses(buses);
-          const listKey = `${stop.code}|${state.egoFilter}|${state.egoInlineQuery}|P:${getPinnedRoutesForStop(stop.code).join(',')}|` + filtered.map(b => b.key).join(',');
+          const listKey = `${stop.code}|${state.egoFilter}|${state.egoRouteChip}|${state.egoInlineQuery}|P:${getPinnedRoutesForStop(stop.code).join(',')}|` + filtered.map(b => b.key).join(',');
           if (box.dataset.renderKey !== listKey) {
             box.dataset.renderKey = listKey;
             box.innerHTML = filtered.length ? filtered.map(b => buildBusCardHtml(b, stop)).join('') : `<div class="surface-card rounded-3xl p-5 text-center text-xs text-muted">Bu filtrede araç bulunamadı.</div>`;
@@ -4642,24 +4652,6 @@
       }).join('') : `<div class="text-xs text-muted text-center py-3">Henüz sorgulanan veya favori durağınız yok.</div>`;
     }
 
-    function tickEgoHeroStage(stop, buses) {
-      const eImg = document.getElementById('egoHeroBusImg'), eProg = document.getElementById('egoHeroProg');
-      if (stop && buses.length) {
-        const first = buses[0], effSec = getEffectiveBusSec(first);
-        const prog = (state.proxyUrl && first.isLive && effSec !== null) ? Math.max(0.14, Math.min(1, 1 - effSec / 900)) : (first.progress || 0.35);
-        if (eImg.dataset.srcKey !== first.busTypeKey) { eImg.dataset.srcKey = first.busTypeKey; eImg.src = first.busType.img; }
-        if (eProg) { eProg.style.width = `${Math.round(prog * 100)}%`; eProg.style.background = first.busType.accentHex || 'var(--accent)'; }
-        document.getElementById('egoHeroDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        document.getElementById('egoHeroPillTxt').textContent = `Hat ${first.routeNo} yaklaşıyor`;
-        const rawSign = (state.proxyUrl && !first.isLive) ? (first.sureText || 'Tarife') : formatCountdown(effSec);
-        document.getElementById('egoHeroAnimSign').textContent = String(rawSign).length > 16 ? 'Tarifeli' : rawSign;
-      } else {
-        if (eProg) eProg.style.width = '30%';
-        document.getElementById('egoHeroDot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-        document.getElementById('egoHeroPillTxt').textContent = stop ? `${stop.name.slice(0, 18)} • Bekleniyor` : 'Durak veya hat sorgulayın';
-        document.getElementById('egoHeroAnimSign').textContent = stop ? stop.code : 'Hazır';
-      }
-    }
 
     function tickEgoRoadStage(stop, buses) {
       if (!stop || !buses.length) {
@@ -7473,7 +7465,6 @@
     // =========================================================================
     // 8C. v5.5 FEATURES (SMART SEARCH, FARE CALC, NIGHT GUIDE, COMMUTE, SHARE, STATS)
     // =========================================================================
-    const COMMUTE_KEY = 'au_commute_v1';
     const FARE_CUSTOM_KEY = 'au_fare_custom_v1';
     const STATS_KEY = 'au_stats_v1';
 
@@ -7507,45 +7498,6 @@
       const gb = document.getElementById('statsGameBest'); if (gb) gb.textContent = String(_gBest || 0);
     }
 
-    function loadCommuteData() {
-      try {
-        const d = JSON.parse(localStorage.getItem(COMMUTE_KEY) || '{}');
-        return { home: d.home || null, work: d.work || null };
-      } catch { return { home: null, work: null }; }
-    }
-
-    function saveCommuteData(data) {
-      try { localStorage.setItem(COMMUTE_KEY, JSON.stringify(data)); } catch {}
-      updateHomeCommuteUI();
-    }
-
-    function updateHomeCommuteUI() {
-      const cm = loadCommuteData();
-      const hl = document.getElementById('commuteHomeLbl');
-      const wl = document.getElementById('commuteWorkLbl');
-      if (hl) hl.textContent = cm.home?.code ? (cm.home.name || cm.home.code) : 'Ev Ekle';
-      if (wl) wl.textContent = cm.work?.code ? (cm.work.name || cm.work.code) : 'İş / Okul';
-    }
-
-    function openCommuteModal() {
-      const cm = loadCommuteData();
-      const hc = document.getElementById('commuteHomeCodeIn');
-      const hn = document.getElementById('commuteHomeNameIn');
-      const wc = document.getElementById('commuteWorkCodeIn');
-      const wn = document.getElementById('commuteWorkNameIn');
-      if (hc) hc.value = cm.home?.code || '';
-      if (hn) hn.value = cm.home?.name || '';
-      if (wc) wc.value = cm.work?.code || '';
-      if (wn) wn.value = cm.work?.name || '';
-      const qBox = document.getElementById('commuteQuickPickBox');
-      if (qBox) {
-        const pool = [...EGO_STOPS.filter(s => s.fav), ...ANKARA_LANDMARKS].slice(0, 6);
-        qBox.innerHTML = pool.map(s =>
-          `<button type="button" data-cm-pick="${escHtml(s.code)}" data-cm-name="${escHtml((s.name || '').split(' ')[0])}" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">${escHtml(s.code)} ${escHtml((s.name || '').slice(0, 12))}</button>`
-        ).join('');
-      }
-      openModal('commuteModal');
-    }
 
     const _fareDefaults = { full: 26, student: 13, discount: 19, card: 31, sub: 350 };
     let _fareState = { type: 'full', transfers: 0, rides: 2, days: 22, prices: { ..._fareDefaults } };
@@ -7922,7 +7874,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.8';
+    const APP_VERSION = '5.9.9';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8080,8 +8032,19 @@
         busKey: busKey || ''
       };
       _liveTrackLastPush = 0;
-      tickLiveBusTrack(true);
-      showToast(`📡 ${state.liveTrack.routeNo} canlı bildirim takibi başladı`);
+      let startedNative = false;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.startLiveTrackService === 'function') {
+          const px = (state.proxyUrl && String(state.proxyUrl).trim()) || DEFAULT_PROXY_URL;
+          window.AndroidBridge.startLiveTrackService(stop.code, stop.name, state.liveTrack.routeNo, px);
+          startedNative = true;
+        }
+      } catch {}
+      if (!startedNative) {
+        tickLiveBusTrack(true);
+      }
+      renderLiveTrackBanner();
+      showToast(`📡 ${state.liveTrack.routeNo} canlı bildirim takibi başladı${startedNative ? ' (arka planda güncellenir)' : ''}`);
     }
     function stopLiveBusTrack(silent = false) {
       state.liveTrack = null;
@@ -8090,9 +8053,28 @@
           window.AndroidBridge.stopLiveTrackNotification();
         }
       } catch {}
+      renderLiveTrackBanner();
       if (!silent) showToast('Canlı takip durduruldu.');
     }
+    function renderLiveTrackBanner() {
+      const el = document.getElementById('liveTrackBanner');
+      if (!el) return;
+      const lt = state.liveTrack;
+      if (!lt) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      const txt = document.getElementById('liveTrackBannerTxt');
+      if (txt) txt.textContent = `Hat ${lt.routeNo} • ${lt.stopName} canlı takip ediliyor`;
+    }
     window.__auStopLiveTrack = function() { stopLiveBusTrack(true); };
+    window.__auOpenStopFromIntent = function(rawCode) {
+      const code = String(rawCode || '').replace(/\D/g, '').slice(0, 5);
+      if (!code) return;
+      try {
+        switchAppMode('ego');
+        switchEgoTab('stop', true);
+        selectEgoStop(code, '', '', null, null, true);
+      } catch {}
+    };
     function tickLiveBusTrack(force = false) {
       const lt = state.liveTrack;
       if (!lt) return;
@@ -8119,6 +8101,9 @@
         } else if (match.sureText) {
           body = String(match.sureText);
         }
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.startLiveTrackService === 'function') {
+        return; // Native LiveTrackService handles polling & updating even in background
       }
       const title = `Hat ${lt.routeNo} • ${lt.stopName}`;
       try {
@@ -8164,7 +8149,6 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
-      document.getElementById('egoHeroBusImg').src = BUS_TYPES.koruklu.img;
       document.getElementById('egoRoadSpriteImg').src = BUS_TYPES.solo.img;
       document.getElementById('trainFocusImg').src = TRAIN_SPRITE_URI;
       document.getElementById('trainRoadSpriteImg').src = TRAIN_SPRITE_URI;
@@ -8356,61 +8340,6 @@
       document.getElementById('homePlayGameBtn')?.addEventListener('click', () => openBusGame('', '', ''));
       document.getElementById('openFareCalcBtn')?.addEventListener('click', openFareCalcModal);
       document.getElementById('openNightGuideBtn')?.addEventListener('click', openNightGuideModal);
-      document.getElementById('commuteHomeBtn')?.addEventListener('click', () => {
-        const cm = loadCommuteData();
-        if (cm.home && cm.home.code) { selectEgoStop(cm.home.code, cm.home.name || ''); switchAppMode('ego'); switchEgoTab('stop', true); }
-        else openCommuteModal();
-      });
-      document.getElementById('commuteWorkBtn')?.addEventListener('click', () => {
-        const cm = loadCommuteData();
-        if (cm.work && cm.work.code) { selectEgoStop(cm.work.code, cm.work.name || ''); switchAppMode('ego'); switchEgoTab('stop', true); }
-        else openCommuteModal();
-      });
-      document.getElementById('commuteRouteBtn')?.addEventListener('click', () => {
-        const cm = loadCommuteData();
-        if (!cm.home?.code || !cm.work?.code) { openCommuteModal(); showToast('Önce Ev ve İş duraklarını kaydedin.'); return; }
-        const hr = getAnkaraTimeParts().h;
-        const morning = hr >= 4 && hr < 15;
-        const fromSt = morning ? cm.home : cm.work;
-        const toSt = morning ? cm.work : cm.home;
-        switchAppMode('ego'); switchEgoTab('go', true);
-        const fi = document.getElementById('goFromInput'), ti = document.getElementById('goToInput');
-        if (fi) fi.value = fromSt.code;
-        if (ti) ti.value = toSt.code;
-        showToast(`⇄ ${morning ? 'Ev → İş' : 'İş → Ev'} rotası hazırlandı!`);
-      });
-      document.getElementById('commuteEditBtn')?.addEventListener('click', openCommuteModal);
-      document.getElementById('closeCommuteBtn')?.addEventListener('click', () => closeModal('commuteModal'));
-      document.getElementById('closeFareCalcBtn')?.addEventListener('click', () => closeModal('fareCalcModal'));
-      document.getElementById('closeNightGuideBtn')?.addEventListener('click', () => closeModal('nightGuideModal'));
-      document.getElementById('commuteForm')?.addEventListener('submit', e => {
-        e.preventDefault();
-        const hc = document.getElementById('commuteHomeCodeIn').value.replace(/\D/g, '').slice(0, 5);
-        const hn = document.getElementById('commuteHomeNameIn').value.trim();
-        const wc = document.getElementById('commuteWorkCodeIn').value.replace(/\D/g, '').slice(0, 5);
-        const wn = document.getElementById('commuteWorkNameIn').value.trim();
-        const data = {
-          home: hc.length >= 4 ? { code: hc, name: hn || 'Ev' } : null,
-          work: wc.length >= 4 ? { code: wc, name: wn || 'İş / Okul' } : null
-        };
-        saveCommuteData(data);
-        closeModal('commuteModal');
-        showToast('Ev ↔ İş kısayolları kaydedildi!');
-      });
-      document.getElementById('clearCommuteBtn')?.addEventListener('click', () => {
-        saveCommuteData({ home: null, work: null });
-        document.getElementById('commuteHomeCodeIn').value = '';
-        document.getElementById('commuteHomeNameIn').value = '';
-        document.getElementById('commuteWorkCodeIn').value = '';
-        document.getElementById('commuteWorkNameIn').value = '';
-        showToast('Kısayollar temizlendi.');
-      });
-      document.getElementById('commuteQuickPickBox')?.addEventListener('click', e => {
-        const b = e.target.closest('[data-cm-pick]'); if (!b) return;
-        const hIn = document.getElementById('commuteHomeCodeIn'), wIn = document.getElementById('commuteWorkCodeIn');
-        if (!hIn.value.trim()) { hIn.value = b.dataset.cmPick; document.getElementById('commuteHomeNameIn').value = b.dataset.cmName || 'Ev'; }
-        else { wIn.value = b.dataset.cmPick; document.getElementById('commuteWorkNameIn').value = b.dataset.cmName || 'İş / Okul'; }
-      });
       document.querySelectorAll('.fare-type-btn').forEach(b => b.addEventListener('click', () => { _fareState.type = b.dataset.fareType; renderFareCalc(); }));
       document.querySelectorAll('.fare-tr-btn').forEach(b => b.addEventListener('click', () => { _fareState.transfers = Number(b.dataset.fareTr) || 0; renderFareCalc(); }));
       ['fareRidesInput', 'fareDaysInput', 'fareEditFull', 'fareEditStudent', 'fareEditDiscount', 'fareEditCard', 'fareEditSub'].forEach(id => {
@@ -8423,7 +8352,6 @@
         switchAppMode('ego');
         if (typeof openEgoLineDirectly === 'function') openEgoLineDirectly(b.dataset.nightLine, 'times');
       });
-      updateHomeCommuteUI();
 
       document.getElementById('homeEgoQuickChips').addEventListener('click', e => {
         const b = e.target.closest('[data-home-stop]'); if (!b) return;
@@ -8766,10 +8694,12 @@
         document.getElementById('saveFavStopBtn').textContent = mode === 'fav' ? '★ Favoriye Kaydet' : 'Kaydet';
         const inp = document.getElementById('favStopNameInput');
         const noteInp = document.getElementById('favStopNoteInput');
+        const walkInp = document.getElementById('favStopWalkMinInput');
         const isGeneric = /^DURAK\s+\d+$/i.test(stopObj.name.trim());
         inp.value = isGeneric ? '' : stopObj.name;
         inp.placeholder = isGeneric ? `İsim yazın (örn. Ev, İş, ${stopObj.code})...` : 'Örn: Ev Durağı, İş, Kızılay...';
         if (noteInp) noteInp.value = stopObj.note || '';
+        if (walkInp) walkInp.value = stopObj.walkMin > 0 ? String(stopObj.walkMin) : '';
         openModal('favStopModal');
         setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 60);
       }
@@ -8791,6 +8721,11 @@
         target.name = finalName;
         const noteInp = document.getElementById('favStopNoteInput');
         if (noteInp) target.note = noteInp.value.trim().slice(0, 60);
+        const walkInp = document.getElementById('favStopWalkMinInput');
+        if (walkInp) {
+          const wm = Math.max(0, Math.min(45, Math.round(Number(walkInp.value) || 0)));
+          target.walkMin = wm;
+        }
         if (_favModalMode === 'fav') target.fav = true;
         saveStops();
         closeModal('favStopModal');
@@ -8831,7 +8766,6 @@
         }
       });
       document.getElementById('egoBackToListBtn').addEventListener('click', clearEgoStopToList);
-      document.getElementById('egoOpenStopsBtn').addEventListener('click', () => { renderStopsDrawer(); openModal('stopsDrawerModal'); });
       document.getElementById('egoStopName')?.addEventListener('click', () => {
         const stop = getCurrentEgoStop();
         if (!stop) return;
@@ -8848,17 +8782,29 @@
         }
         hapticTap('light');
       });
-      document.getElementById('egoInlineSearch').addEventListener('input', e => { state.egoInlineQuery = e.target.value; renderEgoView(); });
-      document.getElementById('egoToggleFilterBtn').addEventListener('click', () => { state.egoFilterOpen = !state.egoFilterOpen; renderEgoView(); });
-      document.getElementById('egoOpenFleetBtn').addEventListener('click', () => {
-        const fg = document.getElementById('egoFleetGuide');
-        if (!fg.dataset.ready) {
-          fg.dataset.ready = '1';
-          fg.innerHTML = Object.values(BUS_TYPES).map(bt => `<div class="p-2.5 rounded-2xl surface-sub flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold text-main">${escHtml(bt.label)}</div><div class="text-[10px] text-muted">${escHtml(bt.model)} • ${escHtml(bt.capacity)}</div></div><img src="${bt.img}" alt="${escHtml(bt.label)}" class="w-20 h-auto object-contain shrink-0" /></div>`).join('');
-        }
-        openModal('fleetModal');
+      document.getElementById('egoInlineSearch')?.addEventListener('input', e => { state.egoInlineQuery = e.target.value; renderEgoView(); });
+      document.getElementById('stopLiveTrackBannerBtn')?.addEventListener('click', () => stopLiveBusTrack(false));
+      const pinWBtn = document.getElementById('settingsPinWidgetBtn');
+      if (pinWBtn && window.AndroidBridge && typeof window.AndroidBridge.requestPinBusWidget === 'function') {
+        pinWBtn.classList.remove('hidden');
+        pinWBtn.addEventListener('click', () => {
+          closeModal('settingsModal');
+          window.AndroidBridge.requestPinBusWidget();
+        });
+      }
+      document.getElementById('egoFreshnessBadge')?.addEventListener('click', () => {
+        const st = getCurrentEgoStop();
+        if (!st || !state.proxyUrl) return;
+        hapticTap('light');
+        fetchLiveEgoStop(st.code, false);
       });
-      document.querySelectorAll('.ego-filter-btn').forEach(btn => btn.addEventListener('click', () => { state.egoFilter = btn.dataset.egoFilter; renderEgoView(); }));
+      document.getElementById('egoRouteChipsBar')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-route-chip]');
+        if (!btn) return;
+        state.egoRouteChip = btn.dataset.routeChip || '';
+        hapticTap('light');
+        renderEgoView();
+      });
 
       // Landmark & saved stops clicks
       document.getElementById('egoBusesList').addEventListener('click', e => {
@@ -9481,7 +9427,6 @@
           const stop = getCurrentEgoStop(), buses = getActiveEgoBuses();
           updateEgoStopMeta(stop, buses);
           if (state.egoTab === 'stop') {
-            if (stop) tickEgoHeroStage(stop, buses);
             if (stop && buses.length && !(state.proxyUrl && (state.liveLoading || state.liveError))) tickEgoBusCardsInPlace(getFilteredEgoBuses(buses));
           } else if (state.egoTab === 'map') {
             if (state.egoMapSub === 'road') tickEgoRoadStage(stop, buses);

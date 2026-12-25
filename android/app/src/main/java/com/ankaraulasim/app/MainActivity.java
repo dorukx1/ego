@@ -6,10 +6,12 @@ import android.app.Activity;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -98,6 +100,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean keepScreenOnActive = false;
     private long lastBackPressMs = 0L;
     private BroadcastReceiver silenceReceiver;
+    private String pendingOpenStopCode = null;
+    private boolean pageLoaded = false;
 
     private ActivityResultLauncher<Intent> fileChooserLauncher;
     private ActivityResultLauncher<Intent> createDocLauncher;
@@ -218,6 +222,13 @@ public class MainActivity extends AppCompatActivity {
                 openExternal(uri);
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageLoaded = true;
+                flushPendingOpenStopCode();
+            }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -297,6 +308,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        captureOpenStopIntent(getIntent());
         webView.loadUrl(APP_URL);
     }
 
@@ -411,7 +423,7 @@ public class MainActivity extends AppCompatActivity {
             public void onReceive(Context context, Intent intent) {
                 String action = intent != null ? intent.getAction() : "";
                 if (ACTION_STOP_LIVE_TRACK.equals(action)) {
-                    NotificationManagerCompat.from(MainActivity.this).cancel(NOTIF_ID_LIVE);
+                    LiveTrackService.stop(MainActivity.this);
                     if (webView != null) {
                         webView.post(() -> webView.evaluateJavascript(
                                 "window.__auStopLiveTrack && window.__auStopLiveTrack()", null));
@@ -589,12 +601,49 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureOpenStopIntent(intent);
+        flushPendingOpenStopCode();
+    }
+
+    private void captureOpenStopIntent(Intent intent) {
+        if (intent == null) return;
+        String code = intent.getStringExtra("open_stop_code");
+        if (code != null) {
+            String digits = code.replaceAll("\\D", "");
+            if (!digits.isEmpty()) {
+                pendingOpenStopCode = digits;
+            }
+            intent.removeExtra("open_stop_code");
+        }
+    }
+
+    private void flushPendingOpenStopCode() {
+        if (!pageLoaded || webView == null || pendingOpenStopCode == null || pendingOpenStopCode.isEmpty()) {
+            return;
+        }
+        final String code = pendingOpenStopCode;
+        pendingOpenStopCode = null;
+        webView.postDelayed(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__auOpenStopFromIntent && window.__auOpenStopFromIntent('" + code + "')",
+                        null);
+            }
+        }, 120);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         updateWebViewCacheMode();
+        BusWidgetProvider.refreshAllWidgets(this);
         if (webView != null) {
             webView.onResume();
             webView.resumeTimers();
+            flushPendingOpenStopCode();
         }
     }
 
@@ -998,13 +1047,54 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
+        public void startLiveTrackService(String stopCode, String stopName, String routeNo, String proxyUrl) {
+            runOnUiThread(() -> {
+                if (!isNotifGrantedInternal()) {
+                    requestNotificationPermission();
+                }
+                LiveTrackService.start(MainActivity.this, stopCode, stopName, routeNo, proxyUrl);
+            });
+        }
+
+        @JavascriptInterface
         public void updateLiveTrackNotification(String title, String body, String stopCode) {
             runOnUiThread(() -> showLiveTrackNotificationInternal(title, body, stopCode));
         }
 
         @JavascriptInterface
         public void stopLiveTrackNotification() {
-            runOnUiThread(() -> NotificationManagerCompat.from(MainActivity.this).cancel(NOTIF_ID_LIVE));
+            runOnUiThread(() -> {
+                LiveTrackService.stop(MainActivity.this);
+                NotificationManagerCompat.from(MainActivity.this).cancel(NOTIF_ID_LIVE);
+            });
+        }
+
+        @JavascriptInterface
+        public void refreshWidgets() {
+            BusWidgetProvider.refreshAllWidgets(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestPinBusWidget() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
+                        if (mgr != null && mgr.isRequestPinAppWidgetSupported()) {
+                            ComponentName provider = new ComponentName(MainActivity.this, BusWidgetProvider.class);
+                            mgr.requestPinAppWidget(provider, null, null);
+                            return;
+                        }
+                    }
+                    Toast.makeText(MainActivity.this,
+                            "Ana ekrana uzun basıp Widget'lar menüsünden Ankara Ulaşım'ı ekleyebilirsiniz.",
+                            Toast.LENGTH_LONG).show();
+                } catch (RuntimeException e) {
+                    Toast.makeText(MainActivity.this,
+                            "Widget eklenemedi. Ana ekrandan manuel ekleyebilirsiniz.",
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
         }
     }
 
