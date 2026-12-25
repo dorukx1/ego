@@ -1,9 +1,9 @@
-const CORE_CACHE = 'ankara-ulasim-core-v52';
-const CDN_CACHE = 'ankara-ulasim-cdn-v52';
-const API_CACHE = 'ankara-ulasim-api-v52';
+const CORE_CACHE = 'ankara-ulasim-core-v53';
+const CDN_CACHE = 'ankara-ulasim-cdn-v53';
+const API_CACHE = 'ankara-ulasim-api-v53';
 const VALID_CACHES = [CORE_CACHE, CDN_CACHE, API_CACHE];
 
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+const CORE_ASSETS = ['./', './index.html', './styles.css', './app-core.js', './app-ego.js', './app-rail.js', './app-features.js', './app-init.js', './manifest.json'];
 const CDN_HOSTS = new Set([
   'cdn.tailwindcss.com',
   'unpkg.com',
