@@ -26,7 +26,7 @@ jobs:
       - name: Sync web assets into Android project
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp index.html manifest.json sw.js logo.png android/app/src/main/assets/www/
+          cp index.html styles.css app-*.js manifest.json sw.js logo.png android/app/src/main/assets/www/
           rm -rf android/app/src/main/assets/www/media
           cp -r media android/app/src/main/assets/www/
 
@@ -57,7 +57,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AnkaraUlasim-v6.0.5-apk
+          name: AnkaraUlasim-v6.0.6-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish APK to GitHub Release
