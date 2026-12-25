@@ -1448,24 +1448,16 @@
               <div class="asphalt-layer"></div>
               <div class="lane-dashes"></div>
               <div class="absolute inset-x-0 top-0 h-14 pointer-events-none z-[5]" style="background:linear-gradient(180deg,rgba(2,6,23,0.45) 0%,rgba(2,6,23,0) 100%);"></div>
-              <div class="anim-stage-pill" style="top:9px;left:10px;">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                <span id="egoStopStagePill" class="truncate">Ankara Bulvarı</span>
-              </div>
               <button id="egoStopStageFleetBtn" type="button" title="Araç ve filo detaylarını gör" class="anim-station-sign flex items-center gap-1 cursor-pointer active:scale-95 transition" style="top:9px;right:10px;">
-                <span id="egoStopStageCode">DURAK</span>
+                <span>🚌 Filo</span>
                 <span class="opacity-70">›</span>
               </button>
               <div id="egoStopStageSpriteWrap" style="position:absolute;bottom:24px;left:6%;width:130px;z-index:10;pointer-events:auto;cursor:pointer;transition:left 0.9s cubic-bezier(0.25,0.46,0.45,0.94);" title="Araç detayını gör">
                 <div class="ego-stage-headlight" aria-hidden="true"></div>
                 <img id="egoStopStageImg" src="./media/img/bus_solo.webp" alt="Yaklaşan EGO Otobüsü" class="ego-stage-bus-bob w-full h-auto object-contain block" />
               </div>
-              <div id="egoStopStageHud" class="train-eta-hud dir-right" style="bottom:18px;right:10px;padding:6px 10px;min-width:96px;max-width:148px;">
-                <div class="train-hud-sub">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
-                  <span>SIRADAKİ OTOBÜS</span>
-                </div>
-                <div id="egoStopStageEta" class="train-beam-eta" style="font-size:18px;color:#FFFFFF;">--</div>
+              <div id="egoStopStageHud" class="train-eta-hud dir-right" style="bottom:18px;right:10px;padding:7px 11px;min-width:96px;max-width:148px;">
+                <div id="egoStopStageEta" class="train-beam-eta" style="font-size:19px;color:#FFFFFF;">--</div>
                 <div id="egoStopStageMeta" class="text-[10px] font-bold text-white/90 truncate mt-0.5">--</div>
               </div>
             </div>
@@ -1651,7 +1643,6 @@
         <!-- Station + Direction Integrated Hero Card -->
         <div id="railHeroCard" data-rail="B1" class="hero-train-card rounded-3xl p-4 space-y-3">
           <div class="space-y-1.5">
-            <div id="trainHeroSub" class="text-[10px] font-semibold text-white/80 uppercase tracking-wider truncate">Başkentray • Resmî Tarife</div>
             <div class="flex items-center justify-between gap-2">
               <h2 id="trainHeroName" class="text-[21px] font-black tracking-tight leading-tight truncate min-w-0 flex-1">Ankara</h2>
               <div class="flex items-center gap-1 shrink-0">
@@ -1669,7 +1660,7 @@
                 </button>
               </div>
             </div>
-            <div id="trainTransferBadges" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="trainTransferBadges" class="flex flex-wrap items-center gap-1.5 empty:hidden"></div>
           </div>
 
           <div class="flex items-center gap-2">
@@ -1695,10 +1686,9 @@
             <div class="dual-pills-bar" style="z-index:20;">
               <div id="trainFocusPill" class="dual-pill-item tabular-nums">
                 <span id="trainFocusDot" class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-                <span id="trainFocusPillTxt">Kayaş Yönü → • Varış --:--</span>
+                <span id="trainFocusPillTxt">Varış --:--</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <div id="trainFocusSign" class="anim-station-sign" style="position:static;">Ankara</div>
                 <button id="trainTurnDirBtn" type="button" class="train-dir-swap-btn" title="Karşı yöne bak" aria-label="Karşı yöne bak">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l-4-4 4-4"/><path d="M3 12h18"/><path d="M17 8l4 4-4 4"/></svg>
                 </button>
@@ -1706,9 +1696,9 @@
             </div>
 
             <div id="trainEtaHud" class="train-eta-hud dir-right">
-              <div class="train-hud-sub">
+              <div id="trainHudSubRow" class="train-hud-sub hidden">
                 <span id="trainHudDot" class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
-                <span id="trainHudSubLbl">VARIŞA KALAN</span>
+                <span id="trainHudSubLbl"></span>
               </div>
               <span id="trainLightEta" class="train-beam-eta">-- dk</span>
             </div>
@@ -2048,9 +2038,8 @@
         </div>
 
         <div data-set-sec="backup" class="hidden space-y-3">
-          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Yedekle & Paylaş</button>
-        <div class="space-y-2 pt-2">
-          <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Yedekle &amp; Paylaş</div>
+          <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Yedekle &amp; Paylaş</button>
+        <div class="space-y-2 pt-1">
           <div class="grid grid-cols-3 gap-1.5">
             <button id="exportFavsBtn" type="button" class="py-2 px-2 rounded-xl surface-sub text-main text-[10.5px] font-bold">📥 Yedek İndir</button>
             <button id="importFavsBtn" type="button" class="py-2 px-2 rounded-xl surface-sub text-main text-[10.5px] font-bold">📤 Yedek Yükle</button>
@@ -2063,8 +2052,7 @@
 
         <div data-set-sec="stats" class="hidden space-y-3">
           <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Özet</button>
-        <div class="space-y-2 pt-2">
-          <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Yolculuk &amp; Oyun Özeti</div>
+        <div class="space-y-2 pt-1">
           <div class="grid grid-cols-4 gap-1.5 text-center">
             <div class="surface-sub rounded-xl p-2"><div id="statsStopsCount" class="text-sm font-black tabular-nums text-main">0</div><div class="text-[9.5px] font-semibold text-muted">Durak</div></div>
             <div class="surface-sub rounded-xl p-2"><div id="statsFavsCount" class="text-sm font-black tabular-nums text-main">0</div><div class="text-[9.5px] font-semibold text-muted">Favori</div></div>
@@ -2076,10 +2064,10 @@
 
         <div data-set-sec="update" class="hidden space-y-3">
           <button type="button" data-set-back class="flex items-center gap-1.5 text-[12px] font-extrabold text-main"><i data-lucide="arrow-left" class="w-4 h-4"></i>Uygulama Güncelleme</button>
-        <div class="space-y-2 pt-2">
+        <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.0.4</span>
+            <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Mevcut Sürüm</div>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.0.5</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -5232,27 +5220,44 @@
     }
 
 
+    const _CONCISE_BUS_LABELS = {
+      koruklu: 'Körüklü',
+      man_mavi: 'Mavi Körüklü',
+      solo: 'Solo 12m',
+      man_solo: 'Mavi Solo',
+      midibus: 'Karsan Midibüs',
+      oho: 'Mavi ÖHO',
+      elektrikli: 'Elektrikli'
+    };
+
     function tickEgoRoadStage(stop, buses) {
+      const badgeEl = document.getElementById('egoRoadBadgeTxt');
       if (!stop || !buses.length) {
         document.getElementById('egoRoadLine').textContent = '--';
         document.getElementById('egoRoadType').textContent = stop ? 'Araç bekleniyor' : 'Durak seçiniz';
         document.getElementById('egoRoadEta').textContent = '--';
         document.getElementById('egoShelterCode').textContent = stop ? stop.code : 'DURAK';
-        document.getElementById('egoRoadBadgeTxt').textContent = stop ? `${stop.name} — araç bekleniyor` : 'Durak seçiniz...';
+        if (badgeEl) {
+          badgeEl.classList.remove('hidden');
+          badgeEl.textContent = stop ? `${stop.name} — araç bekleniyor` : 'Durak seçiniz...';
+        }
         return;
       }
       const b = buses[0], effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
       const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
       const prog = isLiveNow ? Math.max(0.08, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
       document.getElementById('egoRoadLine').textContent = b.routeNo;
-      document.getElementById('egoRoadType').textContent = b.busType.shortLabel;
+      document.getElementById('egoRoadType').textContent = _CONCISE_BUS_LABELS[b.busTypeKey] || b.busType.shortLabel;
       document.getElementById('egoRoadEta').textContent = etaTxt;
       document.getElementById('egoShelterCode').textContent = stop.code;
-      document.getElementById('egoRoadBadgeTxt').textContent = isLiveNow ? `Canlı GPS • ${etaTxt}` : b.currentLabel;
+      if (badgeEl) {
+        badgeEl.classList.toggle('hidden', Boolean(isLiveNow));
+        if (!isLiveNow) badgeEl.textContent = b.currentLabel || '';
+      }
       const img = document.getElementById('egoRoadSpriteImg');
       if (img.dataset.srcKey !== b.busTypeKey) { img.dataset.srcKey = b.busTypeKey; img.src = b.busType.img; }
       document.getElementById('egoRoadSpriteWrap').style.left = `${(18 + prog * 60).toFixed(1)}%`;
-      document.getElementById('egoRoadStrip').innerHTML = `<span>Yaklaşıyor</span><span class="text-rose-300 font-bold">★ ${escHtml(stop.code)} ${escHtml(stop.name.slice(0, 22))}</span>`;
+      document.getElementById('egoRoadStrip').innerHTML = `<span>Yaklaşıyor</span><span class="text-rose-300 font-bold">★ ${escHtml(stop.name.slice(0, 26))}</span>`;
     }
 
     function tickEgoStopStage(stop, buses) {
@@ -5263,17 +5268,13 @@
       card.classList.toggle('hidden', !shouldShow);
       if (wasHidden !== !shouldShow && typeof syncActiveSceneVideos === 'function') syncActiveSceneVideos();
       if (!shouldShow) return;
-      const codeEl = document.getElementById('egoStopStageCode');
-      const pillEl = document.getElementById('egoStopStagePill');
       const etaEl = document.getElementById('egoStopStageEta');
       const metaEl = document.getElementById('egoStopStageMeta');
       const imgEl = document.getElementById('egoStopStageImg');
       const wrapEl = document.getElementById('egoStopStageSpriteWrap');
-      if (codeEl) codeEl.textContent = stop.code;
       const list = (Array.isArray(buses) && buses.length) ? getFilteredEgoBuses(buses) : [];
       const b = list[0] || (Array.isArray(buses) ? buses[0] : null);
       if (!b) {
-        if (pillEl) pillEl.textContent = stop.name;
         if (etaEl) etaEl.textContent = '--';
         if (metaEl) metaEl.textContent = 'Araç bekleniyor';
         if (wrapEl) wrapEl.style.left = '8%';
@@ -5282,9 +5283,9 @@
       const effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
       const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
       const prog = isLiveNow ? Math.max(0.08, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
-      if (pillEl) pillEl.textContent = isLiveNow ? `Canlı GPS • ${b.routeNo}` : (b.currentLabel || stop.name);
+      const shortType = _CONCISE_BUS_LABELS[b.busTypeKey] || b.busType.shortLabel;
       if (etaEl) etaEl.textContent = etaTxt;
-      if (metaEl) metaEl.textContent = `${b.routeNo} • ${b.busType.shortLabel}`;
+      if (metaEl) metaEl.textContent = `${b.routeNo} • ${shortType}`;
       if (imgEl && imgEl.dataset.srcKey !== b.busTypeKey) {
         imgEl.dataset.srcKey = b.busTypeKey;
         imgEl.src = b.busType.img;
@@ -6855,8 +6856,7 @@
     }
 
     function describeRailSegment(nextTr, dirObj, targetStIdx) {
-      const originTxt = `${dirObj.to} yönü treni`;
-      if (!nextTr) return `${originTxt}: sefer bekleniyor`;
+      if (!nextTr) return 'Şu an aktif sefer bekleniyor';
       if (nextTr.isTomorrow) return `Bugün son sefer geçti • İlk tren ${nextTr.arrStr}`;
       const targetSt = dirObj.st[targetStIdx], minAway = nextTr.diffSec / 60;
       const curOff = Math.max(0, targetSt.o - minAway);
@@ -6864,9 +6864,9 @@
       for (let i = 0; i < dirObj.st.length - 1; i++) {
         if (curOff >= dirObj.st[i].o && curOff <= dirObj.st[i + 1].o) { next = dirObj.st[i + 1]; break; }
       }
-      if (curOff <= 0.4) return `${originTxt} ${dirObj.from} istasyonundan yeni kalktı`;
-      if (next.c === targetSt.c || minAway <= 2.2) return `${originTxt} ${targetSt.n} istasyonuna yaklaşıyor`;
-      return `${originTxt} ${next.n} istasyonuna yaklaşıyor (${toTurkishDative(targetSt.n)} ${Math.ceil(minAway)} dk)`;
+      if (curOff <= 0.4) return `Tren ${dirObj.from} istasyonundan yeni kalktı`;
+      if (next.c === targetSt.c || minAway <= 2.2) return `Tren perona yaklaşıyor`;
+      return `Tren ${next.n} istasyonuna yaklaşıyor`;
     }
 
     function renderTrainView() {
@@ -6883,7 +6883,8 @@
       });
       const heroCard = document.getElementById('railHeroCard');
       if (heroCard) heroCard.setAttribute('data-rail', lk);
-      document.getElementById('trainHeroSub').textContent = th.badge;
+      const heroSubEl = document.getElementById('trainHeroSub');
+      if (heroSubEl) heroSubEl.textContent = th.badge;
       document.getElementById('trainHeroName').textContent = st.n;
 
       const selEl = document.getElementById('trainStationSelect');
@@ -6906,23 +6907,19 @@
       const rImg = document.getElementById('trainRoadSpriteImg');
       if (rImg && rImg.dataset.rail !== lk) { rImg.dataset.rail = lk; rImg.src = sprUri; rImg.alt = spec.name; }
 
-      // Duration & clickable cross-line transfer badges
-      const d0St = d0.st.find(x => x.c === stCode), d1St = d1.st.find(x => x.c === stCode);
+      // Clickable cross-line transfer badges ONLY (no redundant origin duration pills)
       const trBadges = document.getElementById('trainTransferBadges');
+      const trList = st.tr || [];
+      trBadges.classList.toggle('hidden', trList.length === 0);
       const badgeKey = `${lk}:${stCode}`;
       if (trBadges.dataset.key !== badgeKey) {
         trBadges.dataset.key = badgeKey;
-        const durA = d1St ? `${d1.from}'dan ${d1St.o} dk` : '';
-        const durB = d0St ? `${d0.from}'dan ${d0St.o} dk` : '';
-        trBadges.innerHTML =
-          (durA ? `<span class="px-2 py-0.5 rounded-full bg-white/15 text-white/90 text-[10px] font-semibold whitespace-nowrap shrink-0">${escHtml(durA)}</span>` : '') +
-          (durB ? `<span class="px-2 py-0.5 rounded-full bg-white/15 text-white/90 text-[10px] font-semibold whitespace-nowrap shrink-0">${escHtml(durB)}</span>` : '') +
-          (st.tr || []).map(tr => tr.s && tr.s !== 'TRAIN'
-            ? `<button type="button" data-rail-transfer="${escHtml(tr.s)}" data-rail-tr-st="${escHtml(tr.c || '')}" class="px-2 py-0.5 rounded-full bg-amber-400/30 hover:bg-amber-400/45 text-white text-[10px] font-extrabold transition whitespace-nowrap shrink-0">⇄ ${escHtml(tr.t)} Aktarma</button>`
-            : (tr.s === 'TRAIN'
-              ? `<button type="button" data-rail-transfer="B1" data-rail-tr-st="${escHtml(tr.c || '13')}" class="px-2 py-0.5 rounded-full bg-amber-400/30 hover:bg-amber-400/45 text-white text-[10px] font-extrabold transition whitespace-nowrap shrink-0">⇄ Başkentray Aktarma</button>`
-              : `<span class="px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-extrabold whitespace-nowrap shrink-0">${escHtml(tr.t)} Aktarma</span>`)
-          ).join('');
+        trBadges.innerHTML = trList.map(tr => tr.s && tr.s !== 'TRAIN'
+          ? `<button type="button" data-rail-transfer="${escHtml(tr.s)}" data-rail-tr-st="${escHtml(tr.c || '')}" class="px-2 py-0.5 rounded-full bg-amber-400/30 hover:bg-amber-400/45 text-white text-[10px] font-extrabold transition whitespace-nowrap shrink-0">⇄ ${escHtml(tr.t)} Aktarma</button>`
+          : (tr.s === 'TRAIN'
+            ? `<button type="button" data-rail-transfer="B1" data-rail-tr-st="${escHtml(tr.c || '13')}" class="px-2 py-0.5 rounded-full bg-amber-400/30 hover:bg-amber-400/45 text-white text-[10px] font-extrabold transition whitespace-nowrap shrink-0">⇄ Başkentray Aktarma</button>`
+            : `<span class="px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-extrabold whitespace-nowrap shrink-0">${escHtml(tr.t)} Aktarma</span>`)
+        ).join('');
       }
 
       const tfRib = document.getElementById('trainFavRibbon');
@@ -7002,19 +6999,29 @@
         }, structural);
       }
 
+      const fHudRow = document.getElementById('trainHudSubRow');
       const fHudSub = document.getElementById('trainHudSubLbl'), fHudDot = document.getElementById('trainHudDot'), fLightEta = document.getElementById('trainLightEta');
-      if (!fNextTr) { fHudSub.textContent = 'DURUM'; fHudDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400'; fLightEta.textContent = 'Sefer yok'; }
-      else if (fNextTr.isTomorrow) { fHudSub.textContent = 'İLK SEFER'; fHudDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300'; fLightEta.textContent = fNextTr.arrStr; }
-      else if (fNextTr.diffSec <= 20) { fHudSub.textContent = 'PERONDA'; fHudDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'; fLightEta.textContent = 'İstasyonda'; }
-      else {
-        fHudSub.textContent = 'VARIŞA KALAN'; fHudDot.className = `w-1.5 h-1.5 rounded-full ${isRight ? 'bg-amber-300' : 'bg-sky-300'} animate-pulse`;
+      if (!fNextTr) {
+        if (fHudRow) fHudRow.classList.add('hidden');
+        fLightEta.textContent = 'Sefer yok';
+      } else if (fNextTr.isTomorrow) {
+        if (fHudRow) fHudRow.classList.remove('hidden');
+        if (fHudSub) fHudSub.textContent = 'İLK SEFER';
+        if (fHudDot) fHudDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
+        fLightEta.textContent = fNextTr.arrStr;
+      } else if (fNextTr.diffSec <= 20) {
+        if (fHudRow) fHudRow.classList.add('hidden');
+        fLightEta.textContent = 'Peronda';
+      } else {
+        if (fHudRow) fHudRow.classList.add('hidden');
         const mm = Math.floor(fNextTr.diffSec / 60), ss = String(fNextTr.diffSec % 60).padStart(2, '0');
         fLightEta.innerHTML = mm > 0 ? `${mm}<span class="train-beam-unit">dk</span> ${ss}<span class="train-beam-unit">sn</span>` : `${fNextTr.diffSec}<span class="train-beam-unit">sn</span>`;
       }
 
-      document.getElementById('trainFocusPillTxt').textContent = `${isRight ? dirObj.to + ' Yönü →' : '← ' + dirObj.to + ' Yönü'} • ${fNextTr ? (fNextTr.isTomorrow ? 'İlk ' + fNextTr.arrStr : 'Varış ' + fNextTr.arrStr) : '--:--'}`;
+      document.getElementById('trainFocusPillTxt').textContent = fNextTr ? (fNextTr.isTomorrow ? 'İlk Sefer ' + fNextTr.arrStr : 'Varış ' + fNextTr.arrStr) : 'Sefer yok';
       document.getElementById('trainFocusDot').className = `w-1.5 h-1.5 rounded-full ${isRight ? 'bg-rose-400' : 'bg-sky-400'} animate-pulse`;
-      document.getElementById('trainFocusSign').textContent = st.n;
+      const fSignEl = document.getElementById('trainFocusSign');
+      if (fSignEl) fSignEl.textContent = st.n;
 
       // 3-station live rail strip under track
       const maxStart = Math.max(0, dirObj.st.length - 3);
@@ -7744,9 +7751,14 @@
       const st = spec.canonical.find(s => s.c === stCode) || spec.canonical[0];
       const nextTr = getNextRailForStation(lk, stCode, dirIdx, nowMin)[0];
       const prog = nextTr && !nextTr.isTomorrow ? Math.max(0.08, Math.min(0.88, 1 - nextTr.diffSec / 600)) : 0.14;
-      document.getElementById('trainRoadTitle').textContent = `${dirObj.to} Yönü En Yakın Tren`;
+      document.getElementById('trainRoadTitle').textContent = `${dirObj.to} Yönü`;
       document.getElementById('trainRoadEta').textContent = nextTr ? (nextTr.isTomorrow ? 'İlk ' + nextTr.arrStr : formatCountdown(nextTr.diffSec)) : '--';
-      document.getElementById('trainRoadBadgeTxt').textContent = nextTr ? (nextTr.isTomorrow ? `Son sefer geçti • İlk tren ${nextTr.arrStr}` : `${st.n} peronuna ${formatCountdown(nextTr.diffSec)}`) : 'Sefer bekleniyor';
+      const rBadge = document.getElementById('trainRoadBadgeTxt');
+      if (rBadge) {
+        const showBadge = !nextTr || nextTr.isTomorrow;
+        rBadge.classList.toggle('hidden', !showBadge);
+        if (showBadge) rBadge.textContent = nextTr ? `Son sefer geçti • İlk tren ${nextTr.arrStr}` : 'Sefer bekleniyor';
+      }
       document.getElementById('trainRoadSpriteImg').style.transform = isRight ? 'scaleX(1)' : 'scaleX(-1)';
       document.getElementById('trainRoadBed').style.animationDirection = isRight ? 'normal' : 'reverse';
       document.getElementById('trainRoadBgVideo')?.classList.toggle('dir-left', !isRight);
@@ -9217,7 +9229,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '6.0.4';
+    const APP_VERSION = '6.0.5';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
