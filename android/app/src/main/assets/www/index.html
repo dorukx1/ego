@@ -1151,16 +1151,6 @@
             </div>
           </button>
 
-          <button id="homePlayGameBtn" type="button" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
-            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 text-base leading-none">
-              <span>🎮</span>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Oyun</div>
-              <div class="text-[11px] text-muted truncate mt-0.5">Serbest sürüş</div>
-            </div>
-          </button>
-
           <a href="https://baskentulasim.com/" target="_blank" rel="noopener noreferrer" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
             <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
               <i data-lucide="credit-card" class="w-4 h-4"></i>
@@ -1201,7 +1191,7 @@
                   <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center shrink-0 transition">
                     <i data-lucide="star" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button id="egoOpenStopsBtn" type="button" class="h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                  <button id="egoOpenStopsBtn" type="button" class="hidden h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold items-center gap-1 shrink-0 transition">
                     <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
                     <span>Kayıtlı</span>
                   </button>
@@ -1889,7 +1879,7 @@
         <div class="space-y-2 pt-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Uygulama Güncelleme</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.6</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v5.9.7</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -2770,7 +2760,19 @@
       const arr = JSON.parse(localStorage.getItem(STOPS_KEY) || '[]');
       if (Array.isArray(arr)) arr.forEach(s => { if (s && s.code) EGO_STOPS.push(s); });
     } catch {}
-    function saveStops() { try { localStorage.setItem(STOPS_KEY, JSON.stringify(EGO_STOPS)); } catch {} updateHomeChips(); }
+    function syncWidgetFavorites() {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.syncFavoritesForWidget === 'function') {
+          const favs = EGO_STOPS.filter(s => s.fav).map(s => ({
+            code: s.code,
+            name: s.name,
+            routes: [...new Set([...(getPinnedRoutesForStop(s.code) || []), ...(Array.isArray(s.routes) ? s.routes : [])])].slice(0, 10)
+          }));
+          window.AndroidBridge.syncFavoritesForWidget(JSON.stringify(favs), state.proxyUrl || DEFAULT_WORKER_URL);
+        }
+      } catch {}
+    }
+    function saveStops() { try { localStorage.setItem(STOPS_KEY, JSON.stringify(EGO_STOPS)); } catch {} updateHomeChips(); syncWidgetFavorites(); }
     function moveFavoriteStop(code, delta) {
       const favIdx = [];
       EGO_STOPS.forEach((s, i) => { if (s.fav) favIdx.push(i); });
@@ -2825,6 +2827,7 @@
       egoStopCode: '',
       openBusMenuKey: null,
       favReorderMode: false,
+      liveTrack: null,
       egoFilter: 'all',
       egoFilterOpen: false,
       egoInlineQuery: '',
@@ -4382,6 +4385,7 @@
             </div>
             <button type="button" data-open-route="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🕒</span><span>Saatler</span></button>
             <button type="button" data-open-route-map="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🗺️</span><span>Güzergâh</span></button>
+            <button type="button" data-follow-bus="${escHtml(b.routeNo)}" data-follow-bus-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>📡</span><span>Takip Et (Bildirim)</span></button>
             <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🔔</span><span>Alarm Kur</span></button>
             <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl badge-accent-soft text-left text-[12px] font-bold flex items-center gap-2 transition"><span>🎮</span><span>Otobüs Oyunu</span></button>
           </div>
@@ -4561,16 +4565,19 @@
               </div>` : '';
 
             const landmarkHtml = `
-              <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
-                <div class="px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-muted">📍 Merkezi Ankara Durakları</div>
-                <div class="grid grid-cols-2 gap-1.5">
+              <details class="surface-card rounded-2xl p-3 shadow-card">
+                <summary class="px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-muted cursor-pointer select-none flex items-center justify-between">
+                  <span>📍 Merkezi Ankara Durakları</span>
+                  <span class="text-xs opacity-70">▾</span>
+                </summary>
+                <div class="grid grid-cols-2 gap-1.5 pt-2.5">
                   ${ANKARA_LANDMARKS.map(l => `
                     <button type="button" data-pick-landmark="${l.code}" class="px-2.5 py-2 rounded-xl surface-sub text-left transition">
                       <div class="text-[10.5px] font-black tabular-nums leading-tight" style="color:var(--accent-text)">${l.code}</div>
                       <div class="text-[12px] font-extrabold text-main truncate leading-tight mt-0.5">${escHtml(l.name)}</div>
                     </button>`).join('')}
                 </div>
-              </div>`;
+              </details>`;
 
             box.innerHTML = favHtml + nearbyHtml + recentHtml + landmarkHtml;
           }
@@ -7915,7 +7922,7 @@
     // =========================================================================
     // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
     // =========================================================================
-    const APP_VERSION = '5.9.6';
+    const APP_VERSION = '5.9.7';
     const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
     const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
     const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
@@ -8061,9 +8068,70 @@
       openExternalMapUrl(_availableUpdate.pageUrl || _availableUpdate.url);
     }
 
+    // Live Ongoing Notification Tracking ("Takip Et")
+    let _liveTrackLastPush = 0;
+    function startLiveBusTrack(routeNo, busKey) {
+      const stop = getCurrentEgoStop();
+      if (!stop) return;
+      state.liveTrack = {
+        stopCode: stop.code,
+        stopName: stop.name,
+        routeNo: String(routeNo || '').toUpperCase(),
+        busKey: busKey || ''
+      };
+      _liveTrackLastPush = 0;
+      tickLiveBusTrack(true);
+      showToast(`📡 ${state.liveTrack.routeNo} canlı bildirim takibi başladı`);
+    }
+    function stopLiveBusTrack(silent = false) {
+      state.liveTrack = null;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopLiveTrackNotification === 'function') {
+          window.AndroidBridge.stopLiveTrackNotification();
+        }
+      } catch {}
+      if (!silent) showToast('Canlı takip durduruldu.');
+    }
+    window.__auStopLiveTrack = function() { stopLiveBusTrack(true); };
+    function tickLiveBusTrack(force = false) {
+      const lt = state.liveTrack;
+      if (!lt) return;
+      const now = Date.now();
+      if (!force && now - _liveTrackLastPush < 10000) return;
+      _liveTrackLastPush = now;
+      const buses = (state.egoStopCode === lt.stopCode) ? getActiveEgoBuses() : [];
+      let match = buses.find(b => b.key === lt.busKey);
+      if (!match) {
+        const same = buses.filter(b => String(b.routeNo || '').toUpperCase() === lt.routeNo);
+        const liveSame = same.filter(b => b.isLive && getEffectiveBusSec(b) !== null);
+        if (liveSame.length) {
+          liveSame.sort((a, b) => getEffectiveBusSec(a) - getEffectiveBusSec(b));
+          match = liveSame[0];
+        } else {
+          match = same[0] || null;
+        }
+      }
+      let body = 'Süre bilgisi bekleniyor...';
+      if (match) {
+        const eff = getEffectiveBusSec(match);
+        if (match.isLive && eff !== null) {
+          body = eff <= 45 ? 'Durağa yaklaşmak üzere (Şimdi!)' : `Yaklaşık ${Math.max(1, Math.round(eff / 60))} dk kaldı`;
+        } else if (match.sureText) {
+          body = String(match.sureText);
+        }
+      }
+      const title = `Hat ${lt.routeNo} • ${lt.stopName}`;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.updateLiveTrackNotification === 'function') {
+          window.AndroidBridge.updateLiveTrackNotification(title, body, lt.stopCode);
+        }
+      } catch {}
+    }
+
     function initAppUpdater() {
       const verEl = document.getElementById('updateVersionLabel');
       if (verEl) verEl.textContent = `v${getInstalledAppVersion()}`;
+      syncWidgetFavorites();
       const hb = document.getElementById('headerUpdateBtn');
       if (hb && isAndroidApp()) {
         hb.classList.remove('hidden'); hb.classList.add('flex');
@@ -8589,7 +8657,7 @@
       // Backup / Restore / Share Favorites
       document.getElementById('exportFavsBtn')?.addEventListener('click', () => {
         const payload = {
-          version: '5.9.6', exportedAt: new Date().toISOString(),
+          version: '5.9.7', exportedAt: new Date().toISOString(),
           stops: EGO_STOPS, pinnedRoutes: state.pinnedRoutes || {},
           railFavsByLine: state.railFavsByLine || {},
           themeMode: state.themeMode, accent: state.accent
@@ -8879,6 +8947,12 @@
         if (rmb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openEgoLineDirectly(rmb.dataset.openRouteMap, 'map'); return; }
         const rb = e.target.closest('[data-open-route]');
         if (rb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openEgoLineDirectly(rb.dataset.openRoute, 'times'); return; }
+        const fb = e.target.closest('[data-follow-bus]');
+        if (fb) {
+          state.openBusMenuKey = null; syncOpenBusMenusInDom();
+          startLiveBusTrack(fb.dataset.followBus, fb.dataset.followBusKey || '');
+          return;
+        }
         const ab = e.target.closest('[data-quick-bus-alarm]');
         if (ab) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
         const gb = e.target.closest('[data-play-track]');
@@ -9399,7 +9473,7 @@
           const clkEl = document.getElementById('clockDisplay');
           if (clkEl) clkEl.textContent = clk;
         }
-        syncSkyByAnkaraTime(); updateGlobalAlarmLoop();
+        syncSkyByAnkaraTime(); updateGlobalAlarmLoop(); tickLiveBusTrack(false);
         if (document.hidden) return;
         if (!document.getElementById('busGameModal')?.classList.contains('hidden')) updateGameTrackerHud();
         if (state.mode === 'home') updateHomeTrainPreview();

@@ -87,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int NOTIF_ID_LIVE = 4001;
     private static final int NOTIF_ID_ALARM = 4002;
     private static final String ACTION_SILENCE_ALARM = "com.ankaraulasim.app.ACTION_SILENCE_ALARM";
+    private static final String ACTION_STOP_LIVE_TRACK = "com.ankaraulasim.app.ACTION_STOP_LIVE_TRACK";
 
     private FrameLayout rootContainer;
     private WebView webView;
@@ -408,6 +409,15 @@ public class MainActivity extends AppCompatActivity {
         silenceReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                String action = intent != null ? intent.getAction() : "";
+                if (ACTION_STOP_LIVE_TRACK.equals(action)) {
+                    NotificationManagerCompat.from(MainActivity.this).cancel(NOTIF_ID_LIVE);
+                    if (webView != null) {
+                        webView.post(() -> webView.evaluateJavascript(
+                                "window.__auStopLiveTrack && window.__auStopLiveTrack()", null));
+                    }
+                    return;
+                }
                 cancelNotificationsInternal();
                 cancelVibrationInternal();
                 if (webView != null) {
@@ -416,10 +426,13 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         };
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_SILENCE_ALARM);
+        filter.addAction(ACTION_STOP_LIVE_TRACK);
         ContextCompat.registerReceiver(
                 this,
                 silenceReceiver,
-                new IntentFilter(ACTION_SILENCE_ALARM),
+                filter,
                 ContextCompat.RECEIVER_NOT_EXPORTED
         );
     }
@@ -463,6 +476,40 @@ public class MainActivity extends AppCompatActivity {
         NotificationManagerCompat nm = NotificationManagerCompat.from(this);
         nm.cancel(NOTIF_ID_LIVE);
         nm.cancel(NOTIF_ID_ALARM);
+    }
+
+    private void showLiveTrackNotificationInternal(String title, String body, String stopCode) {
+        if (!isNotifGrantedInternal()) return;
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+
+        Intent openIntent = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (stopCode != null && !stopCode.trim().isEmpty()) {
+            openIntent.putExtra("open_stop_code", stopCode.trim());
+        }
+        PendingIntent contentPi = PendingIntent.getActivity(this, 41, openIntent, piFlags);
+
+        Intent stopIntent = new Intent(ACTION_STOP_LIVE_TRACK).setPackage(getPackageName());
+        PendingIntent stopPi = PendingIntent.getBroadcast(this, 42, stopIntent, piFlags);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_LIVE)
+                .setSmallIcon(android.R.drawable.ic_menu_directions)
+                .setContentTitle(title == null ? "Ankara Ulaşım Canlı Takip" : title)
+                .setContentText(body == null ? "" : body)
+                .setContentIntent(contentPi)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Durdur", stopPi);
+
+        try {
+            NotificationManagerCompat.from(this).notify(NOTIF_ID_LIVE, builder.build());
+        } catch (SecurityException ignored) {
+        }
     }
 
     private Vibrator getVibrator() {
@@ -933,6 +980,31 @@ public class MainActivity extends AppCompatActivity {
                     if (conn != null) conn.disconnect();
                 }
             }).start();
+        }
+
+        @JavascriptInterface
+        public void syncFavoritesForWidget(String favsJson, String proxyUrl) {
+            try {
+                getSharedPreferences(BusWidgetProvider.PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putString(BusWidgetProvider.KEY_FAVORITES_JSON, favsJson == null ? "[]" : favsJson)
+                        .putString(BusWidgetProvider.KEY_PROXY_URL,
+                                (proxyUrl == null || proxyUrl.trim().isEmpty())
+                                        ? BusWidgetProvider.DEFAULT_PROXY_URL
+                                        : proxyUrl.trim())
+                        .apply();
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void updateLiveTrackNotification(String title, String body, String stopCode) {
+            runOnUiThread(() -> showLiveTrackNotificationInternal(title, body, stopCode));
+        }
+
+        @JavascriptInterface
+        public void stopLiveTrackNotification() {
+            runOnUiThread(() -> NotificationManagerCompat.from(MainActivity.this).cancel(NOTIF_ID_LIVE));
         }
     }
 
