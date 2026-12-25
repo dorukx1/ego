@@ -10,8 +10,12 @@ android {
         applicationId "com.ankaraulasim.app"
         minSdk 24
         targetSdk 35
-        versionCode 18
-        versionName "6.0.1"
+        versionCode 19
+        versionName "6.0.2"
+    }
+
+    androidResources {
+        noCompress += ['mp4', 'webm', 'webp']
     }
 
     signingConfigs {

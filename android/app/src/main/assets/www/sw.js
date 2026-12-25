@@ -1,6 +1,6 @@
-const CORE_CACHE = 'ankara-ulasim-core-v48';
-const CDN_CACHE = 'ankara-ulasim-cdn-v48';
-const API_CACHE = 'ankara-ulasim-api-v48';
+const CORE_CACHE = 'ankara-ulasim-core-v49';
+const CDN_CACHE = 'ankara-ulasim-cdn-v49';
+const API_CACHE = 'ankara-ulasim-api-v49';
 const VALID_CACHES = [CORE_CACHE, CDN_CACHE, API_CACHE];
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
@@ -51,6 +51,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
+  if (event.request.headers.has('range') || url.pathname.endsWith('.mp4')) return;
   if (isLiveApiOrTile(url)) return;
 
   // Same-origin core shell: Network-first with offline cache fallback

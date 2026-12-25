@@ -17,6 +17,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -68,6 +69,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -75,7 +77,9 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -204,7 +208,17 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                Uri uri = request.getUrl();
+                String path = uri.getPath();
+                if (APP_HOST.equals(uri.getHost()) && path != null
+                        && path.startsWith("/assets/www/media/video/")
+                        && path.endsWith(".mp4")) {
+                    WebResourceResponse videoResp = serveAssetVideoWithRange(request);
+                    if (videoResp != null) {
+                        return videoResp;
+                    }
+                }
+                return assetLoader.shouldInterceptRequest(uri);
             }
 
             @Override
@@ -369,6 +383,136 @@ public class MainActivity extends AppCompatActivity {
         webView.getSettings().setCacheMode(isNetworkAvailable()
                 ? WebSettings.LOAD_DEFAULT
                 : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+    }
+
+    private WebResourceResponse serveAssetVideoWithRange(WebResourceRequest request) {
+        Uri uri = request.getUrl();
+        String path = uri.getPath();
+        if (path == null || path.contains("..") || !path.startsWith("/assets/")) {
+            return null;
+        }
+        String assetPath = path.substring("/assets/".length());
+        AssetFileDescriptor afd = null;
+        try {
+            afd = getAssets().openFd(assetPath);
+            long total = afd.getLength();
+            if (total <= 0L) {
+                afd.close();
+                return null;
+            }
+
+            String rangeHeader = null;
+            Map<String, String> reqHeaders = request.getRequestHeaders();
+            if (reqHeaders != null) {
+                for (Map.Entry<String, String> entry : reqHeaders.entrySet()) {
+                    if (entry.getKey() != null && "range".equalsIgnoreCase(entry.getKey())) {
+                        rangeHeader = entry.getValue();
+                        break;
+                    }
+                }
+            }
+
+            long start = 0L;
+            long end = total - 1L;
+            boolean isPartial = false;
+            if (rangeHeader != null && rangeHeader.toLowerCase().startsWith("bytes=")) {
+                String spec = rangeHeader.substring(6).trim();
+                int comma = spec.indexOf(',');
+                if (comma >= 0) spec = spec.substring(0, comma).trim();
+                int dash = spec.indexOf('-');
+                if (dash >= 0) {
+                    String sPart = spec.substring(0, dash).trim();
+                    String ePart = spec.substring(dash + 1).trim();
+                    try {
+                        if (sPart.isEmpty() && !ePart.isEmpty()) {
+                            long suffix = Long.parseLong(ePart);
+                            start = Math.max(0L, total - suffix);
+                        } else if (!sPart.isEmpty()) {
+                            start = Long.parseLong(sPart);
+                            if (!ePart.isEmpty()) {
+                                end = Math.min(total - 1L, Long.parseLong(ePart));
+                            }
+                        }
+                        if (start < 0L || start >= total || end < start) {
+                            Map<String, String> errHeaders = new HashMap<>();
+                            errHeaders.put("Content-Range", "bytes */" + total);
+                            errHeaders.put("Accept-Ranges", "bytes");
+                            afd.close();
+                            return new WebResourceResponse("text/plain", "UTF-8", 416,
+                                    "Range Not Satisfiable", errHeaders, null);
+                        }
+                        isPartial = true;
+                    } catch (NumberFormatException ignored) {
+                        start = 0L;
+                        end = total - 1L;
+                        isPartial = false;
+                    }
+                }
+            }
+
+            long contentLength = (end - start) + 1L;
+            InputStream rawStream = afd.createInputStream();
+            final AssetFileDescriptor afdRef = afd;
+            long toSkip = start;
+            while (toSkip > 0L) {
+                long skipped = rawStream.skip(toSkip);
+                if (skipped > 0L) {
+                    toSkip -= skipped;
+                } else {
+                    int b = rawStream.read();
+                    if (b < 0) break;
+                    toSkip--;
+                }
+            }
+
+            InputStream boundedStream = new InputStream() {
+                private long remaining = contentLength;
+
+                @Override
+                public int read() throws IOException {
+                    if (remaining <= 0L) return -1;
+                    int v = rawStream.read();
+                    if (v >= 0) remaining--;
+                    return v;
+                }
+
+                @Override
+                public int read(@NonNull byte[] buf, int off, int len) throws IOException {
+                    if (remaining <= 0L) return -1;
+                    int toRead = (int) Math.min(len, remaining);
+                    int n = rawStream.read(buf, off, toRead);
+                    if (n > 0) remaining -= n;
+                    return n;
+                }
+
+                @Override
+                public void close() throws IOException {
+                    try {
+                        rawStream.close();
+                    } finally {
+                        afdRef.close();
+                    }
+                }
+            };
+
+            Map<String, String> respHeaders = new HashMap<>();
+            respHeaders.put("Accept-Ranges", "bytes");
+            respHeaders.put("Content-Length", String.valueOf(contentLength));
+            respHeaders.put("Cache-Control", "public, max-age=31536000");
+            if (isPartial) {
+                respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + total);
+                return new WebResourceResponse("video/mp4", null, 206, "Partial Content", respHeaders, boundedStream);
+            }
+            return new WebResourceResponse("video/mp4", null, 200, "OK", respHeaders, boundedStream);
+        } catch (IOException ignored) {
+            if (afd != null) {
+                try {
+                    afd.close();
+                } catch (IOException ignored2) {
+                }
+            }
+            return null;
+        }
     }
 
     private boolean hasLocationPermission() {
