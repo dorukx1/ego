@@ -592,15 +592,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const inp = document.getElementById('favStopNameInput');
     const noteInp = document.getElementById('favStopNoteInput');
     const walkInp = document.getElementById('favStopWalkMinInput');
-    const slotSel = document.getElementById('favStopTimeSlotSelect');
-    const leaveChk = document.getElementById('favStopLeaveAlertInput');
     const isGeneric = /^DURAK\s+\d+$/i.test(stopObj.name.trim());
     inp.value = isGeneric ? '' : stopObj.name;
     inp.placeholder = isGeneric ? `İsim yazın (örn. Ev, İş, ${stopObj.code})...` : 'Örn: Ev Durağı, İş, Kızılay...';
     if (noteInp) noteInp.value = stopObj.note || '';
     if (walkInp) walkInp.value = stopObj.walkMin > 0 ? String(stopObj.walkMin) : '';
-    if (slotSel) slotSel.value = stopObj.timeSlot || 'always';
-    if (leaveChk) leaveChk.checked = Boolean(stopObj.leaveAlert);
     openModal('favStopModal');
     setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 60);
   }
@@ -626,15 +622,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (walkInp) {
       const wm = Math.max(0, Math.min(45, Math.round(Number(walkInp.value) || 0)));
       target.walkMin = wm;
-    }
-    const slotSel = document.getElementById('favStopTimeSlotSelect');
-    if (slotSel) target.timeSlot = ['always', 'morning', 'noon', 'evening', 'night'].includes(slotSel.value) ? slotSel.value : 'always';
-    const leaveChk = document.getElementById('favStopLeaveAlertInput');
-    if (leaveChk) {
-      target.leaveAlert = Boolean(leaveChk.checked);
-      if (target.leaveAlert && target.walkMin > 0 && !isNotifPermissionGranted()) {
-        requestNotifPermission();
-      }
     }
     if (_favModalMode === 'fav') target.fav = true;
     saveStops();
@@ -793,20 +780,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!EGO_STOPS[i].fav) EGO_STOPS.splice(i, 1);
       }
       saveStops(); renderEgoView(); showToast('Son sorgulanan duraklar temizlendi.');
-      return;
-    }
-    const td = e.target.closest('[data-toggle-bus-detail]');
-    if (td) {
-      const dk = td.dataset.toggleBusDetail;
-      state.openBusDetailKey = (state.openBusDetailKey === dk) ? null : dk;
-      document.querySelectorAll('[data-bus-detail]').forEach(el => {
-        const isOpen = Boolean(state.openBusDetailKey && el.dataset.busDetail === state.openBusDetailKey);
-        el.classList.toggle('hidden', !isOpen);
-      });
-      document.querySelectorAll('[data-toggle-bus-detail]').forEach(btn => {
-        btn.setAttribute('aria-expanded', Boolean(state.openBusDetailKey && btn.dataset.toggleBusDetail === state.openBusDetailKey) ? 'true' : 'false');
-      });
-      hapticTap('light');
       return;
     }
     const mt = e.target.closest('[data-bus-menu-toggle]');
@@ -1498,7 +1471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncSkyByAnkaraTime(); updateGlobalAlarmLoop(); tickLiveBusTrack(false);
     if (document.hidden) return;
     ensureActiveSceneVideoPlaying();
-    if (state.mode === 'home') { updateHomeTrainPreview(); if (typeof tickHomeFavCardInPlace === 'function') tickHomeFavCardInPlace(); }
+    if (state.mode === 'home') updateHomeTrainPreview();
     else if (state.mode === 'ego') {
       const stop = getCurrentEgoStop(), buses = getActiveEgoBuses();
       updateEgoStopMeta(stop, buses);
@@ -1527,13 +1500,11 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchAnkaraWeather();
   setInterval(fetchAnkaraWeather, 15 * 60 * 1000);
   updateHomeChips(); tickSecond();
-  if (typeof refreshHomeFavStop === 'function') refreshHomeFavStop(false);
   if (window._auTick) clearInterval(window._auTick); window._auTick = setInterval(tickSecond, 1000);
   if (window._auEgoPoll) clearInterval(window._auEgoPoll);
   window._auEgoPoll = setInterval(() => {
     if (document.hidden && !state.alarm) return;
     if (!state.proxyUrl) return;
-    if (!document.hidden && state.mode === 'home' && typeof refreshHomeFavStop === 'function') refreshHomeFavStop(true);
     if (state.egoStopCode && (state.mode === 'ego' || (state.alarm && state.alarm.type === 'ego'))) fetchLiveEgoStop(state.egoStopCode, true);
     if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live' && !state.egoMapOverlayRoute) {
       const c = egoMap ? egoMap.getCenter() : (state.nearbyMapCenter || state.mapUserCoords || { lat: 39.92077, lng: 32.85411 });

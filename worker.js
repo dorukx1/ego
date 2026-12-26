@@ -421,6 +421,17 @@ export default {
     const url = new URL(request.url);
     const origin = url.origin;
 
+    if (url.pathname === "/api/raw") {
+      const code = (url.searchParams.get("code") || "").replace(/\D/g, "").slice(0, 5);
+      if (code.length < 4) return jsonResponse({ ok: false, error: "code zorunlu." }, 400);
+      try {
+        const raw = await fetchEgoRaw({ FNC: "Otobusler", DURAK: code });
+        return jsonResponse({ ok: true, count: raw.length, sample: raw.slice(0, 5) }, 200, "no-store, max-age=0", true);
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err.message || "Zaman aşımı veya upstream hatası." }, 502);
+      }
+    }
+
     if (url.pathname === "/api/nearby") {
       const lat = Number(url.searchParams.get("lat"));
       const lng = Number(url.searchParams.get("lng"));
@@ -530,7 +541,7 @@ export default {
     return jsonResponse({
       ok: true,
       service: "Ankara EGO PRO Canlı Proxy v2.6",
-      endpoints: ["/api/stop", "/api/stop-info", "/api/line", "/api/schedule", "/api/lines"]
+      endpoints: ["/api/stop", "/api/stop-info", "/api/line", "/api/schedule", "/api/lines", "/api/raw"]
     });
   }
 };

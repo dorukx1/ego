@@ -223,25 +223,6 @@ function formatCountdownCompact(sec) {
   return `${Math.max(1, Math.ceil(sec / 60))} dk`;
 }
 
-function formatMinuteEta(sec) {
-  if (sec === null || sec === undefined || Number.isNaN(sec)) return '--';
-  if (sec < 60) return 'Şimdi';
-  if (sec >= 3600) return `${Math.floor(sec / 3600)} sa ${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')} dk`;
-  return `${Math.floor(sec / 60)} dk`;
-}
-
-function formatDataTimeHHMM(ms) {
-  if (!ms) return '';
-  try {
-    return new Intl.DateTimeFormat('tr-TR', {
-      timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false
-    }).format(new Date(ms));
-  } catch {
-    const d = new Date(ms);
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-}
-
 function haversineKm(a, b, c, d) {
   const R = 6371, dLat = (c - a) * Math.PI / 180, dLon = (d - b) * Math.PI / 180;
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
@@ -523,14 +504,13 @@ function syncWidgetFavorites() {
       const favs = EGO_STOPS.filter(s => s.fav).map(s => ({
         code: s.code,
         name: s.name,
-        routes: [...new Set([...(typeof getPinnedRoutesForStop === 'function' ? (getPinnedRoutesForStop(s.code) || []) : []), ...(Array.isArray(s.routes) ? s.routes : [])])].slice(0, 10)
+        routes: [...new Set([...(getPinnedRoutesForStop(s.code) || []), ...(Array.isArray(s.routes) ? s.routes : [])])].slice(0, 10)
       }));
       window.AndroidBridge.syncFavoritesForWidget(JSON.stringify(favs), state.proxyUrl || DEFAULT_WORKER_URL);
     }
   } catch {}
 }
-function persistStops() { try { localStorage.setItem(STOPS_KEY, JSON.stringify(EGO_STOPS)); } catch {} }
-function saveStops() { persistStops(); updateHomeChips(); syncWidgetFavorites(); }
+function saveStops() { try { localStorage.setItem(STOPS_KEY, JSON.stringify(EGO_STOPS)); } catch {} updateHomeChips(); syncWidgetFavorites(); }
 function moveFavoriteStop(code, delta) {
   const favIdx = [];
   EGO_STOPS.forEach((s, i) => { if (s.fav) favIdx.push(i); });
@@ -570,39 +550,6 @@ function applyFavoriteCodeOrder(orderedCodes) {
   return changed;
 }
 
-const FAV_TIME_SLOT_LABELS = {
-  always: 'Her zaman',
-  morning: '06–12',
-  noon: '12–17',
-  evening: '17–23',
-  night: '23–06'
-};
-
-function getCurrentTimeSlot() {
-  const h = getAnkaraTimeParts().h;
-  if (h >= 6 && h < 12) return 'morning';
-  if (h >= 12 && h < 17) return 'noon';
-  if (h >= 17 && h < 23) return 'evening';
-  return 'night';
-}
-
-function getSortedFavoritesList(favs) {
-  if (!Array.isArray(favs) || favs.length < 2) return Array.isArray(favs) ? favs : [];
-  const slot = getCurrentTimeSlot();
-  const hasAnyWindow = favs.some(s => s && s.timeSlot && s.timeSlot !== 'always');
-  if (!hasAnyWindow) return favs;
-  const matched = [];
-  const always = [];
-  const other = [];
-  favs.forEach(s => {
-    const ts = s && s.timeSlot ? s.timeSlot : 'always';
-    if (ts === slot) matched.push(s);
-    else if (ts === 'always') always.push(s);
-    else other.push(s);
-  });
-  return [...matched, ...always, ...other];
-}
-
 let trainFavs = [];
 try {
   const tf = JSON.parse(localStorage.getItem(TRAIN_FAV_KEY) || '[]');
@@ -617,7 +564,6 @@ const state = {
   egoTab: 'stop',
   egoStopCode: '',
   openBusMenuKey: null,
-  openBusDetailKey: null,
   favReorderMode: false,
   liveTrack: null,
   egoFilter: 'all',
@@ -655,7 +601,6 @@ const state = {
   liveLoading: false,
   liveError: null,
   liveFromCache: false,
-  homeFav: { code: '', loading: false, error: null, fromCache: false, fetchedAtMs: 0, buses: [], inFlight: false },
   pinnedRoutes: _pinnedRoutesInit,
   nearbyStopsList: [],
   nearbyLoading: false,
@@ -680,9 +625,6 @@ const state = {
   tripTimeMode: 'dep', // 'dep' | 'arr'
   // Alarm & Quick Alarm Sheet
   alarm: null,
-  gameTrackedRoute: '',
-  gameTrackedFleet: '',
-  gameTrackedKey: '',
   qaContext: null // { type:'ego', line } | { type:'train', waitSec, label, toName }
 };
 
@@ -732,7 +674,7 @@ try {
       }
     }
   });
-  if (changed) persistStops();
+  if (changed) saveStops();
 })();
 
 // =========================================================================
@@ -974,6 +916,9 @@ function syncActiveSceneVideos() {
     if (state.mode === 'home') {
       activeId = 'homeBusHeroVideo';
       activeSrc = './media/video/bus_cruise.mp4';
+    } else if (state.mode === 'ego' && state.egoTab === 'stop' && Boolean(state.egoStopCode)) {
+      activeId = 'egoStopBgVideo';
+      activeSrc = './media/video/road_loop.mp4';
     } else if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'road') {
       activeId = 'egoRoadBgVideo';
       activeSrc = './media/video/road_loop.mp4';
@@ -1344,7 +1289,6 @@ function switchAppMode(mode, skipHistory = false) {
   } else {
     if (changed) replayAnim(vh, 'view-enter', 170);
     updateHomeChips();
-    if (typeof refreshHomeFavStop === 'function') refreshHomeFavStop(false);
   }
   syncActiveSceneVideos();
   if (changed && !skipHistory) {
@@ -1355,8 +1299,7 @@ function switchAppMode(mode, skipHistory = false) {
 }
 
 function updateHomeChips() {
-  const dayBadge = document.getElementById('homeDayBadge');
-  if (dayBadge) dayBadge.textContent = initT.isWeekend ? 'Hafta Sonu' : 'Hafta İçi';
+  document.getElementById('homeDayBadge').textContent = initT.isWeekend ? 'Hafta Sonu' : 'Hafta İçi';
   const box = document.getElementById('homeEgoQuickChips');
   if (box) {
     const favs = EGO_STOPS.filter(s => s.fav).slice(0, 3);
@@ -1365,17 +1308,15 @@ function updateHomeChips() {
     if (box.dataset.key !== key) {
       box.dataset.key = key;
       box.innerHTML = list.map(s => {
-        const shortName = String(s.name || s.code || '').split(' ')[0];
-        return `<button type="button" data-home-stop="${escHtml(s.code)}" class="px-3 min-h-[44px] rounded-full surface-sub text-xs font-bold text-sub shrink-0 max-w-[152px] truncate transition flex items-center">${favs.length ? '★ ' : ''}${escHtml(s.code)} ${escHtml(shortName)}</button>`;
+        const shortName = s.name.split(' ')[0];
+        return `<button type="button" data-home-stop="${escHtml(s.code)}" class="px-3 py-1.5 rounded-full surface-sub text-[11px] font-bold text-sub shrink-0 max-w-[132px] truncate transition">${favs.length ? '★ ' : ''}${escHtml(s.code)} ${escHtml(shortName)}</button>`;
       }).join('');
     }
   }
-  if (typeof renderHomeFavCard === 'function') renderHomeFavCard();
   updateHomeTrainPreview();
 }
 
 function updateHomeTrainPreview() {
-  if (typeof getActiveRailStationCode !== 'function' || typeof getRailSystemSpec !== 'function' || typeof getNextRailForStation !== 'function') return;
   const t = getAnkaraTimeParts();
   const nowMin = t.h * 60 + t.m + t.s / 60;
   const dayKey = t.wd === 'Sat' ? 'sat' : (t.wd === 'Sun' ? 'sun' : 'wd');
@@ -1383,14 +1324,11 @@ function updateHomeTrainPreview() {
   // Başkentray B1
   const b1Code = getActiveRailStationCode('B1');
   const b1St = getRailSystemSpec('B1').canonical.find(s => s.c === b1Code) || { n: 'Ankara' };
-  const b1StEl = document.getElementById('homeTrainStName');
-  if (b1StEl) b1StEl.textContent = b1St.n;
+  document.getElementById('homeTrainStName').textContent = b1St.n;
   const sNext = getNextRailForStation('B1', b1Code, 0, nowMin, dayKey)[0];
   const kNext = getNextRailForStation('B1', b1Code, 1, nowMin, dayKey)[0];
-  const sEl = document.getElementById('homeTrainSincanEta');
-  if (sEl) sEl.textContent = sNext ? `← ${sNext.isTomorrow ? sNext.arrStr : formatCountdownCompact(sNext.diffSec)}` : '← --';
-  const kEl = document.getElementById('homeTrainKayasEta');
-  if (kEl) kEl.textContent = kNext ? `${kNext.isTomorrow ? kNext.arrStr : formatCountdownCompact(kNext.diffSec)} →` : '-- →';
+  document.getElementById('homeTrainSincanEta').textContent = sNext ? `← ${sNext.isTomorrow ? sNext.arrStr : formatCountdownCompact(sNext.diffSec)}` : '← --';
+  document.getElementById('homeTrainKayasEta').textContent = kNext ? `${kNext.isTomorrow ? kNext.arrStr : formatCountdownCompact(kNext.diffSec)} →` : '-- →';
 
   // Metro M1-M2-M3 & M4
   const m1Code = getActiveRailStationCode('M1'), m1St = getRailSystemSpec('M1').canonical.find(s => s.c === m1Code) || { n: 'Kızılay' };

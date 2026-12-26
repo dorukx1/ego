@@ -6,5 +6,3 @@ android/local.properties
 .idea/
 .DS_Store
 Thumbs.db
-
-android/app/src/main/assets/www/

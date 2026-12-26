@@ -1,29 +1,9 @@
-const CORE_CACHE = 'ankara-ulasim-core-v57';
-const CDN_CACHE = 'ankara-ulasim-cdn-v57';
-const API_CACHE = 'ankara-ulasim-api-v57';
+const CORE_CACHE = 'ankara-ulasim-core-v58';
+const CDN_CACHE = 'ankara-ulasim-cdn-v58';
+const API_CACHE = 'ankara-ulasim-api-v58';
 const VALID_CACHES = [CORE_CACHE, CDN_CACHE, API_CACHE];
 
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './styles.css',
-  './app-core.js',
-  './app-ego.js',
-  './app-rail.js',
-  './app-features.js',
-  './app-init.js',
-  './manifest.json',
-  './vendor/tailwind.css',
-  './vendor/lucide.min.js',
-  './vendor/leaflet/leaflet.css',
-  './vendor/leaflet/leaflet.js',
-  './vendor/leaflet/images/marker-icon.png',
-  './vendor/leaflet/images/marker-icon-2x.png',
-  './vendor/leaflet/images/marker-shadow.png',
-  './vendor/fonts/inter.css',
-  './vendor/fonts/inter-latin.woff2',
-  './vendor/fonts/inter-latin-ext.woff2'
-];
+const CORE_ASSETS = ['./', './index.html', './styles.css', './app-core.js', './app-ego.js', './app-rail.js', './app-features.js', './app-init.js', './manifest.json'];
 const CDN_HOSTS = new Set([
   'cdn.tailwindcss.com',
   'unpkg.com',
@@ -62,7 +42,7 @@ function isCacheableWorkerApi(url) {
 }
 
 function isLiveApiOrTile(url) {
-  if (url.pathname === '/api/stop' || url.pathname === '/api/line') return true;
+  if (url.pathname === '/api/stop' || url.pathname === '/api/line' || url.pathname === '/api/raw') return true;
   if (url.hostname.includes('basemaps.cartocdn.com') || url.hostname.includes('arcgisonline.com') || url.hostname.includes('project-osrm.org') || url.hostname.includes('arcgis.com') || url.hostname.includes('open-meteo.com')) return true;
   return false;
 }

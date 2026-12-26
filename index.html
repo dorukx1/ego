@@ -10,11 +10,14 @@
   <meta name="description" content="Ankara EGO otobüsleri ve Başkentray trenleri için sade, hızlı ve canlı durak takibi, hareket saatleri, harita ve alarm uygulaması." />
   <title>Ankara Ulaşım — EGO Otobüs, Metro, Ankaray &amp; Başkentray</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./vendor/tailwind.css" />
-  <script src="./vendor/lucide.min.js"></script>
-  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
-  <script src="./vendor/leaflet/leaflet.js"></script>
-  <link rel="stylesheet" href="./vendor/fonts/inter.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: ['selector', '[data-dark="1"]'] };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -120,9 +123,6 @@
         </div>
       </div>
 
-      <!-- Block 0: Home Favorite Stop Live Card -->
-      <section id="homeFavStopCard" class="surface-card shadow-card rounded-2xl p-3.5 space-y-2.5" aria-live="polite"></section>
-
       <!-- Block 1: Hero Unified Search Card -->
       <section class="surface-card shadow-card rounded-2xl p-3.5 space-y-3">
         <form id="homeQuickStopForm" class="flex items-center gap-2">
@@ -133,8 +133,8 @@
           <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Ara</button>
         </form>
         <div id="homeSearchSuggestBox" class="hidden space-y-1 pt-1 border-t" style="border-color:var(--border)"></div>
-        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
-          <button id="homeNearbyStopsBtn" type="button" class="px-3 min-h-[44px] rounded-full badge-accent-soft text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+        <div class="hidden items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+          <button id="homeNearbyStopsBtn" type="button" class="px-3 py-1.5 rounded-full badge-accent-soft text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
             <span>📍</span><span>Yakınım</span>
           </button>
           <div id="homeEgoQuickChips" class="flex items-center gap-2 shrink-0"></div>
@@ -266,10 +266,6 @@
           </button>
         </div>
       </section>
-
-      <footer class="pt-1 pb-2 text-center">
-        <p class="text-xs font-medium text-muted leading-snug">Bu uygulama resmî EGO uygulaması değildir. Raylı sistem süreleri tarifeden hesaplanır.</p>
-      </footer>
     </main>
 
     <!-- =================================================================== -->
@@ -282,57 +278,78 @@
           <!-- Dedicated Stop Search & Active Stop Header Card -->
           <div class="surface-card rounded-2xl p-3 space-y-2 shadow-card">
             <form id="egoStopSearchForm" class="flex items-center gap-2">
-              <div class="flex-1 flex items-center gap-2 px-3 h-11 rounded-xl surface-input min-w-0">
+              <div class="flex-1 flex items-center gap-2 px-3 h-10 rounded-xl surface-input min-w-0">
                 <i data-lucide="map-pin" class="w-4 h-4 text-muted shrink-0"></i>
                 <input id="egoStopInput" type="text" inputmode="numeric" maxlength="5" placeholder="Durak no (örn. 11618)" aria-label="5 haneli durak numarası" class="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-main focus:outline-none" />
               </div>
-              <button type="submit" class="h-11 min-w-[56px] px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Bul</button>
+              <button type="submit" class="h-10 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Bul</button>
             </form>
 
-            <div id="egoActiveStopRow" class="space-y-1.5 pt-2 border-t" style="border-color:var(--border)">
+            <div id="egoActiveStopRow" class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="min-h-[44px] px-3 rounded-xl surface-sub text-main text-xs font-bold shrink-0 transition">← Liste</button>
-                  <span id="egoStopCodePill" class="hidden px-2.5 py-1.5 rounded-xl btn-accent text-xs font-black shrink-0 tracking-wide">DURAK</span>
-                  <button id="egoFreshnessBadge" type="button" title="Dokunarak yenile" class="hidden min-h-[44px] px-2.5 rounded-xl surface-sub text-xs font-bold text-muted inline-flex items-center gap-1 shrink-0 active:scale-95 transition tabular-nums"></button>
+                  <button id="egoBackToListBtn" type="button" title="Durak listesine dön" class="h-7 px-2 rounded-lg surface-sub text-main text-[11px] font-bold shrink-0 transition">← Liste</button>
+                  <span id="egoStopCodePill" class="hidden px-2 py-1 rounded-lg btn-accent text-[11px] font-black shrink-0 tracking-wide">DURAK</span>
+                  <button id="egoFreshnessBadge" type="button" title="Dokunarak yenile" class="hidden h-6 px-2 rounded-full surface-sub text-[10.5px] font-bold text-muted inline-flex items-center gap-1 shrink-0 active:scale-95 transition tabular-nums"></button>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-11 h-11 rounded-xl surface-sub text-muted flex items-center justify-center shrink-0 transition">
-                    <i data-lucide="star" class="w-4 h-4"></i>
+                  <button id="egoToggleFavBtn" type="button" title="Favori" aria-label="Favori" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="star" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 min-w-0">
-                <button id="egoStopName" type="button" title="Durak kodunu ve adını kopyala" class="text-[15px] font-extrabold text-main leading-tight break-words text-left min-w-0 flex-1 min-h-[44px] flex items-center active:opacity-70 transition">Durak seçin</button>
+                <button id="egoStopName" type="button" title="Durak kodunu ve adını kopyala" class="text-[15px] font-extrabold text-main leading-tight break-words text-left min-w-0 flex-1 active:opacity-70 transition">Durak seçin</button>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Yol Tarifi" class="w-11 h-11 rounded-xl surface-sub text-sub flex items-center justify-center shrink-0 transition">
-                    <i data-lucide="navigation" class="w-4 h-4"></i>
+                  <button id="egoGoogleMapsStopBtn" type="button" title="Google Haritalar'da Yol Tarifi" aria-label="Yol Tarifi" class="w-7 h-7 rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="w-11 h-11 rounded-xl surface-sub text-sub flex items-center justify-center shrink-0 transition">
-                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                  <button id="egoShareStopBtn" type="button" title="Durak bilgilerini paylaş" aria-label="Paylaş" class="w-7 h-7 rounded-lg surface-sub text-sub flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Ad ve Not Düzenle" class="w-11 h-11 rounded-xl surface-sub text-sub flex items-center justify-center shrink-0 transition">
-                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  <button id="egoRenameStopBtn" type="button" title="Durak adını ve notunu düzenle" aria-label="Ad ve Not Düzenle" class="w-7 h-7 rounded-lg surface-sub text-sub flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </div>
               <div id="egoStopMeta" class="hidden"></div>
-              <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-3 py-2 min-h-[44px] rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition"></button>
+              <button id="egoStopNoteBanner" type="button" class="hidden w-full text-left px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 transition"></button>
             </div>
 
             <div id="egoFavRibbon" class="hidden"></div>
           </div>
-          <div id="liveTrackBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+          <div id="liveTrackBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11.5px] font-bold">
             <span class="flex items-center gap-2 min-w-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
               <span id="liveTrackBannerTxt" class="truncate">Canlı takip aktif</span>
             </span>
-            <button id="stopLiveTrackBannerBtn" type="button" class="min-h-[44px] px-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0">Durdur</button>
+            <button id="stopLiveTrackBannerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-extrabold shrink-0">Durdur</button>
           </div>
-          <!-- Stop video stage hidden to prioritize immediate bus arrival times (3+ buses above fold on 390x844) -->
-          <div id="egoStopStageCard" class="hidden" aria-hidden="true"></div>
+          <!-- Animated EGO Stop Video Stage (mirrors Rail Stage) -->
+          <div id="egoStopStageCard" class="hidden rounded-3xl overflow-hidden shadow-card border" style="border-color:var(--border-strong);">
+            <div id="egoStopStageScene" class="road-scene relative w-full overflow-hidden select-none" style="height:148px;">
+              <video id="egoStopBgVideo" class="scene-bg-video scene-bg-video--outdoor" data-default-src="./media/video/road_loop.mp4" poster="./media/img/poster_road_loop.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+              <div class="scene-sky-tint" aria-hidden="true"></div>
+              <div class="curb-layer"></div>
+              <div class="asphalt-layer"></div>
+              <div class="lane-dashes"></div>
+              <div class="absolute inset-x-0 top-0 h-14 pointer-events-none z-[5]" style="background:linear-gradient(180deg,rgba(2,6,23,0.45) 0%,rgba(2,6,23,0) 100%);"></div>
+              <button id="egoStopStageFleetBtn" type="button" title="Araç ve filo detaylarını gör" class="anim-station-sign flex items-center gap-1 cursor-pointer active:scale-95 transition" style="top:9px;right:10px;">
+                <span>🚌 Filo</span>
+                <span class="opacity-70">›</span>
+              </button>
+              <div id="egoStopStageSpriteWrap" style="position:absolute;bottom:24px;left:6%;width:130px;z-index:10;pointer-events:auto;cursor:pointer;transition:left 0.9s cubic-bezier(0.25,0.46,0.45,0.94);" title="Araç detayını gör">
+                <div class="ego-stage-headlight" aria-hidden="true"></div>
+                <img id="egoStopStageImg" src="./media/img/bus_solo.webp" alt="Yaklaşan EGO Otobüsü" class="ego-stage-bus-bob w-full h-auto object-contain block" />
+              </div>
+              <div id="egoStopStageHud" class="train-eta-hud dir-right" style="bottom:18px;right:10px;padding:7px 11px;min-width:96px;max-width:148px;">
+                <div id="egoStopStageEta" class="train-beam-eta" style="font-size:19px;color:#FFFFFF;">--</div>
+                <div id="egoStopStageMeta" class="text-[10px] font-bold text-white/90 truncate mt-0.5">--</div>
+              </div>
+            </div>
+          </div>
           <div id="egoRouteChipsBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
-          <div id="egoBusesList" class="space-y-2"></div>
+          <div id="egoBusesList" class="space-y-2.5"></div>
         </section>
 
         <!-- EGO TAB 2: HARİTA (Clean, uncluttered map-first live bus radar) -->
@@ -548,7 +565,7 @@
         <!-- TRAIN TAB 1: CANLI TREN -->
         <section id="train-tab-station" class="space-y-3">
           <!-- Panoramic First-Person Station Platform View -->
-          <div id="trainStageCard" class="train-stage" aria-label="Tarifeye göre raylı sistem peron görünümü">
+          <div id="trainStageCard" class="train-stage" aria-label="Canlı raylı sistem peron görünümü">
             <video id="trainStageBgVideo" class="scene-bg-video" poster="./media/img/poster_rail_outdoor.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
             <canvas id="trainPanoramaCanvas" class="train-pano-canvas" aria-hidden="true"></canvas>
 
@@ -638,7 +655,7 @@
             </div>
             <canvas id="trainGlobalCanvas" class="w-full rounded-2xl border cursor-grab active:cursor-grabbing" style="height: 320px; border-color:var(--border-strong); display:block; touch-action:none;"></canvas>
             <div class="flex items-center justify-between text-[10px] text-muted px-0.5">
-              <span id="trainMapLegend">● Seçili hat (tarifeye göre) • Diğer raylı hatlar</span>
+              <span id="trainMapLegend">● Seçili hat &amp; canlı trenler • Diğer raylı hatlar</span>
               <span>İstasyona dokun • Yakınlaştır</span>
             </div>
           </div>
@@ -755,7 +772,7 @@
     <div id="trainNavDock" class="hidden nav-dock-wrap">
       <nav class="nav-dock rounded-2xl px-1.5 py-1.5 flex items-center justify-around">
         <button type="button" data-train-tab="station" class="train-nav-btn nav-active flex-1 flex flex-col items-center py-1.5 rounded-xl transition">
-          <i data-lucide="train-front" class="w-4 h-4 mb-0.5"></i><span class="text-xs">Tarifeye göre</span>
+          <i data-lucide="train-front" class="w-4 h-4 mb-0.5"></i><span class="text-[10px]">Canlı Tren</span>
         </button>
         <button type="button" data-train-tab="map" class="train-nav-btn nav-idle flex-1 flex flex-col items-center py-1.5 rounded-xl transition">
           <i data-lucide="radar" class="w-4 h-4 mb-0.5"></i><span class="text-[10px]">Hat Haritası</span>
@@ -935,7 +952,7 @@
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Mevcut Sürüm</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.1.0</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.1.1</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -1220,29 +1237,12 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 gap-2">
-            <div>
-              <label for="favStopTimeSlotSelect" class="block text-xs font-bold text-muted mb-1">Öncelikli saat aralığı (saate göre sıralama)</label>
-              <select id="favStopTimeSlotSelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl surface-input text-xs font-bold text-main">
-                <option value="always">Her zaman (normal sıra)</option>
-                <option value="morning">Sabah (06:00 – 12:00)</option>
-                <option value="noon">Öğle (12:00 – 17:00)</option>
-                <option value="evening">Akşam (17:00 – 23:00)</option>
-                <option value="night">Gece (23:00 – 06:00)</option>
-              </select>
-            </div>
-            <label for="favStopLeaveAlertInput" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl surface-sub cursor-pointer">
-              <input id="favStopLeaveAlertInput" type="checkbox" class="w-4 h-4 accent-rose-600 shrink-0" />
-              <span class="text-xs font-bold text-main leading-snug">"Şimdi çık" bildirimi (yürüme süresi girildiğinde)</span>
-            </label>
-          </div>
-
           <div class="flex flex-wrap items-center gap-1.5" id="favPresetChips">
-            <span class="text-xs font-extrabold text-muted mr-0.5">Hızlı İsim:</span>
-            <button type="button" data-fav-preset="Ev Durağım" class="px-3 min-h-[44px] rounded-full surface-sub text-xs font-bold text-main transition">🏠 Ev</button>
-            <button type="button" data-fav-preset="İş Durağım" class="px-3 min-h-[44px] rounded-full surface-sub text-xs font-bold text-main transition">🏢 İş</button>
-            <button type="button" data-fav-preset="Okul / Kampüs" class="px-3 min-h-[44px] rounded-full surface-sub text-xs font-bold text-main transition">🎓 Okul</button>
-            <button type="button" data-fav-preset="Metro Aktarma" class="px-3 min-h-[44px] rounded-full surface-sub text-xs font-bold text-main transition">🚇 Aktarma</button>
+            <span class="text-[10px] font-extrabold text-muted mr-0.5">Hızlı İsim:</span>
+            <button type="button" data-fav-preset="Ev Durağım" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">🏠 Ev</button>
+            <button type="button" data-fav-preset="İş Durağım" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">🏢 İş</button>
+            <button type="button" data-fav-preset="Okul / Kampüs" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">🎓 Okul</button>
+            <button type="button" data-fav-preset="Metro Aktarma" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">🚇 Aktarma</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-1">
