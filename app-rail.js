@@ -340,8 +340,8 @@ function describeRailSegment(nextTr, dirObj, targetStIdx) {
     if (curOff >= dirObj.st[i].o && curOff <= dirObj.st[i + 1].o) { next = dirObj.st[i + 1]; break; }
   }
   if (curOff <= 0.4) return `Tren ${dirObj.from} istasyonundan yeni kalktı`;
-  if (next.c === targetSt.c || minAway <= 2.2) return `Tren perona yaklaşıyor`;
-  return `Tren ${next.n} istasyonuna yaklaşıyor`;
+  if (next.c === targetSt.c || minAway <= 2.2) return `Tarifeye göre perona yakın`;
+  return `Tarifeye göre ${next.n} istasyonunda`;
 }
 
 function renderTrainView() {

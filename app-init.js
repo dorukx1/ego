@@ -192,7 +192,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(state.nearbyStopsList.length ? `${state.nearbyStopsList.length} yakın durak bulundu 📍` : '700 m içinde durak bulunamadı.');
     }, () => { state.nearbyLoading = false; renderEgoView(); showToast('Konum alınamadı; izinleri kontrol edin.'); }, { timeout: 10000 });
   });
-  document.getElementById('homePlayGameBtn')?.addEventListener('click', () => openBusGame('', '', ''));
   document.getElementById('openFareCalcBtn')?.addEventListener('click', openFareCalcModal);
   document.getElementById('openNightGuideBtn')?.addEventListener('click', openNightGuideModal);
   document.querySelectorAll('.fare-type-btn').forEach(b => b.addEventListener('click', () => { _fareState.type = b.dataset.fareType; renderFareCalc(); }));
@@ -374,53 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-set-font]').forEach(b => b.addEventListener('click', () => applyFontScale(b.dataset.setFont)));
   document.querySelectorAll('[data-set-video-anim]').forEach(b => b.addEventListener('click', () => applyVideoAnims(b.dataset.setVideoAnim === '1')));
 
-  // Bus Runner Game 2.0 controls
-  document.getElementById('closeBusGameBtn')?.addEventListener('click', () => closeModal('busGameModal'));
-  document.getElementById('gameRestartBtn')?.addEventListener('click', resetAndStartBusGame);
-  document.getElementById('gamePauseBtn')?.addEventListener('click', toggleBusGamePause);
-  document.getElementById('gameResumeBtn')?.addEventListener('click', toggleBusGamePause);
-  document.getElementById('gameSoundBtn')?.addEventListener('click', toggleBusGameSound);
-  document.querySelectorAll('.game-skin-btn').forEach(btn => {
-    btn.addEventListener('click', () => setBusGameSkin(btn.dataset.gameSkin));
-  });
-  let _lastGameBtnPtr = 0;
-  const bindGameDirBtn = (id, dir) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      _lastGameBtnPtr = Date.now();
-      moveGameLane(dir);
-    });
-    el.addEventListener('click', () => {
-      if (Date.now() - _lastGameBtnPtr < 380) return;
-      moveGameLane(dir);
-    });
-  };
-  bindGameDirBtn('gameLeftBtn', -1);
-  bindGameDirBtn('gameRightBtn', 1);
-  window.addEventListener('keydown', e => {
-    if (!_gRunning) return;
-    if (e.key === 'p' || e.key === 'P') { toggleBusGamePause(); return; }
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveGameLane(-1);
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveGameLane(1);
-  });
-  const _gCv = document.getElementById('busGameCanvas');
-  if (_gCv) {
-    let sx = 0, lastGameTouchMs = 0;
-    _gCv.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-    _gCv.addEventListener('touchend', e => {
-      lastGameTouchMs = Date.now();
-      const ex = e.changedTouches[0].clientX, dx = ex - sx;
-      if (Math.abs(dx) > 22) moveGameLane(dx < 0 ? -1 : 1);
-      else { const rect = _gCv.getBoundingClientRect(); moveGameLane(ex < rect.left + rect.width / 2 ? -1 : 1); }
-    }, { passive: true });
-    _gCv.addEventListener('click', e => {
-      if (Date.now() - lastGameTouchMs < 450) return;
-      const rect = _gCv.getBoundingClientRect();
-      moveGameLane(e.clientX < rect.left + rect.width / 2 ? -1 : 1);
-    });
-  }
   document.getElementById('settingsNotifBtn').addEventListener('click', requestNotifPermission);
   let testSoundActive = false;
   document.getElementById('settingsTestSoundBtn').addEventListener('click', e => {
@@ -640,11 +592,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const inp = document.getElementById('favStopNameInput');
     const noteInp = document.getElementById('favStopNoteInput');
     const walkInp = document.getElementById('favStopWalkMinInput');
+    const slotSel = document.getElementById('favStopTimeSlotSelect');
+    const leaveChk = document.getElementById('favStopLeaveAlertInput');
     const isGeneric = /^DURAK\s+\d+$/i.test(stopObj.name.trim());
     inp.value = isGeneric ? '' : stopObj.name;
     inp.placeholder = isGeneric ? `İsim yazın (örn. Ev, İş, ${stopObj.code})...` : 'Örn: Ev Durağı, İş, Kızılay...';
     if (noteInp) noteInp.value = stopObj.note || '';
     if (walkInp) walkInp.value = stopObj.walkMin > 0 ? String(stopObj.walkMin) : '';
+    if (slotSel) slotSel.value = stopObj.timeSlot || 'always';
+    if (leaveChk) leaveChk.checked = Boolean(stopObj.leaveAlert);
     openModal('favStopModal');
     setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 60);
   }
@@ -670,6 +626,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (walkInp) {
       const wm = Math.max(0, Math.min(45, Math.round(Number(walkInp.value) || 0)));
       target.walkMin = wm;
+    }
+    const slotSel = document.getElementById('favStopTimeSlotSelect');
+    if (slotSel) target.timeSlot = ['always', 'morning', 'noon', 'evening', 'night'].includes(slotSel.value) ? slotSel.value : 'always';
+    const leaveChk = document.getElementById('favStopLeaveAlertInput');
+    if (leaveChk) {
+      target.leaveAlert = Boolean(leaveChk.checked);
+      if (target.leaveAlert && target.walkMin > 0 && !isNotifPermissionGranted()) {
+        requestNotifPermission();
+      }
     }
     if (_favModalMode === 'fav') target.fav = true;
     saveStops();
@@ -830,6 +795,20 @@ document.addEventListener('DOMContentLoaded', () => {
       saveStops(); renderEgoView(); showToast('Son sorgulanan duraklar temizlendi.');
       return;
     }
+    const td = e.target.closest('[data-toggle-bus-detail]');
+    if (td) {
+      const dk = td.dataset.toggleBusDetail;
+      state.openBusDetailKey = (state.openBusDetailKey === dk) ? null : dk;
+      document.querySelectorAll('[data-bus-detail]').forEach(el => {
+        const isOpen = Boolean(state.openBusDetailKey && el.dataset.busDetail === state.openBusDetailKey);
+        el.classList.toggle('hidden', !isOpen);
+      });
+      document.querySelectorAll('[data-toggle-bus-detail]').forEach(btn => {
+        btn.setAttribute('aria-expanded', Boolean(state.openBusDetailKey && btn.dataset.toggleBusDetail === state.openBusDetailKey) ? 'true' : 'false');
+      });
+      hapticTap('light');
+      return;
+    }
     const mt = e.target.closest('[data-bus-menu-toggle]');
     if (mt) {
       const mk = mt.dataset.busMenuToggle;
@@ -855,8 +834,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const ab = e.target.closest('[data-quick-bus-alarm]');
     if (ab) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openQuickAlarm({ type: 'ego', line: ab.dataset.quickBusAlarm, busKey: ab.dataset.quickBusKey || '' }); return; }
-    const gb = e.target.closest('[data-play-track]');
-    if (gb) { state.openBusMenuKey = null; syncOpenBusMenusInDom(); openBusGame(gb.dataset.playTrack, gb.dataset.playFleet || '', gb.dataset.playKey || ''); }
   });
   // Touch & mouse pointer drag-and-drop reordering for Favori Duraklarım
   document.getElementById('egoBusesList').addEventListener('pointerdown', e => {
@@ -1521,8 +1498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncSkyByAnkaraTime(); updateGlobalAlarmLoop(); tickLiveBusTrack(false);
     if (document.hidden) return;
     ensureActiveSceneVideoPlaying();
-    if (!document.getElementById('busGameModal')?.classList.contains('hidden')) updateGameTrackerHud();
-    if (state.mode === 'home') updateHomeTrainPreview();
+    if (state.mode === 'home') { updateHomeTrainPreview(); if (typeof tickHomeFavCardInPlace === 'function') tickHomeFavCardInPlace(); }
     else if (state.mode === 'ego') {
       const stop = getCurrentEgoStop(), buses = getActiveEgoBuses();
       updateEgoStopMeta(stop, buses);
@@ -1551,11 +1527,13 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchAnkaraWeather();
   setInterval(fetchAnkaraWeather, 15 * 60 * 1000);
   updateHomeChips(); tickSecond();
+  if (typeof refreshHomeFavStop === 'function') refreshHomeFavStop(false);
   if (window._auTick) clearInterval(window._auTick); window._auTick = setInterval(tickSecond, 1000);
   if (window._auEgoPoll) clearInterval(window._auEgoPoll);
   window._auEgoPoll = setInterval(() => {
     if (document.hidden && !state.alarm) return;
     if (!state.proxyUrl) return;
+    if (!document.hidden && state.mode === 'home' && typeof refreshHomeFavStop === 'function') refreshHomeFavStop(true);
     if (state.egoStopCode && (state.mode === 'ego' || (state.alarm && state.alarm.type === 'ego'))) fetchLiveEgoStop(state.egoStopCode, true);
     if (state.mode === 'ego' && state.egoTab === 'map' && state.egoMapSub === 'live' && !state.egoMapOverlayRoute) {
       const c = egoMap ? egoMap.getCenter() : (state.nearbyMapCenter || state.mapUserCoords || { lat: 39.92077, lng: 32.85411 });

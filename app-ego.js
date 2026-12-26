@@ -199,6 +199,269 @@ async function fetchLiveEgoStop(code, silent = false) {
   }
 }
 
+function getPrimaryHomeFavoriteStop() {
+  const favs = EGO_STOPS.filter(s => s.fav);
+  if (!favs.length) return null;
+  if (typeof getSortedFavoritesList === 'function') {
+    const sorted = getSortedFavoritesList(favs);
+    if (sorted.length) return sorted[0];
+  }
+  return favs[0];
+}
+
+function getHomeFavEffectiveSec(bus) {
+  if (!bus || !bus.isLive || bus.rawSecLeft === null || bus.rawSecLeft === undefined) return null;
+  const elapsed = Math.max(0, Math.floor((Date.now() - (state.homeFav.fetchedAtMs || Date.now())) / 1000));
+  return Math.max(0, bus.rawSecLeft - elapsed);
+}
+
+function renderHomeFavCard() {
+  const card = document.getElementById('homeFavStopCard');
+  if (!card) return;
+  const fav = getPrimaryHomeFavoriteStop();
+  if (!fav) {
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-muted">Favori Durak</div>
+          <div class="text-sm font-bold text-main mt-0.5">Henüz favori durak yok</div>
+          <div class="text-xs text-muted mt-0.5">Bir durağı yıldızlayın, ilk 3 otobüs burada görünsün.</div>
+        </div>
+        <button id="homeFavAddBtn" type="button" class="px-3.5 min-h-[44px] rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Durak Ekle</button>
+      </div>`;
+    document.getElementById('homeFavAddBtn')?.addEventListener('click', () => {
+      switchAppMode('ego');
+      switchEgoTab('stop', true);
+    });
+    return;
+  }
+
+  const hf = state.homeFav;
+  const isSame = hf.code === fav.code;
+  const timeStr = isSame && hf.fetchedAtMs ? formatDataTimeHHMM(hf.fetchedAtMs) : '';
+  const metaText = !state.proxyUrl
+    ? 'Canlı servis kapalı'
+    : (isSame && hf.loading && !hf.buses.length
+        ? 'Yükleniyor...'
+        : (timeStr ? `${hf.fromCache ? 'Son veri' : 'Veri saati'}: ${timeStr}` : `Durak ${fav.code}`));
+
+  let bodyHtml = '';
+  if (!state.proxyUrl) {
+    bodyHtml = `<div class="text-xs font-semibold text-muted py-2">Canlı otobüs verisi için Ayarlar → API Bağlantısı'nı açın.</div>`;
+  } else if (isSame && hf.loading && !hf.buses.length) {
+    bodyHtml = `
+      <div class="space-y-2 py-1">
+        <div class="h-11 rounded-xl surface-sub animate-pulse"></div>
+        <div class="h-11 rounded-xl surface-sub animate-pulse"></div>
+        <div class="h-11 rounded-xl surface-sub animate-pulse"></div>
+      </div>`;
+  } else if (isSame && hf.error && !hf.buses.length) {
+    bodyHtml = `
+      <div class="rounded-xl surface-sub p-3 flex items-center justify-between gap-2">
+        <div class="text-xs font-semibold text-rose-600 dark:text-rose-400 min-w-0">${escHtml(hf.error)}</div>
+        <button id="homeFavRetryBtn" type="button" class="px-3 min-h-[44px] rounded-xl btn-accent text-xs font-extrabold shrink-0">Tekrar dene</button>
+      </div>`;
+  } else if (!isSame || !hf.buses.length) {
+    bodyHtml = `<div class="text-xs font-semibold text-muted py-2">Şu an yaklaşan otobüs görünmüyor.</div>`;
+  } else {
+    const pins = typeof getPinnedRoutesForStop === 'function' ? getPinnedRoutesForStop(fav.code) : [];
+    const sorted = [...hf.buses].sort((a, b) => {
+      const ap = pins.includes(a.routeNo) ? 0 : 1;
+      const bp = pins.includes(b.routeNo) ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      const al = a.isLive ? 0 : 1;
+      const bl = b.isLive ? 0 : 1;
+      if (al !== bl) return al - bl;
+      return (a.secLeft ?? 9999) - (b.secLeft ?? 9999);
+    });
+    const top3 = sorted.slice(0, 3);
+    bodyHtml = `
+      <div class="divide-y" style="border-color:var(--border)">
+        ${top3.map((b, i) => {
+          const effSec = getHomeFavEffectiveSec(b);
+          const etaTxt = b.isLive && effSec !== null ? formatMinuteEta(effSec) : (b.sureText || 'Tarife');
+          const etaCls = b.isLive && effSec !== null && effSec < 60
+            ? 'text-rose-600 dark:text-rose-400'
+            : (b.isLive ? 'text-main' : 'text-muted');
+          return `
+            <button type="button" data-home-fav-open="${escHtml(fav.code)}" class="w-full min-h-[44px] py-2 flex items-center justify-between gap-2.5 text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg btn-accent text-xs font-black tabular-nums shrink-0">${escHtml(b.routeNo)}</span>
+                <span class="text-xs font-semibold text-sub truncate">${escHtml(b.routeName || 'EGO Hattı')}</span>
+              </div>
+              <span class="text-sm font-black tabular-nums shrink-0 ${etaCls}" data-hf-eta="${i}">${escHtml(etaTxt)}</span>
+            </button>`;
+        }).join('')}
+      </div>
+      ${hf.fromCache ? `<div class="text-xs font-semibold text-amber-600 dark:text-amber-400">Bağlantı yok — son kaydedilen veri gösteriliyor (${escHtml(timeStr)}).</div>` : ''}`;
+  }
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <button type="button" data-home-fav-open="${escHtml(fav.code)}" class="min-w-0 flex-1 text-left min-h-[44px] flex flex-col justify-center">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-xs font-black" style="color:var(--accent-text)">★</span>
+          <span class="text-sm font-extrabold text-main truncate">${escHtml(fav.name || fav.code)}</span>
+        </div>
+        <div class="text-xs font-semibold text-muted tabular-nums truncate">${escHtml(metaText)}</div>
+      </button>
+      <button id="homeFavRefreshBtn" type="button" aria-label="Favori durağı yenile" class="w-11 h-11 rounded-xl surface-sub text-main flex items-center justify-center shrink-0 transition">
+        <span class="${isSame && hf.loading ? 'animate-spin inline-block' : ''}">↻</span>
+      </button>
+    </div>
+    ${bodyHtml}`;
+
+  card.querySelectorAll('[data-home-fav-open]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectEgoStop(el.dataset.homeFavOpen);
+      switchAppMode('ego');
+      switchEgoTab('stop', true);
+    });
+  });
+  document.getElementById('homeFavRefreshBtn')?.addEventListener('click', () => refreshHomeFavStop(true));
+  document.getElementById('homeFavRetryBtn')?.addEventListener('click', () => refreshHomeFavStop(true));
+}
+
+const _leaveAlertedKeys = new Map();
+function checkLeaveNowAlerts(stop, buses, getSecFn) {
+  if (!stop || !stop.leaveAlert || !(stop.walkMin > 0) || !Array.isArray(buses) || !buses.length) return;
+  const now = Date.now();
+  const walkSec = Number(stop.walkMin) * 60;
+  for (let i = 0; i < buses.length; i++) {
+    const b = buses[i];
+    if (!b || !b.isLive) continue;
+    const eff = getSecFn(b);
+    if (eff === null || eff === undefined) continue;
+    const leaveSec = eff - walkSec;
+    if (leaveSec <= 60 && leaveSec >= -20) {
+      const k = `${stop.code}:${b.routeNo}:${b.fleetNo || i}`;
+      const lastTs = _leaveAlertedKeys.get(k) || 0;
+      if (now - lastTs > 10 * 60 * 1000) {
+        _leaveAlertedKeys.set(k, now);
+        const msg = `${b.routeNo} hattı için şimdi çık (${formatMinuteEta(eff)}, yürüyüş ${stop.walkMin} dk)`;
+        if (typeof isNotifPermissionGranted === 'function' && isNotifPermissionGranted() && typeof sendLiveNotification === 'function') {
+          sendLiveNotification('Şimdi çık! • ' + (stop.name || stop.code), msg, true);
+        } else {
+          showToast('🏃 ' + msg);
+        }
+      }
+      break;
+    }
+  }
+}
+
+function tickHomeFavCardInPlace() {
+  if (state.mode !== 'home' || document.hidden) return;
+  const fav = getPrimaryHomeFavoriteStop();
+  if (!fav || state.homeFav.code !== fav.code || !state.homeFav.buses.length) return;
+  checkLeaveNowAlerts(fav, state.homeFav.buses, getHomeFavEffectiveSec);
+  const card = document.getElementById('homeFavStopCard');
+  if (!card) return;
+  const pins = typeof getPinnedRoutesForStop === 'function' ? getPinnedRoutesForStop(fav.code) : [];
+  const top3 = [...state.homeFav.buses].sort((a, b) => {
+    const ap = pins.includes(a.routeNo) ? 0 : 1;
+    const bp = pins.includes(b.routeNo) ? 0 : 1;
+    if (ap !== bp) return ap - bp;
+    const al = a.isLive ? 0 : 1;
+    const bl = b.isLive ? 0 : 1;
+    if (al !== bl) return al - bl;
+    return (a.secLeft ?? 9999) - (b.secLeft ?? 9999);
+  }).slice(0, 3);
+  top3.forEach((b, i) => {
+    const el = card.querySelector(`[data-hf-eta="${i}"]`);
+    if (!el) return;
+    if (b.isLive && b.rawSecLeft !== null) {
+      const eff = getHomeFavEffectiveSec(b);
+      const txt = formatMinuteEta(eff);
+      if (el.textContent !== txt) el.textContent = txt;
+    }
+  });
+}
+
+async function refreshHomeFavStop(force = false) {
+  const fav = getPrimaryHomeFavoriteStop();
+  if (!fav) {
+    state.homeFav = { code: '', loading: false, error: null, fromCache: false, fetchedAtMs: 0, buses: [], inFlight: false };
+    renderHomeFavCard();
+    return;
+  }
+  if (!state.proxyUrl) {
+    state.homeFav = { code: fav.code, loading: false, error: null, fromCache: false, fetchedAtMs: 0, buses: [], inFlight: false };
+    renderHomeFavCard();
+    return;
+  }
+  if (document.hidden || state.mode !== 'home') return;
+  const now = Date.now();
+  const sameStop = state.homeFav.code === fav.code;
+  if (!force && sameStop && state.homeFav.fetchedAtMs && (now - state.homeFav.fetchedAtMs) < 15000) {
+    renderHomeFavCard();
+    return;
+  }
+  if (state.homeFav.inFlight && sameStop) return;
+
+  const isFirstLoadForStop = !sameStop || !state.homeFav.buses.length;
+  state.homeFav = {
+    ...(sameStop ? state.homeFav : { buses: [], fetchedAtMs: 0, fromCache: false }),
+    code: fav.code,
+    loading: true,
+    error: null,
+    inFlight: true
+  };
+  if (isFirstLoadForStop) renderHomeFavCard();
+
+  try {
+    const resp = await fetch(`${state.proxyUrl}/api/stop?code=${encodeURIComponent(fav.code)}`);
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+    const buses = (data.buses || []).map((item, idx) => {
+      const meta = parseBusFleetMeta(item.fleetNo, item.plate, item.busTypeKey);
+      const isLive = Boolean(item.isLive && item.secLeft !== null);
+      const rawSecLeft = isLive ? Number(item.secLeft) : null;
+      return {
+        key: `hf-${item.routeNo}-${item.fleetNo || idx}-${idx}`,
+        routeNo: item.routeNo,
+        routeName: decodeEntitiesClient(item.routeName || ''),
+        busTypeKey: meta.busTypeKey,
+        ageLabel: meta.ageLabel,
+        rawSecLeft,
+        secLeft: rawSecLeft !== null ? rawSecLeft : 9999,
+        isLive,
+        sureText: decodeEntitiesClient(item.sureText || ''),
+        fleetNo: item.fleetNo || '',
+        plate: item.plate || ''
+      };
+    });
+    const fetchedAtMs = Date.now();
+    state.homeFav = { code: fav.code, loading: false, error: null, fromCache: false, fetchedAtMs, buses, inFlight: false };
+    saveStopLiveCache(fav.code, buses);
+    if (state.mode === 'home') renderHomeFavCard();
+  } catch (err) {
+    const cachedSnap = loadStopLiveCache(fav.code);
+    if (cachedSnap && Array.isArray(cachedSnap.buses) && cachedSnap.buses.length) {
+      state.homeFav = {
+        code: fav.code,
+        loading: false,
+        error: null,
+        fromCache: true,
+        fetchedAtMs: cachedSnap.fetchedAt || Date.now(),
+        buses: cachedSnap.buses,
+        inFlight: false
+      };
+    } else {
+      state.homeFav = {
+        code: fav.code,
+        loading: false,
+        error: !navigator.onLine ? 'İnternet bağlantısı yok.' : (err.message || 'Veri alınamadı.'),
+        fromCache: false,
+        fetchedAtMs: 0,
+        buses: [],
+        inFlight: false
+      };
+    }
+    if (state.mode === 'home') renderHomeFavCard();
+  }
+}
+
 function selectEgoStop(rawCode, knownName = '', knownAddr = '', knownLat = null, knownLng = null, skipHistory = false) {
   const code = String(rawCode).replace(/\D/g, '').slice(0, 5);
   if (code.length < 4) { showToast('Lütfen 5 haneli durak numarası girin.'); return; }
@@ -1109,24 +1372,28 @@ function syncOpenBusMenusInDom() {
 }
 
 function buildBusCardHtml(b, stop) {
-  const col = b.busType.accentHex || '#C8102E';
+  const col = b.busType.accentHex || '#E11D48';
   const isDark = isDarkTheme(state.theme);
   const effSec = getEffectiveBusSec(b);
-  const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
+  const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatMinuteEta(effSec);
   const isLiveNow = state.proxyUrl && b.isLive;
-  const isLongEta = String(etaTxt).length > 13;
+  const isNow = isLiveNow && effSec !== null && effSec < 60;
   const statusLbl = state.proxyUrl ? (b.isLive ? 'Canlı' : 'Planlı') : `${b.stopsAway} durak`;
   const dotColor = isLiveNow ? (isDark ? '#34D399' : '#059669') : 'var(--text-muted)';
   const prog = isLiveNow ? Math.max(0.14, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
   const progPct = Math.round(prog * 100);
-  const etaSpec = getBusEtaBadgeSpec(b, effSec, isLiveNow, isLongEta);
   const isPinned = stop && getPinnedRoutesForStop(stop.code).includes(b.routeNo);
   const isMenuOpen = Boolean(state.openBusMenuKey && state.openBusMenuKey === b.key);
+  const isExpanded = Boolean(state.openBusDetailKey && state.openBusDetailKey === b.key);
   const metaParts = [];
   if (isLiveNow) {
-    metaParts.push(b.busType.shortLabel);
+    metaParts.push(b.busType.label || b.busType.shortLabel);
     if (b.ageLabel) metaParts.push(b.ageLabel);
     if (b.plate) metaParts.push(b.plate);
+    if (b.busType.capacity) metaParts.push(b.busType.capacity);
+  } else {
+    metaParts.push(b.busType.shortLabel || 'EGO');
+    if (b.sureText) metaParts.push(`Tarife: ${b.sureText}`);
   }
   const walkMin = (stop && stop.walkMin > 0) ? Number(stop.walkMin) : 0;
   let walkPillHtml = '';
@@ -1134,62 +1401,60 @@ function buildBusCardHtml(b, stop) {
     const leaveSec = effSec - walkMin * 60;
     if (leaveSec >= 120) {
       const lm = Math.floor(leaveSec / 60);
-      walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold tabular-nums">🚶 ${lm} dk sonra çık</span>`;
+      walkPillHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-xs font-bold tabular-nums">🚶 ${lm} dk sonra çık</span>`;
     } else if (leaveSec >= -20) {
-      walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-500/18 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏃 Hemen çık!</span>`;
+      walkPillHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/18 text-amber-800 dark:text-amber-300 text-xs font-extrabold">🏃 Hemen çık!</span>`;
     } else {
-      walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md surface-sub text-muted text-[10px] font-bold">Yetişmez</span>`;
+      walkPillHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md surface-sub text-muted text-xs font-bold">Yetişmez</span>`;
     }
   }
+  const etaCls = isNow
+    ? 'text-lg font-black tabular-nums text-rose-600 dark:text-rose-400 leading-none'
+    : (isLiveNow ? 'text-lg font-black tabular-nums text-main leading-none' : 'text-sm font-extrabold tabular-nums text-muted leading-none');
 
   return `
-    <div class="bus-card rounded-2xl p-3 space-y-2${isMenuOpen ? ' bus-menu-open' : ''}" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
-      <div class="flex items-center gap-2">
-        <span class="min-w-[46px] text-center px-2.5 py-1 rounded-xl text-white text-xs font-black shrink-0" style="background:${col}">${escHtml(b.routeNo)}</span>
-        <div class="text-[13px] font-bold text-main truncate flex-1">${escHtml(b.routeName)}</div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" data-pin-route="${escHtml(b.routeNo)}" title="${isPinned ? 'Sabitlemeyi kaldır' : 'Bu hattı en üste sabitle'}" class="h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isPinned ? 'px-2 badge-accent-soft text-[10.5px] font-bold gap-0.5' : 'w-7 surface-sub text-muted text-[11px] opacity-60 hover:opacity-100'}">${isPinned ? '📌 Sabit' : '📌'}</button>
-          <button type="button" data-bus-menu-toggle="${escHtml(b.key)}" aria-label="İşlemler menüsü" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="İşlemler" class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isMenuOpen ? 'btn-accent' : 'surface-sub text-sub'}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          </button>
+    <div class="bus-card rounded-2xl p-2.5${isMenuOpen ? ' bus-menu-open' : ''}" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
+      <div class="flex items-center gap-2 min-h-[52px]">
+        <button type="button" data-toggle-bus-detail="${escHtml(b.key)}" aria-expanded="${isExpanded ? 'true' : 'false'}" class="flex items-center gap-2.5 min-w-0 flex-1 min-h-[44px] text-left transition">
+          <span class="min-w-[50px] text-center px-2.5 py-1.5 rounded-xl text-white text-xs font-black tabular-nums shrink-0" style="background:${isPinned ? '#E11D48' : col}">${escHtml(b.routeNo)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px] font-bold text-main truncate leading-tight">${escHtml(b.routeName)}</div>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <span data-bus-status class="inline-flex items-center gap-1 text-xs font-semibold" style="color:${dotColor}">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${dotColor}"></span>
+                <span>${escHtml(statusLbl)}</span>
+              </span>
+              ${walkPillHtml}
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-1">
+            <div data-bus-eta class="${etaCls}">${escHtml(etaTxt)}</div>
+          </div>
+        </button>
+        <button type="button" data-bus-menu-toggle="${escHtml(b.key)}" aria-label="İşlemler menüsü" aria-expanded="${isMenuOpen ? 'true' : 'false'}" title="İşlemler" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition ${isMenuOpen ? 'btn-accent' : 'surface-sub text-sub'}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+      <div data-bus-detail="${escHtml(b.key)}" class="${isExpanded ? '' : 'hidden '}mt-2 pt-2.5 border-t space-y-2.5" style="border-color:var(--border)">
+        <div class="text-xs font-medium text-sub leading-snug">${escHtml(metaParts.join(' • '))}</div>
+        ${isLiveNow ? `<div class="h-1.5 w-full rounded-full overflow-hidden surface-sub"><div data-bus-prog class="h-full rounded-full" style="width:${progPct}%; background:${col};"></div></div>` : ''}
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-pin-route="${escHtml(b.routeNo)}" class="min-h-[44px] px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${isPinned ? 'btn-accent' : 'surface-sub text-main'}">${isPinned ? '📌 Sabitlendi' : '📌 Üste Sabitle'}</button>
+          <button type="button" data-open-route-map="${escHtml(b.routeNo)}" class="min-h-[44px] px-2.5 rounded-xl surface-sub text-xs font-bold text-main flex items-center justify-center gap-1.5 transition">🗺️ Güzergâh</button>
+          <button type="button" data-open-route="${escHtml(b.routeNo)}" class="min-h-[44px] px-2.5 rounded-xl surface-sub text-xs font-bold text-main flex items-center justify-center gap-1.5 transition">🕒 Saatler</button>
+          <button type="button" data-follow-bus="${escHtml(b.routeNo)}" data-follow-bus-key="${escHtml(b.key)}" class="min-h-[44px] px-2.5 rounded-xl surface-sub text-xs font-bold text-main flex items-center justify-center gap-1.5 transition">📡 Takip Et</button>
+          <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="min-h-[44px] px-2.5 rounded-xl surface-sub text-xs font-bold text-main flex items-center justify-center gap-1.5 transition">🔔 Alarm Kur</button>
         </div>
       </div>
-      <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0 flex-1 space-y-1">
-          ${isLongEta
-            ? `<div data-bus-eta class="${etaSpec.cls}"${etaSpec.style ? ` style="${etaSpec.style}"` : ''}>${escHtml(etaTxt)}</div>
-               <div data-bus-status class="inline-flex items-center gap-1.5 text-[11px] font-semibold flex-wrap" style="color:${dotColor}">
-                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${dotColor}"></span>
-                 <span>${escHtml(statusLbl)}</span>
-                 ${walkPillHtml}
-               </div>`
-            : `<div class="flex items-baseline gap-2 flex-wrap">
-                 <span data-bus-eta class="${etaSpec.cls}"${etaSpec.style ? ` style="${etaSpec.style}"` : ''}>${escHtml(etaTxt)}</span>
-                 <span data-bus-status class="inline-flex items-center gap-1 text-[11px] font-semibold" style="color:${dotColor}">
-                   <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${dotColor}"></span>
-                   <span>${escHtml(statusLbl)}</span>
-                 </span>
-                 ${walkPillHtml}
-               </div>`}
-          ${metaParts.length ? `<div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>` : ''}
-        </div>
-        ${isLiveNow ? `<button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0">
-          <div class="bus-bubble-lane"></div>
-          <div class="bus-bubble-flare"></div>
-          <img src="${b.busType.img}" alt="" decoding="async" class="bus-bubble-img" />
-          <div data-bus-prog class="bus-bubble-prog" style="width:${progPct}%; background:${col};"></div>
-        </button>` : ''}
-      </div>
-      <div data-bus-menu="${escHtml(b.key)}" class="${isMenuOpen ? '' : 'hidden '}bus-menu-popover absolute right-3 top-11 z-30 w-44 rounded-2xl p-1.5 space-y-1">
+      <div data-bus-menu="${escHtml(b.key)}" class="${isMenuOpen ? '' : 'hidden '}bus-menu-popover absolute right-3 top-14 z-30 w-48 rounded-2xl p-1.5 space-y-1">
         <div class="flex items-center justify-between px-2 py-1 border-b" style="border-color:var(--border)">
-          <span class="text-[10.5px] font-extrabold text-muted">Hat ${escHtml(b.routeNo)}</span>
-          <button type="button" data-bus-menu-close aria-label="Menüyü kapat" class="w-5 h-5 rounded-md surface-sub text-muted flex items-center justify-center text-[11px] font-bold">✕</button>
+          <span class="text-xs font-extrabold text-muted">Hat ${escHtml(b.routeNo)}</span>
+          <button type="button" data-bus-menu-close aria-label="Menüyü kapat" class="w-9 h-9 rounded-lg surface-sub text-muted flex items-center justify-center text-xs font-bold">✕</button>
         </div>
-        <button type="button" data-open-route="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🕒</span><span>Saatler</span></button>
-        <button type="button" data-open-route-map="${escHtml(b.routeNo)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🗺️</span><span>Güzergâh</span></button>
-        <button type="button" data-follow-bus="${escHtml(b.routeNo)}" data-follow-bus-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>📡</span><span>Takip Et (Bildirim)</span></button>
-        <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-[12px] font-bold text-main flex items-center gap-2 transition"><span>🔔</span><span>Alarm Kur</span></button>
-        <button type="button" data-play-track="${escHtml(b.routeNo)}" data-play-fleet="${escHtml(b.fleetNo || '')}" data-play-key="${escHtml(b.key)}" class="w-full px-2.5 py-2 rounded-xl badge-accent-soft text-left text-[12px] font-bold flex items-center gap-2 transition"><span>🎮</span><span>Otobüs Oyunu</span></button>
+        <button type="button" data-open-route="${escHtml(b.routeNo)}" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-xs font-bold text-main flex items-center gap-2 transition"><span>🕒</span><span>Saatler</span></button>
+        <button type="button" data-open-route-map="${escHtml(b.routeNo)}" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-xs font-bold text-main flex items-center gap-2 transition"><span>🗺️</span><span>Güzergâh</span></button>
+        <button type="button" data-follow-bus="${escHtml(b.routeNo)}" data-follow-bus-key="${escHtml(b.key)}" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-xs font-bold text-main flex items-center gap-2 transition"><span>📡</span><span>Takip Et (Bildirim)</span></button>
+        <button type="button" data-quick-bus-alarm="${escHtml(b.routeNo)}" data-quick-bus-key="${escHtml(b.key)}" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl hover:bg-slate-500/10 text-left text-xs font-bold text-main flex items-center gap-2 transition"><span>🔔</span><span>Alarm Kur</span></button>
       </div>
     </div>`;
 }
@@ -1264,8 +1529,8 @@ function renderEgoRouteChipsBar(stop, buses) {
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   const chipCls = (act) => act
-    ? 'px-3 py-1 rounded-full btn-accent text-[11.5px] font-extrabold shrink-0 transition'
-    : 'px-3 py-1 rounded-full surface-card border text-main text-[11.5px] font-bold shrink-0 transition';
+    ? 'px-3.5 min-h-[44px] rounded-full btn-accent text-xs font-extrabold shrink-0 transition'
+    : 'px-3.5 min-h-[44px] rounded-full surface-card border text-main text-xs font-bold shrink-0 transition';
   bar.innerHTML = `<button type="button" data-route-chip="" class="${chipCls(!state.egoRouteChip)}"${!state.egoRouteChip ? '' : ' style="border-color:var(--border-strong)"'}>Tümü (${buses.length})</button>` +
     routes.map(rn => {
       const act = state.egoRouteChip === rn;
@@ -1550,58 +1815,28 @@ function tickEgoRoadStage(stop, buses) {
   document.getElementById('egoRoadStrip').innerHTML = `<span>Yaklaşıyor</span><span class="text-rose-300 font-bold">★ ${escHtml(stop.name.slice(0, 26))}</span>`;
 }
 
-function tickEgoStopStage(stop, buses) {
+function tickEgoStopStage() {
   const card = document.getElementById('egoStopStageCard');
-  if (!card) return;
-  const shouldShow = Boolean(stop);
-  const wasHidden = card.classList.contains('hidden');
-  card.classList.toggle('hidden', !shouldShow);
-  if (wasHidden !== !shouldShow && typeof syncActiveSceneVideos === 'function') syncActiveSceneVideos();
-  if (!shouldShow) return;
-  const etaEl = document.getElementById('egoStopStageEta');
-  const metaEl = document.getElementById('egoStopStageMeta');
-  const imgEl = document.getElementById('egoStopStageImg');
-  const wrapEl = document.getElementById('egoStopStageSpriteWrap');
-  const list = (Array.isArray(buses) && buses.length) ? getFilteredEgoBuses(buses) : [];
-  const b = list[0] || (Array.isArray(buses) ? buses[0] : null);
-  if (!b) {
-    if (etaEl) etaEl.textContent = '--';
-    if (metaEl) metaEl.textContent = 'Araç bekleniyor';
-    if (wrapEl) wrapEl.style.left = '8%';
-    return;
-  }
-  const effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
-  const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
-  const prog = isLiveNow ? Math.max(0.08, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
-  const shortType = _CONCISE_BUS_LABELS[b.busTypeKey] || b.busType.shortLabel;
-  if (etaEl) etaEl.textContent = etaTxt;
-  if (metaEl) metaEl.textContent = `${b.routeNo} • ${shortType}`;
-  if (imgEl && imgEl.dataset.srcKey !== b.busTypeKey) {
-    imgEl.dataset.srcKey = b.busTypeKey;
-    imgEl.src = b.busType.img;
-  }
-  if (wrapEl) wrapEl.style.left = `${(4 + prog * 11).toFixed(1)}%`;
+  if (card && !card.classList.contains('hidden')) card.classList.add('hidden');
 }
 
 function tickEgoBusCardsInPlace(filtered) {
   const activeStop = state.egoStopCode ? EGO_STOPS.find(s => s.code === state.egoStopCode) : null;
-  tickEgoStopStage(activeStop, state.liveBuses);
+  if (activeStop && Array.isArray(filtered)) checkLeaveNowAlerts(activeStop, filtered, getEffectiveBusSec);
   filtered.forEach(b => {
     const card = document.querySelector(`[data-bus-key="${CSS.escape(b.key)}"]`);
     if (!card) return;
     const effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
-    const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
+    const isNow = isLiveNow && effSec !== null && effSec < 60;
+    const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatMinuteEta(effSec);
     const etaEl = card.querySelector('[data-bus-eta]');
     const progEl = card.querySelector('[data-bus-prog]');
     if (etaEl) {
       if (etaEl.textContent !== etaTxt) etaEl.textContent = etaTxt;
-      const etaSpec = getBusEtaBadgeSpec(b, effSec, isLiveNow, String(etaTxt).length > 13);
-      if (etaEl.className !== etaSpec.cls) etaEl.className = etaSpec.cls;
-      const curStyle = etaEl.getAttribute('style') || '';
-      if (curStyle !== etaSpec.style) {
-        if (etaSpec.style) etaEl.setAttribute('style', etaSpec.style);
-        else etaEl.removeAttribute('style');
-      }
+      const etaCls = isNow
+        ? 'text-lg font-black tabular-nums text-rose-600 dark:text-rose-400 leading-none'
+        : (isLiveNow ? 'text-lg font-black tabular-nums text-main leading-none' : 'text-sm font-extrabold tabular-nums text-muted leading-none');
+      if (etaEl.className !== etaCls) etaEl.className = etaCls;
     }
     if (progEl) {
       const prog = isLiveNow ? Math.max(0.14, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);

@@ -27,8 +27,8 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html styles.css app-*.js manifest.json sw.js logo.png android/app/src/main/assets/www/
-          rm -rf android/app/src/main/assets/www/media
-          cp -r media android/app/src/main/assets/www/
+          rm -rf android/app/src/main/assets/www/media android/app/src/main/assets/www/vendor
+          cp -r media vendor android/app/src/main/assets/www/
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
