@@ -57,7 +57,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AnkaraUlasim-v6.0.6-apk
+          name: AnkaraUlasim-v6.1.0-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish APK to GitHub Release

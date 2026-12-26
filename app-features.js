@@ -638,7 +638,7 @@ function handleHomeUnifiedSearch(raw) {
 // =========================================================================
 // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
 // =========================================================================
-const APP_VERSION = '6.0.6';
+const APP_VERSION = '6.1.0';
 const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
 const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
 const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';

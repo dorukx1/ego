@@ -1,6 +1,6 @@
-const CORE_CACHE = 'ankara-ulasim-core-v56';
-const CDN_CACHE = 'ankara-ulasim-cdn-v56';
-const API_CACHE = 'ankara-ulasim-api-v56';
+const CORE_CACHE = 'ankara-ulasim-core-v57';
+const CDN_CACHE = 'ankara-ulasim-cdn-v57';
+const API_CACHE = 'ankara-ulasim-api-v57';
 const VALID_CACHES = [CORE_CACHE, CDN_CACHE, API_CACHE];
 
 const CORE_ASSETS = [
