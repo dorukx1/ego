@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) lucide.createIcons();
   document.getElementById('egoRoadSpriteImg').src = BUS_TYPES.solo.img;
   document.getElementById('trainRoadSpriteImg').src = TRAIN_SPRITE_URI;
-  syncSkyByAnkaraTime(); applyTheme(state.themeMode, state.accent); updateNotifUI();
+  syncSkyByAnkaraTime(); applyTheme(state.themeMode, state.accent); try { const nativeIcon = window.AndroidBridge?.getAppIcon?.(); if (nativeIcon === 'dark' || nativeIcon === 'white') state.appIcon = nativeIcon; } catch {} applyAppIcon(state.appIcon, false); updateNotifUI();
 
   window.__auHandleAndroidBack = function() {
     try {
@@ -372,6 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-set-accent]').forEach(b => b.addEventListener('click', () => applyTheme(state.themeMode, b.dataset.setAccent)));
   document.querySelectorAll('[data-set-font]').forEach(b => b.addEventListener('click', () => applyFontScale(b.dataset.setFont)));
   document.querySelectorAll('[data-set-video-anim]').forEach(b => b.addEventListener('click', () => applyVideoAnims(b.dataset.setVideoAnim === '1')));
+  document.querySelectorAll('[data-set-icon]').forEach(b => b.addEventListener('click', () => applyAppIcon(b.dataset.setIcon, true)));
 
   document.getElementById('settingsNotifBtn').addEventListener('click', requestNotifPermission);
   let testSoundActive = false;
@@ -538,14 +539,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const favs = EGO_STOPS.filter(s => s.fav);
     if (!favs.length) { showToast('Önce en az 1 favori durak ekleyin.'); return; }
     if (isAndroidApp() && typeof window.AndroidBridge.shareText === 'function') {
-      const text = `Ankara Ulaşım Favori Duraklarım:\n${favs.map(s => `• ${s.code} — ${s.name}`).join('\n')}`;
-      try { window.AndroidBridge.shareText('Ankara Ulaşım Favori Duraklarım', text); return; } catch {}
+      const text = `Kours Favori Duraklarım:\n${favs.map(s => `• ${s.code} — ${s.name}`).join('\n')}`;
+      try { window.AndroidBridge.shareText('Kours Favori Duraklarım', text); return; } catch {}
     }
     const packed = favs.map(s => `${s.code}:${s.name.replace(/\|/g, ' ')}`).join('|');
     const b64 = btoa(unescape(encodeURIComponent(packed)));
     const shareUrl = `${location.origin}${location.pathname}#import=${encodeURIComponent(b64)}`;
     try {
-      if (navigator.share) { await navigator.share({ title: 'Ankara Ulaşım Favori Duraklarım', url: shareUrl }); showToast('Favori linki paylaşıldı!'); return; }
+      if (navigator.share) { await navigator.share({ title: 'Kours Favori Duraklarım', url: shareUrl }); showToast('Favori linki paylaşıldı!'); return; }
     } catch {}
     try { await navigator.clipboard.writeText(shareUrl); showToast(`🔗 Link kopyalandı (${favs.length} favori durak).`); }
     catch {
