@@ -1014,14 +1014,16 @@ function _startBusBubbleVideoMirror() {
       const vid = document.getElementById('egoStopBgVideo');
       if (skyImg) {
         const canvases = document.querySelectorAll('#egoBusesList .bus-bubble-vid-canvas');
+        const sy = Math.round(skyImg.naturalHeight * 0.26);
+        const sh = skyImg.naturalHeight - sy;
         for (let i = 0; i < canvases.length; i++) {
           const c = canvases[i];
           const ctx = c._ctx || (c._ctx = c.getContext('2d', { alpha: false }));
           if (ctx) {
-            const tw = Math.round(c.height * (skyImg.naturalWidth / skyImg.naturalHeight));
+            const tw = Math.round(c.height * (skyImg.naturalWidth / sh));
             const off = Math.floor((ts * 0.045) % tw);
-            ctx.drawImage(skyImg, off - tw, 0, tw, c.height);
-            ctx.drawImage(skyImg, off, 0, tw, c.height);
+            ctx.drawImage(skyImg, 0, sy, skyImg.naturalWidth, sh, -off, 0, tw, c.height);
+            ctx.drawImage(skyImg, 0, sy, skyImg.naturalWidth, sh, tw - off, 0, tw, c.height);
             if (!c.parentElement.classList.contains('has-live-video')) {
               c.parentElement.classList.add('has-live-video');
             }
