@@ -387,29 +387,8 @@
             </span>
             <button id="stopLiveTrackBannerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-extrabold shrink-0">Durdur</button>
           </div>
-          <!-- Animated EGO Stop Video Stage (mirrors Rail Stage) -->
-          <div id="egoStopStageCard" class="hidden rounded-3xl overflow-hidden shadow-card border" style="border-color:var(--border-strong);">
-            <div id="egoStopStageScene" class="road-scene relative w-full overflow-hidden select-none" style="height:148px;">
-              <video id="egoStopBgVideo" class="scene-bg-video scene-bg-video--outdoor" data-default-src="./media/video/road_loop.mp4" poster="./media/img/poster_road_loop.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
-              <div class="scene-sky-tint" aria-hidden="true"></div>
-              <div class="curb-layer"></div>
-              <div class="asphalt-layer"></div>
-              <div class="lane-dashes"></div>
-              <div class="absolute inset-x-0 top-0 h-14 pointer-events-none z-[5]" style="background:linear-gradient(180deg,rgba(2,6,23,0.45) 0%,rgba(2,6,23,0) 100%);"></div>
-              <button id="egoStopStageFleetBtn" type="button" title="Araç ve filo detaylarını gör" class="anim-station-sign flex items-center gap-1 cursor-pointer active:scale-95 transition" style="top:9px;right:10px;">
-                <span>🚌 Filo</span>
-                <span class="opacity-70">›</span>
-              </button>
-              <div id="egoStopStageSpriteWrap" style="position:absolute;bottom:24px;left:6%;width:130px;z-index:10;pointer-events:auto;cursor:pointer;transition:left 0.9s cubic-bezier(0.25,0.46,0.45,0.94);" title="Araç detayını gör">
-                <div class="ego-stage-headlight" aria-hidden="true"></div>
-                <img id="egoStopStageImg" src="./media/img/bus_solo.webp" alt="Yaklaşan EGO Otobüsü" class="ego-stage-bus-bob w-full h-auto object-contain block" />
-              </div>
-              <div id="egoStopStageHud" class="train-eta-hud dir-right" style="bottom:18px;right:10px;padding:7px 11px;min-width:96px;max-width:148px;">
-                <div id="egoStopStageEta" class="train-beam-eta" style="font-size:19px;color:#FFFFFF;">--</div>
-                <div id="egoStopStageMeta" class="text-[10px] font-bold text-white/90 truncate mt-0.5">--</div>
-              </div>
-            </div>
-          </div>
+          <!-- Shared single-decoder video source for mini bus-type bubbles -->
+          <video id="egoStopBgVideo" data-default-src="./media/video/road_loop.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-10px;top:-10px;z-index:-1;"></video>
           <div id="egoRouteChipsBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
           <div id="egoBusesList" class="space-y-2.5"></div>
         </section>
