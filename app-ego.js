@@ -2324,9 +2324,9 @@ async function planAnkaraJourney() {
     }
 
     // C. BUS -> RAIL COMBO (if no direct route found yet, connect Origin Bus -> Nearest Rail Station on Destination's Rail Line!)
-    if (!plans.length && destRail.length) {
+    if (plans.length < 4 && destRail.length) {
       const targetRail = destRail[0];
-      const sp = getRailSystemSpec(targetRail.lineKey);
+      const sp = getRailSystemSpec(targetRail.lineKey); let busRailAdded = 0;
       for (const os of origCands.slice(0, 3)) {
         const info = _stopLinesMemCache.get(os.code);
         if (!info || !info.buses) continue;
@@ -2340,7 +2340,7 @@ async function planAnkaraJourney() {
           let hitBusIdx = -1, hitRailSt = null;
           for (let j = iO + 1; j < rStops.length; j++) {
             for (const st of sp.canonical) {
-              if (metersBetween(rStops[j].lat, rStops[j].lng, st.la, st.lo).distM <= 320) {
+              if (metersBetween(rStops[j].lat, rStops[j].lng, st.la, st.lo).distM <= 450) {
                 hitBusIdx = j; hitRailSt = st; break;
               }
             }
@@ -2376,23 +2376,23 @@ async function planAnkaraJourney() {
               walkDestM: Math.round(targetRail.dDest),
               crossing,
               poly: [...segBus.map(x => [x.lat, x.lng]), ...segRail.map(x => [x.la, x.lo])]
-            });
+            }); busRailAdded++;
             break;
           }
         }
-        if (plans.length) break;
+        if (busRailAdded >= 2) break;
       }
     }
   }
 
     // D. BUS -> BUS 1-TRANSFER via central hubs (when fewer than 2 options found)
-    if (plans.length < 2 && originNearbyAll.length && destNearbyAll.length) {
+    if (plans.length < 4 && originNearbyAll.length && destNearbyAll.length) {
       const BUS_HUBS = [
         { name: 'Kızılay', lat: 39.92077, lng: 32.85411 },
         { name: 'Sıhhiye', lat: 39.92876, lng: 32.85521 },
         { name: 'Ulus', lat: 39.94135, lng: 32.85449 },
         { name: 'AŞTİ', lat: 39.91855, lng: 32.81427 },
-        { name: 'Tandoğan', lat: 39.93485, lng: 32.83737 }
+        { name: 'Tandoğan', lat: 39.93485, lng: 32.83737 }, { name: 'Akköprü', lat: 39.9510, lng: 32.8203 }, { name: 'Batıkent', lat: 39.9693, lng: 32.7302 }, { name: 'Eryaman', lat: 39.9854, lng: 32.6428 }, { name: 'Sincan', lat: 39.9742, lng: 32.5830 }, { name: 'OSB-Törekent', lat: 39.9977, lng: 32.5734 }
       ];
       const origBusLines = [];
       const seenOB = new Set();
@@ -2428,7 +2428,7 @@ async function planAnkaraJourney() {
         for (const hub of BUS_HUBS) {
           let h1 = -1;
           for (let j = iO + 1; j < r1.length; j++) {
-            if (metersBetween(r1[j].lat, r1[j].lng, hub.lat, hub.lng).distM <= 280) { h1 = j; break; }
+            if (metersBetween(r1[j].lat, r1[j].lng, hub.lat, hub.lng).distM <= 350) { h1 = j; break; }
           }
           if (h1 < 0) continue;
           for (const db of destBusLines.slice(0, 4)) {
@@ -2438,7 +2438,7 @@ async function planAnkaraJourney() {
             if (iD < 1) continue;
             let h2 = -1;
             for (let j = 0; j < iD; j++) {
-              if (metersBetween(r2[j].lat, r2[j].lng, hub.lat, hub.lng).distM <= 280) { h2 = j; break; }
+              if (metersBetween(r2[j].lat, r2[j].lng, hub.lat, hub.lng).distM <= 350) { h2 = j; break; }
             }
             if (h2 < 0) continue;
             const stops1 = h1 - iO, stops2 = iD - h2;
@@ -2692,9 +2692,9 @@ function renderEgoGoTab() {
 
       miniWin.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <button type="button" data-toggle-go-win="1" class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
+          <button type="button" data-toggle-go-win="1" class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden text-left">
             <span class="px-2.5 py-1 rounded-xl text-white text-[11px] font-black shrink-0" style="background:${activePlan.accent}">${escHtml(activePlan.badge)}</span>
-            <span id="goMiniLiveEta" class="px-2 py-0.5 rounded-lg surface-sub text-[11px] font-black tabular-nums text-main shrink-0">${escHtml(liveEtaStr)}</span>
+            <span id="goMiniLiveEta" class="px-2 py-0.5 rounded-lg surface-sub text-[11px] font-black tabular-nums text-main min-w-0 truncate">${escHtml(liveEtaStr)}</span>
           </button>
           <button type="button" data-toggle-go-win="1" class="px-2.5 py-1 rounded-xl surface-sub text-[10.5px] font-extrabold text-main shrink-0">${state.goSummaryOpen ? '▾ Özeti Kapat' : '▴ Özeti Aç'}</button>
         </div>
