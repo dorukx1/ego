@@ -1294,3 +1294,35 @@
       font-size: 10.5px;
       background: var(--accent);
     }
+
+    /* Mini bus-type bubble live video background */
+    .bus-bubble-vid-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .bus-bubble.has-live-video .bus-bubble-vid-canvas {
+      opacity: 1;
+    }
+    .bus-bubble.has-live-video .bus-bubble-lane {
+      opacity: 0;
+    }
+    .bus-bubble-sky-tint {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(15,23,42,0.06) 0%, rgba(15,23,42,0.22) 100%);
+    }
+    html[data-sky="night"] .bus-bubble-sky-tint {
+      background: linear-gradient(180deg, rgba(2,6,23,0.48) 0%, rgba(2,6,23,0.34) 100%);
+    }
+    html[data-sky="sunset"] .bus-bubble-sky-tint {
+      background: linear-gradient(180deg, rgba(194,65,12,0.20) 0%, rgba(15,23,42,0.28) 100%);
+    }
