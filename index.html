@@ -145,56 +145,134 @@
         </div>
       </section>
 
-      <!-- Block 2: Primary EGO Bus Hero Card -->
-      <section class="grid grid-cols-1 gap-3">
-        <button id="openEgoModeBtn" type="button" class="home-bus-hero p-4 flex items-end justify-between gap-3 min-w-0 transition">
-          <img src="./media/img/poster_bus_cruise.webp" alt="" decoding="async" class="home-bus-hero-poster" aria-hidden="true" />
-          <video id="homeBusHeroVideo" class="scene-bg-video scene-bg-video--outdoor home-bus-hero-vid" data-default-src="./media/video/bus_cruise.mp4" poster="./media/img/poster_bus_cruise.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
-          <div class="home-bus-hero-scrim"></div>
-          <div class="relative z-10 h-full flex flex-col justify-between items-start min-w-0">
-            <div class="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 text-white shadow-md border border-white/25" style="background:linear-gradient(145deg,#F43F5E 0%,#DC2626 100%)">
-              <i data-lucide="bus-front" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[16px] font-extrabold text-white tracking-tight leading-none drop-shadow-sm">EGO Otobüs</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/95 border border-emerald-300/40 text-[9.5px] font-extrabold text-white tracking-wide shadow-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>CANLI
-                </span>
-              </div>
-              <div class="text-[11.5px] text-white/85 font-medium truncate mt-1 drop-shadow-sm">Durak &amp; canlı harita</div>
-            </div>
-          </div>
-          <span class="relative z-10 w-8 h-8 rounded-full bg-white/25 border border-white/35 text-white flex items-center justify-center shrink-0 backdrop-blur-md shadow-sm">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </span>
-        </button>
-      </section>
-
-      <!-- Block 4: Raylı Sistemler 2x2 Cards (clean: badge + name + angled train, no station or minutes) -->
+   <!-- Block 2 & 4: Customizable Transport Widgets Grid (Reorder + Resize) -->
       <section class="space-y-2.5">
-        <div class="section-eyebrow">Raylı Sistemler</div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" data-open-rail="M1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
-            <img src="./media/img/home_rail_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M1–3</span>
-            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Metro</div>
-          </button>
-          <button type="button" data-open-rail="M4" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
-            <img src="./media/img/home_rail_m4.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M4</span>
-            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Keçiören</div>
-          </button>
-          <button type="button" data-open-rail="A1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
-            <img src="./media/img/home_rail_a1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#F59E0B,#D97706)">A1</span>
-            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Ankaray</div>
-          </button>
-          <button type="button" id="openTrainModeBtn" data-open-rail="B1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
-            <img src="./media/img/home_rail_b1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <span class="relative z-10 w-6 h-6 rounded-full inline-flex items-center justify-center text-white shadow-sm shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E40AF)"><i data-lucide="train-front" class="w-3.5 h-3.5"></i></span>
-            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Başkentray</div>
-          </button>
+        <div class="flex items-center justify-between gap-2">
+          <div class="section-eyebrow">Ulaşım</div>
+          <div class="flex items-center gap-1.5">
+            <button id="homeResetLayoutBtn" type="button" class="hidden px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-muted transition active:scale-95">Sıfırla</button>
+            <button id="homeEditLayoutBtn" type="button" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-sub flex items-center gap-1 transition active:scale-95">
+              <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+              <span id="homeEditLayoutLabel">Düzenle</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="homeWidgetsGrid" class="grid grid-cols-2 gap-2.5">
+          <!-- Widget: EGO Otobüs -->
+          <div class="hw-card" data-hw-id="ego" data-hw-size="large">
+            <div class="hw-edit-bar">
+              <button type="button" data-hw-move="-1" class="hw-ctrl-btn" aria-label="Öne al">←</button>
+              <button type="button" data-hw-move="1" class="hw-ctrl-btn" aria-label="Sona al">→</button>
+              <button type="button" data-hw-resize class="hw-ctrl-btn hw-ctrl-btn--size">Küçült</button>
+            </div>
+            <button id="openEgoModeBtn" type="button" class="home-bus-hero p-4 flex items-end justify-between gap-3 min-w-0 transition">
+              <img src="./media/img/poster_bus_cruise.webp" alt="" decoding="async" class="home-bus-hero-poster" aria-hidden="true" />
+              <video id="homeBusHeroVideo" class="scene-bg-video scene-bg-video--outdoor home-bus-hero-vid" data-default-src="./media/video/bus_cruise.mp4" poster="./media/img/poster_bus_cruise.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+              <div class="home-bus-hero-scrim"></div>
+              <div class="relative z-10 h-full flex flex-col justify-between items-start min-w-0">
+                <div class="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 text-white shadow-md border border-white/25" style="background:linear-gradient(145deg,#F43F5E 0%,#DC2626 100%)">
+                  <i data-lucide="bus-front" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[15px] font-extrabold text-white tracking-tight leading-none drop-shadow-sm">EGO Otobüs</span>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/95 border border-emerald-300/40 text-[9px] font-extrabold text-white tracking-wide shadow-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>CANLI
+                    </span>
+                  </div>
+                  <div id="hwEgoDetail" class="hw-detail text-[11px] text-white/90 font-medium truncate mt-1 drop-shadow-sm">Durak, canlı harita &amp; otobüs takibi</div>
+                </div>
+              </div>
+              <span class="hw-hero-chevron relative z-10 w-8 h-8 rounded-full bg-white/25 border border-white/35 text-white flex items-center justify-center shrink-0 backdrop-blur-md shadow-sm">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </span>
+            </button>
+          </div>
+
+          <!-- Widget: Metro M1-M3 -->
+          <div class="hw-card" data-hw-id="M1" data-hw-size="small">
+            <div class="hw-edit-bar">
+              <button type="button" data-hw-move="-1" class="hw-ctrl-btn" aria-label="Öne al">←</button>
+              <button type="button" data-hw-move="1" class="hw-ctrl-btn" aria-label="Sona al">→</button>
+              <button type="button" data-hw-resize class="hw-ctrl-btn hw-ctrl-btn--size">Büyüt</button>
+            </div>
+            <button type="button" data-open-rail="M1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+              <img src="./media/img/home_rail_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+              <div class="relative z-10 flex items-center gap-2">
+                <span class="h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M1–3</span>
+                <span class="hw-detail text-[10.5px] font-bold text-muted">06:00–01:00 • 4–7 dk</span>
+              </div>
+              <div class="relative z-10 min-w-0 max-w-[68%]">
+                <div class="text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Metro</div>
+                <div class="hw-detail text-[11px] text-sub font-medium leading-snug mt-0.5 truncate">Kızılay ↔ Batıkent / OSB / Koru</div>
+                <div class="hw-detail text-[10px] text-muted mt-0.5">35 istasyon • Canlı sefer &amp; harita</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Widget: Keçiören M4 -->
+          <div class="hw-card" data-hw-id="M4" data-hw-size="small">
+            <div class="hw-edit-bar">
+              <button type="button" data-hw-move="-1" class="hw-ctrl-btn" aria-label="Öne al">←</button>
+              <button type="button" data-hw-move="1" class="hw-ctrl-btn" aria-label="Sona al">→</button>
+              <button type="button" data-hw-resize class="hw-ctrl-btn hw-ctrl-btn--size">Büyüt</button>
+            </div>
+            <button type="button" data-open-rail="M4" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+              <img src="./media/img/home_rail_m4.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+              <div class="relative z-10 flex items-center gap-2">
+                <span class="h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M4</span>
+                <span class="hw-detail text-[10.5px] font-bold text-muted">06:00–01:00 • 6–9 dk</span>
+              </div>
+              <div class="relative z-10 min-w-0 max-w-[68%]">
+                <div class="text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Keçiören</div>
+                <div class="hw-detail text-[11px] text-sub font-medium leading-snug mt-0.5 truncate">Kızılay / Gar ↔ Şehitler</div>
+                <div class="hw-detail text-[10px] text-muted mt-0.5">12 istasyon • Sefer saatleri &amp; hat</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Widget: Ankaray A1 -->
+          <div class="hw-card" data-hw-id="A1" data-hw-size="small">
+            <div class="hw-edit-bar">
+              <button type="button" data-hw-move="-1" class="hw-ctrl-btn" aria-label="Öne al">←</button>
+              <button type="button" data-hw-move="1" class="hw-ctrl-btn" aria-label="Sona al">→</button>
+              <button type="button" data-hw-resize class="hw-ctrl-btn hw-ctrl-btn--size">Büyüt</button>
+            </div>
+            <button type="button" data-open-rail="A1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+              <img src="./media/img/home_rail_a1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+              <div class="relative z-10 flex items-center gap-2">
+                <span class="h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#F59E0B,#D97706)">A1</span>
+                <span class="hw-detail text-[10.5px] font-bold text-muted">06:00–01:00 • 4–6 dk</span>
+              </div>
+              <div class="relative z-10 min-w-0 max-w-[68%]">
+                <div class="text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Ankaray</div>
+                <div class="hw-detail text-[11px] text-sub font-medium leading-snug mt-0.5 truncate">AŞTİ ↔ Kızılay ↔ Dikimevi</div>
+                <div class="hw-detail text-[10px] text-muted mt-0.5">11 istasyon • Hafif raylı sistem</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Widget: Başkentray B1 -->
+          <div class="hw-card" data-hw-id="B1" data-hw-size="small">
+            <div class="hw-edit-bar">
+              <button type="button" data-hw-move="-1" class="hw-ctrl-btn" aria-label="Öne al">←</button>
+              <button type="button" data-hw-move="1" class="hw-ctrl-btn" aria-label="Sona al">→</button>
+              <button type="button" data-hw-resize class="hw-ctrl-btn hw-ctrl-btn--size">Büyüt</button>
+            </div>
+            <button type="button" id="openTrainModeBtn" data-open-rail="B1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+              <img src="./media/img/home_rail_b1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+              <div class="relative z-10 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-white shadow-sm shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E40AF)"><i data-lucide="train-front" class="w-3.5 h-3.5"></i></span>
+                <span class="hw-detail text-[10.5px] font-bold text-muted">06:00–23:30 • 15 dk</span>
+              </div>
+              <div class="relative z-10 min-w-0 max-w-[68%]">
+                <div class="text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Başkentray</div>
+                <div class="hw-detail text-[11px] text-sub font-medium leading-snug mt-0.5 truncate">Sincan ↔ Ankara Gar ↔ Kayaş</div>
+                <div class="hw-detail text-[10px] text-muted mt-0.5">24 istasyon • Banliyö tarifesi</div>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
 
