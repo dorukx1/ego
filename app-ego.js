@@ -1145,7 +1145,7 @@ function buildBusCardHtml(b, stop) {
   return `
     <div class="bus-card rounded-2xl p-3 space-y-2${isMenuOpen ? ' bus-menu-open' : ''}" data-bus-key="${escHtml(b.key)}"${isPinned ? ' style="border-color:var(--accent-border); box-shadow:0 0 0 1px var(--accent-border), var(--shadow-sm);"' : ''}>
       <div class="flex items-center gap-2">
-        <span class="min-w-[46px] text-center px-2.5 py-1 rounded-xl text-white text-xs font-black shrink-0" style="background:${col}">${escHtml(b.routeNo)}</span>
+        <span class="min-w-[60px] text-center px-3 py-1.5 rounded-xl text-white text-[15px] font-black tracking-tight leading-none tabular-nums shadow-sm shrink-0" style="background:${col}">${escHtml(b.routeNo)}</span>
         <div class="text-[13px] font-bold text-main truncate flex-1">${escHtml(b.routeName)}</div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-pin-route="${escHtml(b.routeNo)}" title="${isPinned ? 'Sabitlemeyi kaldır' : 'Bu hattı en üste sabitle'}" class="h-7 rounded-xl flex items-center justify-center shrink-0 transition ${isPinned ? 'px-2 badge-accent-soft text-[10.5px] font-bold gap-0.5' : 'w-7 surface-sub text-muted text-[11px] opacity-60 hover:opacity-100'}">${isPinned ? '📌 Sabit' : '📌'}</button>
