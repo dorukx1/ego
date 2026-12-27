@@ -991,14 +991,43 @@ function _stopBusBubbleVideoMirror() {
   if (_auBubbleMirrorRaf) { cancelAnimationFrame(_auBubbleMirrorRaf); _auBubbleMirrorRaf = 0; }
   document.querySelectorAll('#egoBusesList .bus-bubble.has-live-video').forEach(b => b.classList.remove('has-live-video'));
 }
+const _auRoadSkyImgs = {};
+function _getRoadSkyImg(sky) {
+  const key = sky === 'night' ? 'night' : ((sky === 'sunset' || sky === 'dawn') ? 'sunset' : '');
+  if (!key) return null;
+  if (!_auRoadSkyImgs[key]) {
+    const im = new Image();
+    im.src = key === 'night' ? './media/img/scene_road_night.png' : './media/img/scene_road_sunset.png';
+    _auRoadSkyImgs[key] = im;
+  }
+  const im = _auRoadSkyImgs[key];
+  return (im.complete && im.naturalWidth > 0) ? im : null;
+}
 function _startBusBubbleVideoMirror() {
   if (_auBubbleMirrorRaf) return;
   const drawFrame = (ts) => {
     if (_auActiveVideoId !== 'egoStopBgVideo') { _stopBusBubbleVideoMirror(); return; }
     if (ts - _auBubbleLastDraw >= 40) {
       _auBubbleLastDraw = ts;
+      const sky = state.sky || document.documentElement.dataset.sky || 'day';
+      const skyImg = _getRoadSkyImg(sky);
       const vid = document.getElementById('egoStopBgVideo');
-      if (vid && vid.readyState >= 2 && !vid.paused && vid.videoWidth > 0) {
+      if (skyImg) {
+        const canvases = document.querySelectorAll('#egoBusesList .bus-bubble-vid-canvas');
+        for (let i = 0; i < canvases.length; i++) {
+          const c = canvases[i];
+          const ctx = c._ctx || (c._ctx = c.getContext('2d', { alpha: false }));
+          if (ctx) {
+            const tw = Math.round(c.height * (skyImg.naturalWidth / skyImg.naturalHeight));
+            const off = Math.floor((ts * 0.045) % tw);
+            ctx.drawImage(skyImg, off - tw, 0, tw, c.height);
+            ctx.drawImage(skyImg, off, 0, tw, c.height);
+            if (!c.parentElement.classList.contains('has-live-video')) {
+              c.parentElement.classList.add('has-live-video');
+            }
+          }
+        }
+      } else if (vid && vid.readyState >= 2 && !vid.paused && vid.videoWidth > 0) {
         const canvases = document.querySelectorAll('#egoBusesList .bus-bubble-vid-canvas');
         for (let i = 0; i < canvases.length; i++) {
           const c = canvases[i];
@@ -1096,13 +1125,17 @@ function syncSkyByAnkaraTime() {
   const t = getAnkaraTimeParts();
   const mins = t.h * 60 + t.m;
   const wknd = Boolean(t.isWeekend);
+  const mon = new Date().getMonth() + 1;
+  let dawnStart = 345, dayStart = 420, sunsetStart = 1080, nightStart = 1155;
+  if (mon === 11 || mon === 12 || mon === 1 || mon === 2) { dawnStart = 405; dayStart = 480; sunsetStart = 1005; nightStart = 1080; }
+  else if (mon >= 5 && mon <= 8) { dawnStart = 300; dayStart = 375; sunsetStart = 1155; nightStart = 1230; }
   let sky = 'night', skyLbl = 'Gece Yarısı', skyIcon = '🌌', greeting = 'İyi Geceler Ankara', dotCls = 'bg-indigo-400';
   let tip = 'Çoğu hat kapalı • Gece hatları ve ilk sefer saatlerine bakın';
 
-  if (mins >= 300 && mins < 420) {
+  if (mins >= dawnStart && mins < dayStart) {
     sky = 'dawn'; skyLbl = 'Erken Sabah'; skyIcon = '🌅'; greeting = 'Günaydın Ankara'; dotCls = 'bg-amber-300';
     tip = 'İlk seferler başladı • Yollar açık, duraklarda bekleme kısa';
-  } else if (mins >= 420 && mins < 570) {
+  } else if (mins >= dayStart && mins < 570) {
     sky = 'day'; skyLbl = 'Sabah Yoğunluğu'; skyIcon = '🌤️'; greeting = 'Günaydın Ankara'; dotCls = 'bg-amber-400';
     tip = wknd ? 'Hafta sonu sakin sabah • Sefer aralıklarını kontrol edin' : 'Sabah işe gidiş saati • Raylı sistemler trafiğe göre hızlı';
   } else if (mins >= 570 && mins < 720) {
@@ -1111,13 +1144,13 @@ function syncSkyByAnkaraTime() {
   } else if (mins >= 720 && mins < 870) {
     sky = 'day'; skyLbl = 'Öğle Vakti'; skyIcon = '☀️'; greeting = 'İyi Öğlenler Ankara'; dotCls = 'bg-yellow-400';
     tip = wknd ? 'Öğle saatleri • Merkez hatlarda hafif yoğunluk olabilir' : 'Öğle arası • Kızılay ve Sıhhiye aktarmalarında canlı süreye bakın';
-  } else if (mins >= 870 && mins < 1020) {
+  } else if (mins >= 870 && mins < sunsetStart) {
     sky = 'day'; skyLbl = 'İkindi'; skyIcon = '🌤️'; greeting = 'İyi Günler Ankara'; dotCls = 'bg-amber-400';
     tip = wknd ? 'Akşamüstü gezintisi • Dönüş için aktarma sürenizi hesaplayın' : 'Okul ve mesai çıkışı yaklaşıyor • Yoğunluk öncesi ideal saat';
-  } else if (mins >= 1020 && mins < 1170) {
+  } else if (mins >= sunsetStart && mins < nightStart) {
     sky = 'sunset'; skyLbl = 'Akşam Yoğunluğu'; skyIcon = '🌇'; greeting = 'İyi Akşamlar Ankara'; dotCls = 'bg-orange-400';
     tip = wknd ? 'Akşamüstü • Ana arterlerde orta düzey yoğunluk olabilir' : 'Akşam eve dönüş trafiği • Metro ve Ankaray tercih edebilirsiniz';
-  } else if (mins >= 1170 && mins < 1350) {
+  } else if (mins >= nightStart && mins < 1350) {
     sky = 'night'; skyLbl = 'Akşam'; skyIcon = '🌆'; greeting = 'İyi Akşamlar Ankara'; dotCls = 'bg-indigo-300';
     tip = 'Trafik hafifliyor • Sefer aralıkları biraz açılmaya başlar';
   } else if (mins >= 1350 || mins < 60) {
@@ -1140,7 +1173,10 @@ function syncSkyByAnkaraTime() {
   const tipEl = document.getElementById('homeSkyTip');
   if (tipEl && tipEl.textContent !== tip) tipEl.textContent = tip;
   document.getElementById('skyDot').className = `w-2 h-2 rounded-full shrink-0 ${dotCls}`;
-  if (changed && state.themeMode === 'auto') applyTheme('auto', state.accent);
+  if (changed) {
+    if (state.themeMode === 'auto') applyTheme('auto', state.accent);
+    syncActiveSceneVideos();
+  }
 }
 
 const THEME_LABELS = { light: 'Aydınlık', warm: 'Sıcak Kağıt', dark: 'Gece', amoled: 'Saf Siyah', liquid: 'Cam Açık', 'liquid-dark': 'Cam Koyu', auto: 'Otomatik' };
