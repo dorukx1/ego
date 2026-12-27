@@ -1331,8 +1331,6 @@ function renderEgoView() {
               ${favList.map((s, idx) => {
                 const pins = getPinnedRoutesForStop(s.code);
                 const routes = [...new Set([...pins, ...(Array.isArray(s.routes) ? s.routes : [])])];
-                const shownRoutes = routes.slice(0, 4);
-                const extraCount = Math.max(0, routes.length - shownRoutes.length);
                 const noteTxt = s.note ? String(s.note).trim() : '';
                 const addrTxt = (s.address && s.address !== 'Ankara') ? String(s.address).trim() : '';
                 const FAV_COLOR_MAP = {
@@ -1352,13 +1350,6 @@ function renderEgoView() {
                       ${noteTxt
                         ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/12 text-amber-800 dark:text-amber-300 text-[11.5px] font-semibold max-w-full truncate">📝 ${escHtml(noteTxt)}</div>`
                         : ''}
-                      ${shownRoutes.length ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">
-                        ${shownRoutes.map(r => pins.includes(r)
-                          ? `<span class="px-2 py-0.5 rounded-lg badge-accent-soft text-[10.5px] font-extrabold tabular-nums">📌 ${escHtml(r)}</span>`
-                          : `<span class="px-2 py-0.5 rounded-lg surface-sub text-sub text-[10.5px] font-bold tabular-nums">${escHtml(r)}</span>`
-                        ).join('')}
-                        ${extraCount > 0 ? `<span class="px-1.5 py-0.5 rounded-lg surface-sub text-muted text-[10px] font-bold tabular-nums">+${extraCount}</span>` : ''}
-                      </div>` : ''}
                     </div>`;
                 return `
                 <div class="fav-stop-tile rounded-2xl p-3.5 space-y-2" data-fav-code="${escHtml(s.code)}"${tileStyle}>
@@ -1378,7 +1369,7 @@ function renderEgoView() {
                            <button type="button" data-fav-move-down="${escHtml(s.code)}" ${idx === favList.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı" class="w-8 h-8 rounded-lg surface-sub text-main text-xs font-black flex items-center justify-center shrink-0 transition ${idx === favList.length - 1 ? 'opacity-30' : ''}">↓</button>
                          </div>`
                       : `<div class="flex items-center gap-1 shrink-0">
-                           <button type="button" data-fav-routes-popup="${escHtml(s.code)}" title="Geçen hatları göster" aria-label="Geçen hatları göster" class="h-7 px-2 rounded-lg surface-sub text-main text-[10.5px] font-extrabold flex items-center gap-1 shrink-0 transition">🚌 ${routes.length || 'Hat'}</button>
+                           <button type="button" data-fav-routes-popup="${escHtml(s.code)}" title="Duraktan geçen hatları gör" aria-label="Duraktan geçen hatları gör" class="h-7 px-2.5 rounded-lg badge-accent-soft text-[10.5px] font-extrabold flex items-center gap-1 shrink-0 transition whitespace-nowrap">Hatlar${routes.length ? ` (${routes.length})` : ''}</button>
                            <button type="button" data-edit-fav-inline="${escHtml(s.code)}" title="Ad ve notu düzenle" aria-label="Ad ve notu düzenle" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center transition">
                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
                            </button>
