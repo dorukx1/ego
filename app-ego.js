@@ -1335,12 +1335,23 @@ function renderEgoView() {
                 const extraCount = Math.max(0, routes.length - shownRoutes.length);
                 const noteTxt = s.note ? String(s.note).trim() : '';
                 const addrTxt = (s.address && s.address !== 'Ankara') ? String(s.address).trim() : '';
+                const FAV_COLOR_MAP = {
+                  rose: { bar: '#E11D48', bg: 'rgba(225,29,72,0.08)', badge: '#E11D48' },
+                  blue: { bar: '#2563EB', bg: 'rgba(37,99,235,0.08)', badge: '#2563EB' },
+                  emerald: { bar: '#059669', bg: 'rgba(5,150,105,0.08)', badge: '#059669' },
+                  amber: { bar: '#D97706', bg: 'rgba(217,119,6,0.09)', badge: '#D97706' },
+                  violet: { bar: '#7C3AED', bg: 'rgba(124,58,237,0.08)', badge: '#7C3AED' },
+                  teal: { bar: '#0D9488', bg: 'rgba(13,148,136,0.08)', badge: '#0D9488' }
+                };
+                const favCol = FAV_COLOR_MAP[s.color] || null;
+                const tileStyle = favCol ? ` style="border-left:4px solid ${favCol.bar};background:${favCol.bg};"` : '';
+                const codeStyle = favCol ? ` style="background:${favCol.badge};"` : '';
                 const bodyInner = `
                     <div class="min-w-0 flex-1 space-y-1.5">
                       <div class="text-[16px] font-extrabold text-main leading-snug break-words">${escHtml(s.name)}</div>
                       ${noteTxt
                         ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/12 text-amber-800 dark:text-amber-300 text-[11.5px] font-semibold max-w-full truncate">📝 ${escHtml(noteTxt)}</div>`
-                        : (addrTxt ? `<div class="text-[11.5px] font-medium text-muted truncate">📍 ${escHtml(addrTxt)}</div>` : '')}
+                        : ''}
                       ${shownRoutes.length ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">
                         ${shownRoutes.map(r => pins.includes(r)
                           ? `<span class="px-2 py-0.5 rounded-lg badge-accent-soft text-[10.5px] font-extrabold tabular-nums">📌 ${escHtml(r)}</span>`
@@ -1350,10 +1361,10 @@ function renderEgoView() {
                       </div>` : ''}
                     </div>`;
                 return `
-                <div class="fav-stop-tile rounded-2xl p-3.5 space-y-2" data-fav-code="${escHtml(s.code)}">
+                <div class="fav-stop-tile rounded-2xl p-3.5 space-y-2" data-fav-code="${escHtml(s.code)}"${tileStyle}>
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="px-2.5 py-1 rounded-xl btn-accent text-[12px] font-black tracking-wide tabular-nums shadow-sm shrink-0">${escHtml(s.code)}</span>
+                      <span class="px-2.5 py-1 rounded-xl btn-accent text-[12px] font-black tracking-wide tabular-nums shadow-sm shrink-0"${codeStyle}>${escHtml(s.code)}</span>
                       ${pins.length
                         ? `<span class="px-2 py-0.5 rounded-lg badge-accent-soft text-[10.5px] font-bold whitespace-nowrap">📌 ${pins.length} sabit hat</span>`
                         : `<span class="px-2 py-0.5 rounded-lg bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10.5px] font-bold whitespace-nowrap">★ Favori</span>`}
@@ -1367,6 +1378,7 @@ function renderEgoView() {
                            <button type="button" data-fav-move-down="${escHtml(s.code)}" ${idx === favList.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı" class="w-8 h-8 rounded-lg surface-sub text-main text-xs font-black flex items-center justify-center shrink-0 transition ${idx === favList.length - 1 ? 'opacity-30' : ''}">↓</button>
                          </div>`
                       : `<div class="flex items-center gap-1 shrink-0">
+                           <button type="button" data-fav-routes-popup="${escHtml(s.code)}" title="Geçen hatları göster" aria-label="Geçen hatları göster" class="h-7 px-2 rounded-lg surface-sub text-main text-[10.5px] font-extrabold flex items-center gap-1 shrink-0 transition">🚌 ${routes.length || 'Hat'}</button>
                            <button type="button" data-edit-fav-inline="${escHtml(s.code)}" title="Ad ve notu düzenle" aria-label="Ad ve notu düzenle" class="w-7 h-7 rounded-lg surface-sub text-muted flex items-center justify-center transition">
                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
                            </button>
