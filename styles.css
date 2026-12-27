@@ -1039,14 +1039,14 @@
       background-image: url('./media/img/scene_road_night.png');
       background-repeat: repeat-x;
       background-size: auto 100%;
-      animation: auSceneScrollR 6s linear infinite;
+      animation: auSceneScrollL 6s linear infinite;
     }
     html[data-sky="sunset"] #egoRoadScene,
     html[data-sky="dawn"] #egoRoadScene {
       background-image: url('./media/img/scene_road_sunset.png');
       background-repeat: repeat-x;
       background-size: auto 100%;
-      animation: auSceneScrollR 6s linear infinite;
+      animation: auSceneScrollL 6s linear infinite;
     }
     html[data-sky="night"] #trainRoadScene:has(.scene-bg-video--outdoor) {
       background-image: url('./media/img/scene_rail_night.png');
