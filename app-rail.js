@@ -858,7 +858,7 @@ function renderRailPanoramaFrame(ts) {
       if (vidEl) vidEl.style.opacity = '0';
       const tw = Math.round(H * (railSkyImg.naturalWidth / railSkyImg.naturalHeight));
       const dirSign = yaw < 0.5 ? -1 : 1;
-      const off = ((_railPano.tScroll * 42 * dirSign) % tw + tw) % tw;
+      const off = ((_railPano.tScroll * 128 * dirSign) % tw + tw) % tw;
       for (let x = off - tw; x < W; x += tw) {
         ctx.drawImage(railSkyImg, x, 0, tw, H);
       }
