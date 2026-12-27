@@ -559,7 +559,7 @@ function saveTrainFavs() { try { localStorage.setItem(TRAIN_FAV_KEY, JSON.string
 
 const initT = getAnkaraTimeParts();
 const state = {
-  mode: 'home', themeMode: 'light', theme: 'light', accent: 'red', fontScale: 'normal', videoAnims: true, sky: 'day', weatherTip: '',
+  mode: 'home', themeMode: 'light', theme: 'light', accent: 'red', fontScale: 'normal', videoAnims: true, appIcon: 'white', sky: 'day', weatherTip: '',
   // EGO
   egoTab: 'stop',
   egoStopCode: '',
@@ -631,6 +631,8 @@ const state = {
 try {
   const tm = localStorage.getItem('au_theme_mode') || localStorage.getItem('au_theme') || 'light';
   state.themeMode = ['light', 'warm', 'dark', 'amoled', 'liquid', 'liquid-dark', 'auto'].includes(tm) ? tm : 'light';
+  const ic = localStorage.getItem('au_app_icon') || 'white';
+  state.appIcon = ic === 'dark' ? 'dark' : 'white';
   state.accent = localStorage.getItem('au_accent') || 'red';
   const savedVidAnim = localStorage.getItem('au_video_anims');
   if (savedVidAnim === '0' || savedVidAnim === '1') {
@@ -1153,6 +1155,54 @@ function applyTheme(themeMode, accent) {
   if (changed && egoMap) updateLeafletTileLayer();
   if (state.mode === 'train' && state.trainTab === 'map' && state.trainMapSub === 'global') {
     const t = getAnkaraTimeParts(); drawTrainGlobalCanvas(t.h * 60 + t.m + t.s / 60);
+  }
+}
+
+function applyAppIcon(iconMode, syncNative = true) {
+  const mode = iconMode === 'dark' ? 'dark' : 'white';
+  state.appIcon = mode;
+  const src = mode === 'dark' ? 'logo-dark.png' : 'logo.png';
+  const logoEl = document.getElementById('homeBrandLogo');
+  if (logoEl) logoEl.src = src;
+  const favEl = document.getElementById('appFavicon');
+  if (favEl) favEl.setAttribute('href', './' + src);
+  document.querySelectorAll('.icon-opt-btn').forEach(b => {
+    b.classList.toggle('theme-card-active', b.dataset.setIcon === mode);
+  });
+  try { localStorage.setItem('au_app_icon', mode); } catch {}
+  if (syncNative) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setAppIcon === 'function') {
+      try {
+        window.AndroidBridge.setAppIcon(mode);
+        showToast(mode === 'dark' ? 'Koyu Kours ikonu seçildi (ana ekranda birkaç saniye içinde güncellenir).' : 'Beyaz Kours ikonu seçildi (ana ekranda birkaç saniye içinde güncellenir).');
+        return;
+      } catch {}
+    }
+    showToast(mode === 'dark' ? 'Koyu Kours ikonu seçildi.' : 'Beyaz Kours ikonu seçildi.');
+  }
+}
+
+function applyAppIcon(iconMode, syncNative = true) {
+  const mode = iconMode === 'dark' ? 'dark' : 'white';
+  state.appIcon = mode;
+  const src = mode === 'dark' ? 'logo-dark.png' : 'logo.png';
+  const logoEl = document.getElementById('homeBrandLogo');
+  if (logoEl) logoEl.src = src;
+  const favEl = document.getElementById('appFavicon');
+  if (favEl) favEl.setAttribute('href', './' + src);
+  document.querySelectorAll('.icon-opt-btn').forEach(b => {
+    b.classList.toggle('theme-card-active', b.dataset.setIcon === mode);
+  });
+  try { localStorage.setItem('au_app_icon', mode); } catch {}
+  if (syncNative) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setAppIcon === 'function') {
+      try {
+        window.AndroidBridge.setAppIcon(mode);
+        showToast(mode === 'dark' ? 'Koyu Kours ikonu seçildi (ana ekranda birkaç saniye içinde güncellenir).' : 'Beyaz Kours ikonu seçildi (ana ekranda birkaç saniye içinde güncellenir).');
+        return;
+      } catch {}
+    }
+    showToast(mode === 'dark' ? 'Koyu Kours ikonu seçildi.' : 'Beyaz Kours ikonu seçildi.');
   }
 }
 
