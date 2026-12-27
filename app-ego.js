@@ -2007,9 +2007,9 @@ async function searchAnkaraPlaces(query) {
 const _stopLinesMemCache = new Map();
 async function fetchStopLinesQuick(code) {
   if (_stopLinesMemCache.has(code)) return _stopLinesMemCache.get(code);
-  if (!state.proxyUrl) return [];
+  if (!state.proxyUrl) return []; const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 4500);
   try {
-    const r = await fetch(`${state.proxyUrl}/api/stop?code=${encodeURIComponent(code)}`);
+    const r = await fetch(`${state.proxyUrl}/api/stop?code=${encodeURIComponent(code)}`, { signal: ac.signal });
     if (!r.ok) return [];
     const d = await r.json();
     const buses = (d && d.ok && Array.isArray(d.buses)) ? d.buses : [];
@@ -2018,14 +2018,14 @@ async function fetchStopLinesQuick(code) {
     return res;
   } catch {
     return { stopName: '', buses: [] };
-  }
+  } finally { clearTimeout(tm); }
 }
 
 async function ensureScheduleCached(hat) {
   if (state.egoRouteCache[hat]) return state.egoRouteCache[hat];
-  if (!state.proxyUrl) return null;
+  if (!state.proxyUrl) return null; const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 4500);
   try {
-    const r = await fetch(`${state.proxyUrl}/api/schedule?hat=${encodeURIComponent(hat)}`);
+    const r = await fetch(`${state.proxyUrl}/api/schedule?hat=${encodeURIComponent(hat)}`, { signal: ac.signal });
     if (!r.ok) return null;
     const d = await r.json();
     if (d && d.ok) {
@@ -2034,7 +2034,7 @@ async function ensureScheduleCached(hat) {
       state.egoRouteCache[hat] = d;
       return d;
     }
-  } catch {}
+  } catch {} finally { clearTimeout(tm); }
   return null;
 }
 
@@ -2094,7 +2094,7 @@ async function planAnkaraJourney() {
   const destNearbyAll = findNearbyEgoStopsLocal(dest.lat, dest.lng, 850, 24);
   state.goNearbyStops = originNearbyAll.slice(0, 8);
 
-  const plans = [];
+  const plans = []; try {
 
   // A. CHECK RAIL NETWORK (Direct Metro / Ankaray / Başkentray & 1-Transfer Rail)
   const allRail = getAllRailStationsFlat();
@@ -2325,13 +2325,13 @@ async function planAnkaraJourney() {
 
     // C. BUS -> RAIL COMBO (if no direct route found yet, connect Origin Bus -> Nearest Rail Station on Destination's Rail Line!)
     if (plans.length < 4 && destRail.length) {
-      const targetRail = destRail[0];
+      const cLines = []; for (const os of origCands.slice(0, 3)) { const inf = _stopLinesMemCache.get(os.code); for (const b of (inf?.buses || []).slice(0, 4)) { if (b.routeNo && !cLines.includes(b.routeNo)) cLines.push(b.routeNo); if (cLines.length >= 6) break; } if (cLines.length >= 6) break; } await Promise.all(cLines.map(l => ensureScheduleCached(l))); for (const targetRail of destRail.slice(0, 3)) {
       const sp = getRailSystemSpec(targetRail.lineKey); let busRailAdded = 0;
       for (const os of origCands.slice(0, 3)) {
         const info = _stopLinesMemCache.get(os.code);
         if (!info || !info.buses) continue;
         for (const b of info.buses.slice(0, 6)) {
-          const sched = await ensureScheduleCached(b.routeNo);
+          // schedule prefetched in parallel
           const rStops = getResolvedRouteStops(b.routeNo);
           if (rStops.length < 3) continue;
           const iO = rStops.findIndex(x => x.code === os.code);
@@ -2383,7 +2383,7 @@ async function planAnkaraJourney() {
         if (busRailAdded >= 2) break;
       }
     }
-  }
+  } }
 
     // D. BUS -> BUS 1-TRANSFER via central hubs (when fewer than 2 options found)
     if (plans.length < 4 && originNearbyAll.length && destNearbyAll.length) {
@@ -2480,11 +2480,11 @@ async function planAnkaraJourney() {
       if (bestBB) plans.push(bestBB);
     }
 
-  plans.sort((a, b) => a.totalMin - b.totalMin);
+  } catch (err) { console.error(err); } finally { plans.sort((a, b) => a.totalMin - b.totalMin);
   state.goPlans = plans.slice(0, 5);
   state.goSelectedIdx = 0;
   state.goLoading = false;
-  renderEgoGoTab();
+  renderEgoGoTab(); }
 }
 
 function renderGoLeafletMap(focusBoardOnly = false) {
