@@ -597,12 +597,12 @@ document.addEventListener('DOMContentLoaded', () => {
     inp.value = isGeneric ? '' : stopObj.name;
     inp.placeholder = isGeneric ? `İsim yazın (örn. Ev, İş, ${stopObj.code})...` : 'Örn: Ev Durağı, İş, Kızılay...';
     if (noteInp) noteInp.value = stopObj.note || '';
-    if (walkInp) walkInp.value = stopObj.walkMin > 0 ? String(stopObj.walkMin) : '';
+    if (walkInp) walkInp.value = stopObj.walkMin > 0 ? String(stopObj.walkMin) : ''; const colorInp = document.getElementById('favStopColorInput'); const curCol = stopObj.color || 'default'; if (colorInp) colorInp.value = curCol; document.querySelectorAll('.fav-color-chip').forEach(c => { const on = (c.dataset.favColorPick || 'default') === curCol; c.classList.toggle('ring-2', on); c.classList.toggle('ring-offset-2', on); c.classList.toggle('ring-slate-900', on); c.classList.toggle('dark:ring-white', on); c.classList.toggle('scale-110', on); });
     openModal('favStopModal');
     setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 60);
   }
 
-  document.getElementById('closeFavStopModalBtn').addEventListener('click', () => closeModal('favStopModal'));
+  document.getElementById('closeFavStopModalBtn').addEventListener('click', () => closeModal('favStopModal')); document.getElementById('closeFavRoutesModalBtn')?.addEventListener('click', () => closeModal('favRoutesModal')); document.addEventListener('click', e => { const btn = e.target.closest('[data-fav-routes-popup]'); if (!btn) return; e.stopPropagation(); const code = btn.dataset.favRoutesPopup; const st = EGO_STOPS.find(s => s.code === code); const body = document.getElementById('favRoutesModalBody'); if (!st || !body) return; const routes = Array.isArray(st.routes) ? st.routes : []; body.innerHTML = routes.length ? routes.map(r => `<button type="button" data-pick-fav-route="${r}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-sm text-slate-900 dark:text-white transition">${r}</button>`).join('') : '<p class="text-sm text-slate-500">Kayıtlı hat bulunamadı.</p>'; body.onclick = ev => { const rb = ev.target.closest('[data-pick-fav-route]'); if (!rb) return; const line = rb.dataset.pickFavRoute; closeModal('favRoutesModal'); switchEgoTab('routes'); const form = document.getElementById('egoLineSearchForm'); const inp = document.getElementById('egoLineInput') || form?.querySelector('input'); if (inp) inp.value = line; if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }; openModal('favRoutesModal'); });
   document.getElementById('cancelFavStopBtn').addEventListener('click', () => closeModal('favStopModal'));
   document.getElementById('favPresetChips').addEventListener('click', e => {
     const b = e.target.closest('[data-fav-preset]'); if (!b) return;
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inp.value = b.dataset.favPreset;
     inp.focus();
   });
-  document.getElementById('favStopForm').addEventListener('submit', e => {
+  document.getElementById('favColorChips')?.addEventListener('click', e => { const b = e.target.closest('[data-fav-color-pick]'); if (!b) return; const col = b.dataset.favColorPick || 'default'; const inp = document.getElementById('favStopColorInput'); if (inp) inp.value = col; document.querySelectorAll('.fav-color-chip').forEach(c => { const on = (c.dataset.favColorPick || 'default') === col; c.classList.toggle('ring-2', on); c.classList.toggle('ring-offset-2', on); c.classList.toggle('ring-slate-900', on); c.classList.toggle('dark:ring-white', on); c.classList.toggle('scale-110', on); }); }); document.getElementById('favStopForm').addEventListener('submit', e => {
     e.preventDefault();
     const target = EGO_STOPS.find(s => s.code === _favModalTargetCode) || getCurrentEgoStop();
     if (!target) { closeModal('favStopModal'); return; }
@@ -624,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const wm = Math.max(0, Math.min(45, Math.round(Number(walkInp.value) || 0)));
       target.walkMin = wm;
     }
-    if (_favModalMode === 'fav') target.fav = true;
+    const colorInp = document.getElementById('favStopColorInput'); if (colorInp) target.color = colorInp.value || 'default'; if (_favModalMode === 'fav') target.fav = true;
     saveStops();
     closeModal('favStopModal');
     if (!document.getElementById('stopsDrawerModal').classList.contains('hidden')) renderStopsDrawer();
@@ -766,13 +766,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const ufi = e.target.closest('[data-unfav-inline]');
     if (ufi) {
       const st = EGO_STOPS.find(s => s.code === ufi.dataset.unfavInline);
-      if (st) { st.fav = false; saveStops(); renderEgoView(); showToast('Favorilerden çıkarıldı.'); }
+      if (st) { if (!window.confirm(`"${st.name}" durağını favorilerden çıkarmak istediğinize emin misiniz?`)) return; st.fav = false; saveStops(); renderEgoView(); showToast('Favorilerden çıkarıldı.'); }
       return;
     }
     const ds = e.target.closest('[data-del-saved]');
     if (ds) {
       const i = EGO_STOPS.findIndex(s => s.code === ds.dataset.delSaved);
-      if (i >= 0) { EGO_STOPS.splice(i, 1); saveStops(); renderEgoView(); }
+      if (i >= 0) { const st = EGO_STOPS[i]; if (st && st.fav && !window.confirm(`"${st.name}" favori durağını silmek istediğinize emin misiniz?`)) return; EGO_STOPS.splice(i, 1); saveStops(); renderEgoView(); }
       return;
     }
     const cr = e.target.closest('[data-clear-recent]');
@@ -865,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pb = e.target.closest('[data-pick-saved]');
     if (pb) { selectEgoStop(pb.dataset.pickSaved); closeModal('stopsDrawerModal'); switchEgoTab('stop'); return; }
     const db = e.target.closest('[data-del-saved]');
-    if (db) { const i = EGO_STOPS.findIndex(s => s.code === db.dataset.delSaved); if (i >= 0) EGO_STOPS.splice(i, 1); if (state.egoStopCode === db.dataset.delSaved) state.egoStopCode = EGO_STOPS[0]?.code || ''; saveStops(); renderStopsDrawer(); renderEgoView(); }
+    if (db) { const i = EGO_STOPS.findIndex(s => s.code === db.dataset.delSaved); if (i >= 0) { const st = EGO_STOPS[i]; if (st && st.fav && !window.confirm(`"${st.name}" favori durağını silmek istediğinize emin misiniz?`)) return; EGO_STOPS.splice(i, 1); } if (state.egoStopCode === db.dataset.delSaved) state.egoStopCode = EGO_STOPS[0]?.code || ''; saveStops(); renderStopsDrawer(); renderEgoView(); }
   });
   document.getElementById('clearStopsBtn').addEventListener('click', () => { EGO_STOPS.length = 0; state.egoStopCode = ''; state.liveBuses = []; saveStops(); renderStopsDrawer(); renderEgoView(); showToast('Tüm duraklar silindi.'); });
 
