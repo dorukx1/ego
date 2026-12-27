@@ -1033,6 +1033,49 @@
         linear-gradient(180deg, rgba(2,6,23,0.80) 0%, rgba(15,23,42,0.68) 58%, rgba(2,6,23,0.58) 100%);
     }
 
+    @keyframes auSceneScrollL { from { background-position: 0 0; } to { background-position: -640px 0; } }
+    @keyframes auSceneScrollR { from { background-position: 0 0; } to { background-position: 640px 0; } }
+    html[data-sky="night"] #egoRoadScene {
+      background-image: url('./media/img/scene_road_night.png');
+      background-repeat: repeat-x;
+      background-size: auto 100%;
+      animation: auSceneScrollR 6s linear infinite;
+    }
+    html[data-sky="sunset"] #egoRoadScene,
+    html[data-sky="dawn"] #egoRoadScene {
+      background-image: url('./media/img/scene_road_sunset.png');
+      background-repeat: repeat-x;
+      background-size: auto 100%;
+      animation: auSceneScrollR 6s linear infinite;
+    }
+    html[data-sky="night"] #trainRoadScene:has(.scene-bg-video--outdoor) {
+      background-image: url('./media/img/scene_rail_night.png');
+      background-repeat: repeat-x;
+      background-size: auto 100%;
+      animation: auSceneScrollL 6s linear infinite;
+    }
+    html[data-sky="sunset"] #trainRoadScene:has(.scene-bg-video--outdoor),
+    html[data-sky="dawn"] #trainRoadScene:has(.scene-bg-video--outdoor) {
+      background-image: url('./media/img/scene_rail_sunset.png');
+      background-repeat: repeat-x;
+      background-size: auto 100%;
+      animation: auSceneScrollL 6s linear infinite;
+    }
+    html[data-sky="night"] #egoRoadScene .scene-bg-video,
+    html[data-sky="night"] #egoRoadScene .scene-sky-tint,
+    html[data-sky="sunset"] #egoRoadScene .scene-bg-video,
+    html[data-sky="sunset"] #egoRoadScene .scene-sky-tint,
+    html[data-sky="dawn"] #egoRoadScene .scene-bg-video,
+    html[data-sky="dawn"] #egoRoadScene .scene-sky-tint,
+    html[data-sky="night"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-bg-video,
+    html[data-sky="night"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-sky-tint,
+    html[data-sky="sunset"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-bg-video,
+    html[data-sky="sunset"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-sky-tint,
+    html[data-sky="dawn"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-bg-video,
+    html[data-sky="dawn"] #trainRoadScene:has(.scene-bg-video--outdoor) .scene-sky-tint {
+      opacity: 0 !important;
+    }
+
     /* Hide redundant CSS road/rail layers only when a live MP4 frame is actively ready */
     html[data-video-anims="1"] .road-scene.has-live-video .curb-layer,
     html[data-video-anims="1"] .road-scene.has-live-video .asphalt-layer,
