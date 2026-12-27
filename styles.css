@@ -1052,14 +1052,14 @@
       background-image: url('./media/img/scene_rail_night.png');
       background-repeat: repeat-x;
       background-size: auto 100%;
-      animation: auSceneScrollL 6s linear infinite;
+      animation: auSceneScrollL 4.5s linear infinite;
     }
     html[data-sky="sunset"] #trainRoadScene:has(.scene-bg-video--outdoor),
     html[data-sky="dawn"] #trainRoadScene:has(.scene-bg-video--outdoor) {
       background-image: url('./media/img/scene_rail_sunset.png');
       background-repeat: repeat-x;
       background-size: auto 100%;
-      animation: auSceneScrollL 6s linear infinite;
+      animation: auSceneScrollL 4.5s linear infinite;
     }
     html[data-sky="night"] #egoRoadScene .scene-bg-video,
     html[data-sky="night"] #egoRoadScene .scene-sky-tint,
@@ -1355,15 +1355,6 @@
 .bus-bubble.has-live-video .bus-bubble-lane {
   opacity: 0;
 }
-html[data-sky="dawn"] .bus-bubble-vid-canvas {
-  filter: brightness(0.90) saturate(1.08);
-}
-html[data-sky="sunset"] .bus-bubble-vid-canvas {
-  filter: brightness(0.80) saturate(1.18) sepia(0.18);
-}
-html[data-sky="night"] .bus-bubble-vid-canvas {
-  filter: brightness(0.42) contrast(1.12) saturate(0.68);
-}
 .bus-bubble-sky-tint {
   position: absolute;
   inset: 0;
@@ -1371,6 +1362,7 @@ html[data-sky="night"] .bus-bubble-vid-canvas {
   pointer-events: none;
   transition: opacity 0.35s ease;
 }
+.bus-bubble.has-live-video .bus-bubble-sky-tint { opacity: 0 !important; }
 html[data-sky="day"] .bus-bubble-sky-tint {
   opacity: 0;
 }
