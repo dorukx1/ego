@@ -1004,7 +1004,11 @@ function _startBusBubbleVideoMirror() {
           const c = canvases[i];
           const ctx = c._ctx || (c._ctx = c.getContext('2d', { alpha: false }));
           if (ctx) {
-            ctx.drawImage(vid, 0, 0, c.width, c.height);
+            const vw = vid.videoWidth, vh = vid.videoHeight;
+            const scale = Math.max(c.width / vw, c.height / vh);
+            const sw = c.width / scale, sh = c.height / scale;
+            const sx = (vw - sw) * 0.5, sy = (vh - sh) * 0.65;
+            ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, c.width, c.height);
             if (!c.parentElement.classList.contains('has-live-video')) {
               c.parentElement.classList.add('has-live-video');
             }
