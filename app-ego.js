@@ -1174,8 +1174,8 @@ function buildBusCardHtml(b, stop) {
           ${metaParts.length ? `<div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>` : ''}
         </div>
         ${isLiveNow ? `<button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0">
-          <canvas class="bus-bubble-vid-canvas" width="160" height="78" aria-hidden="true"></canvas>
-          <div class="bus-bubble-sky-tint" aria-hidden="true"></div>
+          <canvas class="bus-bubble-vid-canvas" width="160" height="78" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;"></canvas>
+          <div class="bus-bubble-sky-tint" aria-hidden="true" style="position:absolute;inset:0;z-index:2;pointer-events:none;"></div>
           <div class="bus-bubble-lane"></div>
           <div class="bus-bubble-flare"></div>
           <img src="${b.busType.img}" alt="" decoding="async" class="bus-bubble-img" />
