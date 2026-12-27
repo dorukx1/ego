@@ -1131,11 +1131,11 @@ function buildBusCardHtml(b, stop) {
   const walkMin = (stop && stop.walkMin > 0) ? Number(stop.walkMin) : 0;
   let walkPillHtml = '';
   if (walkMin > 0 && isLiveNow && effSec !== null) {
-    const leaveSec = effSec - walkMin * 60;
-    if (leaveSec >= 120) {
+    const leaveSec = effSec - (walkMin + 2) * 60;
+    if (leaveSec >= 60) {
       const lm = Math.floor(leaveSec / 60);
       walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold tabular-nums">🚶 ${lm} dk sonra çık</span>`;
-    } else if (leaveSec >= -20) {
+    } else if (leaveSec >= -60) {
       walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-500/18 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">🏃 Hemen çık!</span>`;
     } else {
       walkPillHtml = `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md surface-sub text-muted text-[10px] font-bold">Yetişmez</span>`;
