@@ -184,7 +184,7 @@ public class BusWidgetProvider extends AppWidgetProvider {
     public static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         final String stopCode = prefs.getString("stop_code_" + widgetId, "");
-        final String stopName = prefs.getString("stop_name_" + widgetId, "Ankara Ulaşım");
+        final String stopName = prefs.getString("stop_name_" + widgetId, "Kours");
         final String route1 = prefs.getString("route1_" + widgetId, "").trim().toUpperCase();
         final String route2 = prefs.getString("route2_" + widgetId, "").trim().toUpperCase();
         final String theme = normalizeTheme(prefs.getString("theme_" + widgetId, THEME_DARK));
@@ -195,7 +195,7 @@ public class BusWidgetProvider extends AppWidgetProvider {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_bus);
         applyTheme(views, theme);
-        views.setTextViewText(R.id.widget_stop_name, stopName.isEmpty() ? "Ankara Ulaşım" : stopName);
+        views.setTextViewText(R.id.widget_stop_name, stopName.isEmpty() ? "Kours" : stopName);
         views.setTextViewText(R.id.widget_stop_code, stopCode.isEmpty() ? "Durak seçin" : ("Durak " + stopCode));
         views.setTextViewText(R.id.widget_updated_at, lastUpdated.isEmpty() ? "" : ("• " + lastUpdated));
         views.setTextViewText(R.id.widget_route_1, route1.isEmpty() ? "--" : route1);
@@ -294,7 +294,7 @@ public class BusWidgetProvider extends AppWidgetProvider {
 
             RemoteViews done = new RemoteViews(context.getPackageName(), R.layout.widget_bus);
             applyTheme(done, theme);
-            done.setTextViewText(R.id.widget_stop_name, stopName.isEmpty() ? "Ankara Ulaşım" : stopName);
+            done.setTextViewText(R.id.widget_stop_name, stopName.isEmpty() ? "Kours" : stopName);
             done.setTextViewText(R.id.widget_stop_code, "Durak " + stopCode);
             done.setTextViewText(R.id.widget_updated_at, stamp.isEmpty() ? "" : ("• " + stamp));
             done.setTextViewText(R.id.widget_route_1, route1.isEmpty() ? "--" : route1);
