@@ -680,16 +680,20 @@ try {
 // =========================================================================
 // 5. SKY, THEME, MODALS & HISTORY NAVIGATION
 // =========================================================================
-function mapWmoTr(code) {
+function mapWmoPartsTr(code) {
   const c = Number(code);
-  if (c === 0) return '☀️ Açık';
-  if (c >= 1 && c <= 2) return '⛅ Parçalı Bulutlu';
-  if (c === 3) return '☁️ Bulutlu';
-  if (c >= 45 && c <= 48) return '🌫️ Sisli';
-  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '🌧️ Yağmurlu';
-  if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return '❄️ Karlı';
-  if (c >= 95) return '⛈️ Sağanak';
-  return '🌤️ Ankara';
+  if (c === 0) return { icon: '☀️', label: 'Açık' };
+  if (c >= 1 && c <= 2) return { icon: '⛅', label: 'Parçalı Bulutlu' };
+  if (c === 3) return { icon: '☁️', label: 'Bulutlu' };
+  if (c >= 45 && c <= 48) return { icon: '🌫️', label: 'Sisli' };
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { icon: '🌧️', label: 'Yağmurlu' };
+  if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return { icon: '❄️', label: 'Karlı' };
+  if (c >= 95) return { icon: '⛈️', label: 'Sağanak' };
+  return { icon: '🌤️', label: 'Ankara' };
+}
+function mapWmoTr(code) {
+  const p = mapWmoPartsTr(code);
+  return `${p.icon} ${p.label}`;
 }
 async function fetchAnkaraWeather() {
   const el = document.getElementById('homeWeatherBadge');
@@ -702,7 +706,16 @@ async function fetchAnkaraWeather() {
     if (!cur || !Number.isFinite(Number(cur.temperature_2m))) return;
     const temp = Math.round(Number(cur.temperature_2m));
     const wCode = Number(cur.weather_code);
-    el.textContent = `${temp}°C • ${mapWmoTr(wCode)}`;
+    const parts = mapWmoPartsTr(wCode);
+    const iconEl = document.getElementById('homeWeatherIcon');
+    const txtEl = document.getElementById('homeWeatherText');
+    if (iconEl && txtEl) {
+      iconEl.textContent = parts.icon;
+      txtEl.textContent = `${temp}°C • ${parts.label}`;
+      document.getElementById('homeSkyFallback')?.classList.add('hidden');
+    } else {
+      el.textContent = `${temp}°C • ${parts.icon} ${parts.label}`;
+    }
     el.classList.remove('hidden');
     if ((wCode >= 51 && wCode <= 67) || (wCode >= 80 && wCode <= 82) || wCode >= 95) state.weatherTip = '🌧️ Yağış var, erken çıkın';
     else if ((wCode >= 71 && wCode <= 77) || (wCode >= 85 && wCode <= 86)) state.weatherTip = '❄️ Kar yağışı, gecikme olabilir';
@@ -1262,6 +1275,7 @@ function switchAppMode(mode, skipHistory = false) {
   const prevSnap = getNavSnapshot();
   const changed = state.mode !== mode;
   state.mode = mode;
+  document.documentElement.setAttribute('data-mode', mode);
   if (mode !== 'ego') state.favReorderMode = false;
   if (mode !== 'train' && typeof stopRailPanoLoop === 'function') stopRailPanoLoop();
   const vh = document.getElementById('view-home');
@@ -1299,7 +1313,8 @@ function switchAppMode(mode, skipHistory = false) {
 }
 
 function updateHomeChips() {
-  document.getElementById('homeDayBadge').textContent = initT.isWeekend ? 'Hafta Sonu' : 'Hafta İçi';
+  const dayEl = document.getElementById('homeDayBadge');
+  if (dayEl) dayEl.textContent = initT.isWeekend ? 'Hafta Sonu' : 'Hafta İçi';
   const box = document.getElementById('homeEgoQuickChips');
   if (box) {
     const favs = EGO_STOPS.filter(s => s.fav).slice(0, 3);
@@ -1317,36 +1332,52 @@ function updateHomeChips() {
 }
 
 function updateHomeTrainPreview() {
+  const b1StEl = document.getElementById('homeTrainStName');
+  const m1El = document.getElementById('homeM1Eta');
+  const m4El = document.getElementById('homeM4Eta');
+  const a1StEl = document.getElementById('homeA1StName');
+  if (!b1StEl && !m1El && !m4El && !a1StEl) return;
+  if (typeof getActiveRailStationCode !== 'function' || typeof getRailSystemSpec !== 'function' || typeof getNextRailForStation !== 'function') return;
   const t = getAnkaraTimeParts();
   const nowMin = t.h * 60 + t.m + t.s / 60;
   const dayKey = t.wd === 'Sat' ? 'sat' : (t.wd === 'Sun' ? 'sun' : 'wd');
 
   // Başkentray B1
-  const b1Code = getActiveRailStationCode('B1');
-  const b1St = getRailSystemSpec('B1').canonical.find(s => s.c === b1Code) || { n: 'Ankara' };
-  document.getElementById('homeTrainStName').textContent = b1St.n;
-  const sNext = getNextRailForStation('B1', b1Code, 0, nowMin, dayKey)[0];
-  const kNext = getNextRailForStation('B1', b1Code, 1, nowMin, dayKey)[0];
-  document.getElementById('homeTrainSincanEta').textContent = sNext ? `← ${sNext.isTomorrow ? sNext.arrStr : formatCountdownCompact(sNext.diffSec)}` : '← --';
-  document.getElementById('homeTrainKayasEta').textContent = kNext ? `${kNext.isTomorrow ? kNext.arrStr : formatCountdownCompact(kNext.diffSec)} →` : '-- →';
+  if (b1StEl) {
+    const b1Code = getActiveRailStationCode('B1');
+    const b1St = getRailSystemSpec('B1').canonical.find(s => s.c === b1Code) || { n: 'Ankara' };
+    b1StEl.textContent = b1St.n;
+    const sNext = getNextRailForStation('B1', b1Code, 0, nowMin, dayKey)[0];
+    const kNext = getNextRailForStation('B1', b1Code, 1, nowMin, dayKey)[0];
+    const sEl = document.getElementById('homeTrainSincanEta');
+    const kEl = document.getElementById('homeTrainKayasEta');
+    if (sEl) sEl.textContent = sNext ? `← ${sNext.isTomorrow ? sNext.arrStr : formatCountdownCompact(sNext.diffSec)}` : '← --';
+    if (kEl) kEl.textContent = kNext ? `${kNext.isTomorrow ? kNext.arrStr : formatCountdownCompact(kNext.diffSec)} →` : '-- →';
+  }
 
   // Metro M1-M2-M3 & M4
-  const m1Code = getActiveRailStationCode('M1'), m1St = getRailSystemSpec('M1').canonical.find(s => s.c === m1Code) || { n: 'Kızılay' };
-  const m1Next = getNextRailForStation('M1', m1Code, state.railDirByLine.M1 ?? 0, nowMin, dayKey)[0];
-  const m1El = document.getElementById('homeM1Eta'); if (m1El) m1El.textContent = m1Next ? (m1Next.isTomorrow ? m1Next.arrStr : formatCountdownCompact(m1Next.diffSec)) : '--';
-  const m1StEl = document.getElementById('homeM1St'); if (m1StEl) m1StEl.textContent = `${m1St.n} • Koru–Törekent`;
+  if (m1El) {
+    const m1Code = getActiveRailStationCode('M1'), m1St = getRailSystemSpec('M1').canonical.find(s => s.c === m1Code) || { n: 'Kızılay' };
+    const m1Next = getNextRailForStation('M1', m1Code, state.railDirByLine.M1 ?? 0, nowMin, dayKey)[0];
+    m1El.textContent = m1Next ? (m1Next.isTomorrow ? m1Next.arrStr : formatCountdownCompact(m1Next.diffSec)) : '--';
+    const m1StEl = document.getElementById('homeM1St'); if (m1StEl) m1StEl.textContent = `${m1St.n} • Koru–Törekent`;
+  }
 
-  const m4Code = getActiveRailStationCode('M4'), m4St = getRailSystemSpec('M4').canonical.find(s => s.c === m4Code) || { n: 'Kızılay' };
-  const m4Next = getNextRailForStation('M4', m4Code, state.railDirByLine.M4 ?? 1, nowMin, dayKey)[0];
-  const m4El = document.getElementById('homeM4Eta'); if (m4El) m4El.textContent = m4Next ? (m4Next.isTomorrow ? m4Next.arrStr : formatCountdownCompact(m4Next.diffSec)) : '--';
-  const m4StEl = document.getElementById('homeM4St'); if (m4StEl) m4StEl.textContent = `${m4St.n} • Şehitler`;
+  if (m4El) {
+    const m4Code = getActiveRailStationCode('M4'), m4St = getRailSystemSpec('M4').canonical.find(s => s.c === m4Code) || { n: 'Kızılay' };
+    const m4Next = getNextRailForStation('M4', m4Code, state.railDirByLine.M4 ?? 1, nowMin, dayKey)[0];
+    m4El.textContent = m4Next ? (m4Next.isTomorrow ? m4Next.arrStr : formatCountdownCompact(m4Next.diffSec)) : '--';
+    const m4StEl = document.getElementById('homeM4St'); if (m4StEl) m4StEl.textContent = `${m4St.n} • Şehitler`;
+  }
 
   // Ankaray A1
-  const a1Code = getActiveRailStationCode('A1'), a1St = getRailSystemSpec('A1').canonical.find(s => s.c === a1Code) || { n: 'Kızılay' };
-  const a1StEl = document.getElementById('homeA1StName'); if (a1StEl) a1StEl.textContent = a1St.n;
-  const a1Dir0 = getNextRailForStation('A1', a1Code, 0, nowMin, dayKey)[0]; // AŞTİ yönü (←)
-  const a1Dir1 = getNextRailForStation('A1', a1Code, 1, nowMin, dayKey)[0]; // Dikimevi yönü (→)
-  const a1L = document.getElementById('homeA1AstiEta'); if (a1L) a1L.textContent = a1Dir0 ? `← ${a1Dir0.isTomorrow ? a1Dir0.arrStr : formatCountdownCompact(a1Dir0.diffSec)}` : '← --';
-  const a1R = document.getElementById('homeA1DikimeviEta'); if (a1R) a1R.textContent = a1Dir1 ? `${a1Dir1.isTomorrow ? a1Dir1.arrStr : formatCountdownCompact(a1Dir1.diffSec)} →` : '-- →';
+  if (a1StEl) {
+    const a1Code = getActiveRailStationCode('A1'), a1St = getRailSystemSpec('A1').canonical.find(s => s.c === a1Code) || { n: 'Kızılay' };
+    a1StEl.textContent = a1St.n;
+    const a1Dir0 = getNextRailForStation('A1', a1Code, 0, nowMin, dayKey)[0]; // AŞTİ yönü (←)
+    const a1Dir1 = getNextRailForStation('A1', a1Code, 1, nowMin, dayKey)[0]; // Dikimevi yönü (→)
+    const a1L = document.getElementById('homeA1AstiEta'); if (a1L) a1L.textContent = a1Dir0 ? `← ${a1Dir0.isTomorrow ? a1Dir0.arrStr : formatCountdownCompact(a1Dir0.diffSec)}` : '← --';
+    const a1R = document.getElementById('homeA1DikimeviEta'); if (a1R) a1R.textContent = a1Dir1 ? `${a1Dir1.isTomorrow ? a1Dir1.arrStr : formatCountdownCompact(a1Dir1.diffSec)} →` : '-- →';
+  }
 }
 

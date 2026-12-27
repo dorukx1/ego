@@ -6,7 +6,7 @@ function formatMinHHMM(minVal) { const m = ((Math.floor(minVal) % 1440) + 1440) 
 
 const RAIL_THEMES = {
   M1: { badge: 'Ankara Metrosu (M1-M2-M3) • Resmî EGO Tarifesi', sprite: () => METRO_SPRITE_URI, catenary: false, lineCol: '#E11D48', dirCols: ['#E11D48', '#2563EB'], mapTitle: 'M1-M2-M3 Koru – OSB-Törekent Metro Hattı' },
-  M4: { badge: 'Keçiören Metrosu (M4) • Resmî EGO Tarifesi', sprite: () => METRO_M4_SPRITE_URI, catenary: false, lineCol: '#0284C7', dirCols: ['#0284C7', '#E11D48'], mapTitle: 'M4 Kızılay – Şehitler (Keçiören) Metro Hattı' },
+  M4: { badge: 'Keçiören Metrosu (M4) • Resmî EGO Tarifesi', sprite: () => METRO_M4_SPRITE_URI, catenary: false, lineCol: '#E11D48', dirCols: ['#E11D48', '#2563EB'], mapTitle: 'M4 Kızılay – Şehitler (Keçiören) Metro Hattı' },
   A1: { badge: 'Ankaray (A1) • Resmî EGO Tarifesi', sprite: () => ANKARAY_SPRITE_URI, catenary: false, lineCol: '#EA580C', dirCols: ['#059669', '#EA580C'], mapTitle: 'A1 AŞTİ – Dikimevi Ankaray Hattı' },
   B1: { badge: 'Başkentray (B1) • TCDD Resmî Tarife', sprite: () => TRAIN_SPRITE_URI, catenary: true, lineCol: '#2563EB', dirCols: ['#1D4ED8', '#C8102E'], mapTitle: 'B1 Sincan – Kayaş Başkentray Hattı' }
 };

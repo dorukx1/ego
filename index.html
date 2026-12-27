@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light" data-dark="0" data-accent="red" data-sky="day">
+<html lang="tr" data-theme="light" data-dark="0" data-accent="red" data-sky="day" data-mode="home">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -82,16 +82,20 @@
     <!-- VIEW 1: CALM, ACTION-FIRST HOME SCREEN                              -->
     <!-- =================================================================== -->
     <main id="view-home" class="view-enter flex-1 px-4 pt-3 pb-10 space-y-4">
-      <!-- Calm 2-Line Greeting (No Floating Pills) -->
-      <div class="px-0.5">
-        <div class="flex items-center gap-1.5 text-[11.5px] font-semibold text-muted flex-wrap">
-          <span id="homeSkyIcon">☀️</span>
-          <span id="homeSkyLabel" class="hidden">Gündüz • Ankara</span>
-          <span class="hidden">·</span>
+      <!-- Floating Weather Pill & Crisp Greeting -->
+      <div class="px-0.5 pt-0.5">
+        <div id="homeWeatherPill" class="home-weather-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold">
+          <span id="homeSkyFallback" class="inline-flex items-center gap-1.5">
+            <span id="homeSkyIcon" class="text-[13px] leading-none">☀️</span>
+            <span id="homeSkyLabel" class="text-sub">Gündüz • Ankara</span>
+          </span>
           <span id="homeDayBadge" class="hidden">Hafta İçi</span>
-          <span id="homeWeatherBadge" class="hidden px-2 py-0.5 rounded-md surface-sub text-[11.5px] font-bold text-main tabular-nums">--°C</span>
+          <span id="homeWeatherBadge" class="hidden inline-flex items-center gap-1.5 tabular-nums">
+            <span id="homeWeatherIcon" class="text-[13px] leading-none">⛅</span>
+            <span id="homeWeatherText" class="font-semibold text-main">--°C</span>
+          </span>
         </div>
-        <h2 id="homeGreeting" class="text-[22px] font-extrabold text-main tracking-tight leading-tight mt-0.5">İyi Günler Ankara</h2>
+        <h2 id="homeGreeting" class="text-[25px] font-extrabold text-main tracking-tight leading-tight mt-2.5">İyi Günler Ankara</h2>
         <p id="homeSkyTip" class="hidden"></p>
       </div>
 
@@ -123,16 +127,14 @@
         </div>
       </div>
 
-      <!-- Block 1: Hero Unified Search Card -->
-      <section class="surface-card shadow-card rounded-2xl p-3.5 space-y-3">
-        <form id="homeQuickStopForm" class="flex items-center gap-2">
-          <div class="flex-1 flex items-center gap-2 px-3 h-11 rounded-xl surface-input min-w-0">
-            <i data-lucide="search" class="w-4 h-4 text-muted shrink-0"></i>
-            <input id="homeQuickStopInput" type="text" autocomplete="off" placeholder="Durak, hat veya istasyon..." class="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-main placeholder:text-muted/80 focus:outline-none" />
-          </div>
-          <button type="submit" class="h-11 px-4 rounded-xl btn-accent text-xs font-extrabold shrink-0 transition">Ara</button>
+      <!-- Block 1: Sleek Pill Unified Search Bar -->
+      <section class="space-y-2">
+        <form id="homeQuickStopForm" class="home-search-pill flex items-center gap-2.5 pl-4 pr-1.5 h-[52px] rounded-full">
+          <i data-lucide="search" class="w-[18px] h-[18px] text-muted shrink-0"></i>
+          <input id="homeQuickStopInput" type="text" autocomplete="off" placeholder="Durak, hat veya istasyon..." class="min-w-0 flex-1 bg-transparent text-[13.5px] font-medium text-main placeholder:text-muted/85 focus:outline-none" />
+          <button type="submit" class="home-search-submit h-[40px] px-5 rounded-full text-[13px] font-bold shrink-0 transition">Ara</button>
         </form>
-        <div id="homeSearchSuggestBox" class="hidden space-y-1 pt-1 border-t" style="border-color:var(--border)"></div>
+        <div id="homeSearchSuggestBox" class="hidden surface-card shadow-card rounded-2xl p-2 space-y-1"></div>
         <div class="hidden items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
           <button id="homeNearbyStopsBtn" type="button" class="px-3 py-1.5 rounded-full badge-accent-soft text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
             <span>📍</span><span>Yakınım</span>
@@ -141,82 +143,55 @@
         </div>
       </section>
 
-      <!-- Block 2: Primary 2-Column Transit Cards -->
+      <!-- Block 2: Primary EGO Bus Hero Card -->
       <section class="grid grid-cols-1 gap-3">
-        <button id="openEgoModeBtn" type="button" class="home-bus-hero px-3.5 py-3 flex items-center justify-between gap-3 min-w-0 transition">
+        <button id="openEgoModeBtn" type="button" class="home-bus-hero p-4 flex items-end justify-between gap-3 min-w-0 transition">
           <img src="./media/img/poster_bus_cruise.webp" alt="" decoding="async" class="home-bus-hero-poster" aria-hidden="true" />
           <video id="homeBusHeroVideo" class="scene-bg-video scene-bg-video--outdoor home-bus-hero-vid" data-default-src="./media/video/bus_cruise.mp4" poster="./media/img/poster_bus_cruise.webp" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <div class="home-bus-hero-scrim"></div>
-          <div class="relative z-10 flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white shadow-md" style="background:linear-gradient(135deg,#E11D48,#9F1239)">
-              <i data-lucide="bus" class="w-5 h-5"></i>
+          <div class="relative z-10 h-full flex flex-col justify-between items-start min-w-0">
+            <div class="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 text-white shadow-md border border-white/25" style="background:linear-gradient(145deg,#F43F5E 0%,#DC2626 100%)">
+              <i data-lucide="bus-front" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[14px] font-extrabold text-white leading-tight drop-shadow-sm">EGO Otobüs</span>
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-[9px] font-black text-emerald-200 tracking-wide">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>CANLI
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[16px] font-extrabold text-white tracking-tight leading-none drop-shadow-sm">EGO Otobüs</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/95 border border-emerald-300/40 text-[9.5px] font-extrabold text-white tracking-wide shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>CANLI
                 </span>
               </div>
-              <div class="text-[11px] text-white/80 font-medium truncate mt-0.5 drop-shadow-sm">Durak &amp; canlı harita</div>
+              <div class="text-[11.5px] text-white/85 font-medium truncate mt-1 drop-shadow-sm">Durak &amp; canlı harita</div>
             </div>
           </div>
-          <span class="relative z-10 w-8 h-8 rounded-full bg-slate-950/55 border border-white/25 text-white flex items-center justify-center shrink-0 backdrop-blur-sm">
+          <span class="relative z-10 w-8 h-8 rounded-full bg-white/25 border border-white/35 text-white flex items-center justify-center shrink-0 backdrop-blur-md shadow-sm">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </span>
         </button>
-
-        
       </section>
 
-
-      <!-- Block 4: Raylı Sistemler 2x2 boxes -->
+      <!-- Block 4: Raylı Sistemler 2x2 Cards (clean: badge + name + angled train, no station or minutes) -->
       <section class="space-y-2.5">
         <div class="section-eyebrow">Raylı Sistemler</div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" data-open-rail="M1" class="home-rail-card surface-card shadow-card rounded-2xl p-3 h-[118px] flex flex-col justify-between text-left min-w-0 transition">
-            <img src="./media/img/metro_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <div class="relative z-10 flex items-center gap-2 min-w-0">
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#E11D48,#9F1239)">M1–3</span>
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Metro</div>
-            </div>
-            <div class="relative z-10 min-w-0 pb-4">
-              <div class="text-[11px] text-muted truncate" id="homeM1St">Kızılay</div>
-              <div class="mt-0.5"><span id="homeM1Eta" class="text-[15px] font-black tabular-nums text-rose-600 dark:text-rose-400">--</span></div>
-            </div>
+          <button type="button" data-open-rail="M1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+            <img src="./media/img/home_rail_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M1–3</span>
+            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Metro</div>
           </button>
-          <button type="button" data-open-rail="M4" class="home-rail-card surface-card shadow-card rounded-2xl p-3 h-[118px] flex flex-col justify-between text-left min-w-0 transition">
-            <img src="./media/img/metro_m1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <div class="relative z-10 flex items-center gap-2 min-w-0">
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#0284C7,#1D4ED8)">M4</span>
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Keçiören</div>
-            </div>
-            <div class="relative z-10 min-w-0 pb-4">
-              <div class="text-[11px] text-muted truncate" id="homeM4St">Kızılay</div>
-              <div class="mt-0.5"><span id="homeM4Eta" class="text-[15px] font-black tabular-nums text-sky-600 dark:text-sky-400">--</span></div>
-            </div>
+          <button type="button" data-open-rail="M4" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+            <img src="./media/img/home_rail_m4.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#E11D48,#BE123C)">M4</span>
+            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Keçiören</div>
           </button>
-          <button type="button" data-open-rail="A1" class="home-rail-card surface-card shadow-card rounded-2xl p-3 h-[118px] flex flex-col justify-between text-left min-w-0 transition">
-            <img src="./media/img/ankaray_a1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
-            <div class="relative z-10 flex items-center gap-2 min-w-0">
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#EA580C,#9A3412)">A1</span>
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Ankaray</div>
-            </div>
-            <div class="relative z-10 min-w-0 pb-5">
-              <div class="text-[11px] text-muted truncate" id="homeA1StName">Kızılay</div>
-              <div class="mt-0.5"><span class="inline-flex items-center gap-2 text-[12px] font-extrabold tabular-nums"><span class="text-amber-600 dark:text-amber-400" id="homeA1AstiEta">← --</span><span class="text-emerald-600 dark:text-emerald-400" id="homeA1DikimeviEta">-- →</span></span></div>
-            </div>
+          <button type="button" data-open-rail="A1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+            <img src="./media/img/home_rail_a1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+            <span class="relative z-10 h-6 px-2.5 rounded-full inline-flex items-center justify-center text-white font-extrabold text-[11px] leading-none shadow-sm shrink-0" style="background:linear-gradient(135deg,#F59E0B,#D97706)">A1</span>
+            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Ankaray</div>
           </button>
-          <button type="button" id="openTrainModeBtn" data-open-rail="B1" class="home-rail-card surface-card shadow-card rounded-2xl p-3 h-[118px] flex flex-col justify-between text-left min-w-0 transition">
-            <img src="./media/img/train_baskentray.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb home-rail-thumb--b1" aria-hidden="true" />
-            <div class="relative z-10 flex items-center gap-2 min-w-0">
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-[11px] shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E3A8A)"><i data-lucide="train-front" class="w-4 h-4"></i></span>
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Başkentray</div>
-            </div>
-            <div class="relative z-10 min-w-0 pb-5">
-              <div class="text-[11px] text-muted truncate" id="homeTrainStName">Ankara</div>
-              <div class="mt-0.5"><span class="inline-flex items-center gap-2 text-[12px] font-extrabold tabular-nums"><span class="text-blue-600 dark:text-blue-400" id="homeTrainSincanEta">← --</span><span class="text-rose-600 dark:text-rose-400" id="homeTrainKayasEta">-- →</span></span></div>
-            </div>
+          <button type="button" id="openTrainModeBtn" data-open-rail="B1" class="home-rail-card surface-card shadow-card rounded-[20px] p-3.5 h-[106px] flex flex-col justify-start items-start gap-2 text-left min-w-0 transition">
+            <img src="./media/img/home_rail_b1.webp" alt="" loading="lazy" decoding="async" class="home-rail-thumb" aria-hidden="true" />
+            <span class="relative z-10 w-6 h-6 rounded-full inline-flex items-center justify-center text-white shadow-sm shrink-0" style="background:linear-gradient(135deg,#2563EB,#1E40AF)"><i data-lucide="train-front" class="w-3.5 h-3.5"></i></span>
+            <div class="relative z-10 text-[14px] font-extrabold text-main tracking-tight leading-tight truncate">Başkentray</div>
           </button>
         </div>
       </section>
@@ -225,43 +200,43 @@
       <section class="space-y-2.5">
         <div class="section-eyebrow">Araçlar</div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="openFareCalcBtn" type="button" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <i data-lucide="calculator" class="w-4 h-4"></i>
+          <button id="openFareCalcBtn" type="button" class="surface-card shadow-card rounded-[20px] px-3 h-[72px] flex items-center gap-3 text-left min-w-0 transition">
+            <div class="home-tool-icon home-tool-icon--fare w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0">
+              <i data-lucide="calculator" class="w-[18px] h-[18px]"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Ücret</div>
+              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Ücret</div>
               <div class="text-[11px] text-muted truncate mt-0.5">75 dk aktarma</div>
             </div>
           </button>
 
-          <button id="openNightGuideBtn" type="button" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-              <i data-lucide="moon" class="w-4 h-4"></i>
+          <button id="openNightGuideBtn" type="button" class="surface-card shadow-card rounded-[20px] px-3 h-[72px] flex items-center gap-3 text-left min-w-0 transition">
+            <div class="home-tool-icon home-tool-icon--night w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0">
+              <i data-lucide="moon" class="w-[18px] h-[18px]" style="fill:currentColor"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Son Seferler</div>
+              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Son Seferler</div>
               <div class="text-[11px] text-muted truncate mt-0.5">Gece hatları</div>
             </div>
           </button>
 
-          <a href="https://baskentulasim.com/" target="_blank" rel="noopener noreferrer" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
-            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <a href="https://baskentulasim.com/" target="_blank" rel="noopener noreferrer" class="surface-card shadow-card rounded-[20px] px-3 h-[72px] flex items-center gap-3 text-left min-w-0 transition">
+            <div class="home-tool-icon home-tool-icon--card w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0">
+              <i data-lucide="credit-card" class="w-[18px] h-[18px]"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[13px] font-bold text-main leading-tight truncate">AnkaraKart</div>
-              <div class="text-[11px] text-muted truncate mt-0.5">Bakiye &amp; kart</div>
+              <div class="text-[13.5px] font-bold text-main leading-tight truncate">AnkaraKart</div>
+              <div class="text-[11px] text-muted truncate mt-0.5">Bakiye &amp; yükle</div>
             </div>
           </a>
 
-          <button id="openFleetGuideBtn" type="button" class="surface-card rounded-2xl px-3 h-[68px] flex items-center gap-3 text-left min-w-0 transition">
-            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <i data-lucide="bus-front" class="w-4 h-4"></i>
+          <button id="openFleetGuideBtn" type="button" class="surface-card shadow-card rounded-[20px] px-3 h-[72px] flex items-center gap-3 text-left min-w-0 transition">
+            <div class="home-tool-icon home-tool-icon--fleet w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0">
+              <i data-lucide="bus-front" class="w-[18px] h-[18px]"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-[13px] font-bold text-main leading-tight truncate">Filo &amp; Araçlar</div>
-              <div class="text-[11px] text-muted truncate mt-0.5">Otobüs &amp; tren detayı</div>
+              <div class="text-[13.5px] font-bold text-main leading-tight truncate">Filo &amp; Araçlar</div>
+              <div class="text-[11px] text-muted truncate mt-0.5">Hat bilgileri</div>
             </div>
           </button>
         </div>
@@ -952,7 +927,7 @@
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Mevcut Sürüm</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.1.1</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.1.2</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">

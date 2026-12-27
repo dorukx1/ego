@@ -341,7 +341,7 @@ function openNightGuideModal() {
   if (ltBox) {
     const lines = [
       { key: 'M1', color: '#E11D48' },
-      { key: 'M4', color: '#0284C7' },
+      { key: 'M4', color: '#E11D48' },
       { key: 'A1', color: '#EA580C' },
       { key: 'B1', color: '#2563EB' }
     ];
@@ -638,7 +638,7 @@ function handleHomeUnifiedSearch(raw) {
 // =========================================================================
 // 8D. IN-APP ANDROID UPDATE CHECKER & INSTALLER (DATA-PRESERVING)
 // =========================================================================
-const APP_VERSION = '6.1.1';
+const APP_VERSION = '6.1.2';
 const UPDATE_CHECK_URL = 'https://api.github.com/repos/dorukx1/ego/releases/latest';
 const UPDATE_LAST_CHECK_KEY = 'au_update_last_check';
 const UPDATE_DISMISSED_KEY = 'au_update_dismissed_tag';
