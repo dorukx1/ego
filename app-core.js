@@ -981,6 +981,40 @@ function syncActiveSceneVideos() {
       _attachAndPlayVideo(activeEl, activeSrc, false);
     }
   }
+  if (activeId === 'egoStopBgVideo') _startBusBubbleVideoMirror();
+  else _stopBusBubbleVideoMirror();
+}
+
+let _auBubbleMirrorRaf = 0;
+let _auBubbleLastDraw = 0;
+function _stopBusBubbleVideoMirror() {
+  if (_auBubbleMirrorRaf) { cancelAnimationFrame(_auBubbleMirrorRaf); _auBubbleMirrorRaf = 0; }
+  document.querySelectorAll('#egoBusesList .bus-bubble.has-live-video').forEach(b => b.classList.remove('has-live-video'));
+}
+function _startBusBubbleVideoMirror() {
+  if (_auBubbleMirrorRaf) return;
+  const drawFrame = (ts) => {
+    if (_auActiveVideoId !== 'egoStopBgVideo') { _stopBusBubbleVideoMirror(); return; }
+    if (ts - _auBubbleLastDraw >= 40) {
+      _auBubbleLastDraw = ts;
+      const vid = document.getElementById('egoStopBgVideo');
+      if (vid && vid.readyState >= 2 && !vid.paused && vid.videoWidth > 0) {
+        const canvases = document.querySelectorAll('#egoBusesList .bus-bubble-vid-canvas');
+        for (let i = 0; i < canvases.length; i++) {
+          const c = canvases[i];
+          const ctx = c._ctx || (c._ctx = c.getContext('2d', { alpha: false }));
+          if (ctx) {
+            ctx.drawImage(vid, 0, 0, c.width, c.height);
+            if (!c.parentElement.classList.contains('has-live-video')) {
+              c.parentElement.classList.add('has-live-video');
+            }
+          }
+        }
+      }
+    }
+    _auBubbleMirrorRaf = requestAnimationFrame(drawFrame);
+  };
+  _auBubbleMirrorRaf = requestAnimationFrame(drawFrame);
 }
 
 function ensureActiveSceneVideoPlaying() {
