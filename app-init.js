@@ -1515,3 +1515,130 @@ document.addEventListener('DOMContentLoaded', () => {
   initPullToRefresh();
   initAppUpdater();
 });
+// =========================================================================
+// 10. CUSTOMIZABLE HOME TRANSPORT WIDGETS (REORDER + RESIZE)
+// =========================================================================
+(function initHomeWidgetLayout() {
+  const STORAGE_KEY = 'au_home_layout_v1';
+  const DEFAULT_LAYOUT = [
+    { id: 'ego', size: 'large' },
+    { id: 'M1', size: 'small' },
+    { id: 'M4', size: 'small' },
+    { id: 'A1', size: 'small' },
+    { id: 'B1', size: 'small' }
+  ];
+
+  function loadLayout() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) {
+        const validIds = new Set(DEFAULT_LAYOUT.map(x => x.id));
+        const seen = new Set();
+        const cleaned = [];
+        for (const item of raw) {
+          if (item && validIds.has(item.id) && !seen.has(item.id)) {
+            seen.add(item.id);
+            cleaned.push({ id: item.id, size: item.size === 'large' ? 'large' : 'small' });
+          }
+        }
+        for (const def of DEFAULT_LAYOUT) {
+          if (!seen.has(def.id)) cleaned.push({ ...def });
+        }
+        return cleaned;
+      }
+    } catch {}
+    return DEFAULT_LAYOUT.map(x => ({ ...x }));
+  }
+
+  function saveLayout(layout) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(layout)); } catch {}
+  }
+
+  function applyLayout(layout) {
+    const grid = document.getElementById('homeWidgetsGrid');
+    if (!grid) return;
+    layout.forEach(item => {
+      const card = grid.querySelector(`.hw-card[data-hw-id="${item.id}"]`);
+      if (!card) return;
+      card.dataset.hwSize = item.size;
+      const szBtn = card.querySelector('[data-hw-resize]');
+      if (szBtn) szBtn.textContent = item.size === 'large' ? 'Küçült' : 'Büyüt';
+      grid.appendChild(card);
+    });
+    const egoDetail = document.getElementById('hwEgoDetail');
+    if (egoDetail && typeof state !== 'undefined' && Array.isArray(state.favStops) && state.favStops.length > 0) {
+      egoDetail.textContent = `${state.favStops.length} favori durak • Canlı harita & otobüs takibi`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.getElementById('homeWidgetsGrid');
+    const editBtn = document.getElementById('homeEditLayoutBtn');
+    const editLabel = document.getElementById('homeEditLayoutLabel');
+    const resetBtn = document.getElementById('homeResetLayoutBtn');
+    if (!grid || !editBtn) return;
+
+    let layout = loadLayout();
+    applyLayout(layout);
+
+    function setEditing(on) {
+      grid.classList.toggle('home-editing', on);
+      if (editLabel) editLabel.textContent = on ? 'Bitti' : 'Düzenle';
+      editBtn.classList.toggle('btn-accent', on);
+      editBtn.classList.toggle('surface-sub', !on);
+      if (resetBtn) resetBtn.classList.toggle('hidden', !on);
+    }
+
+    editBtn.addEventListener('click', () => {
+      const next = !grid.classList.contains('home-editing');
+      setEditing(next);
+      if (next && typeof showToast === 'function') {
+        showToast('Kartları ← → ile taşıyabilir, Büyüt/Küçült ile boyutlandırabilirsiniz.');
+      }
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        layout = DEFAULT_LAYOUT.map(x => ({ ...x }));
+        saveLayout(layout);
+        applyLayout(layout);
+        if (typeof showToast === 'function') showToast('Ana ekran düzeni sıfırlandı.');
+      });
+    }
+
+    grid.addEventListener('click', (e) => {
+      if (!grid.classList.contains('home-editing')) return;
+      if (e.target.closest('.hw-edit-bar')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    grid.addEventListener('click', (e) => {
+      const moveBtn = e.target.closest('[data-hw-move]');
+      const resizeBtn = e.target.closest('[data-hw-resize]');
+      if (!moveBtn && !resizeBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const card = e.target.closest('.hw-card');
+      if (!card) return;
+      const id = card.dataset.hwId;
+      const idx = layout.findIndex(x => x.id === id);
+      if (idx < 0) return;
+
+      if (moveBtn) {
+        const delta = parseInt(moveBtn.dataset.hwMove, 10) || 0;
+        const target = idx + delta;
+        if (target >= 0 && target < layout.length) {
+          const [moved] = layout.splice(idx, 1);
+          layout.splice(target, 0, moved);
+          saveLayout(layout);
+          applyLayout(layout);
+        }
+      } else if (resizeBtn) {
+        layout[idx].size = layout[idx].size === 'large' ? 'small' : 'large';
+        saveLayout(layout);
+        applyLayout(layout);
+      }
+    });
+  });
+})();
