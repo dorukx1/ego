@@ -577,7 +577,7 @@ public class MainActivity extends AppCompatActivity {
         String channelId = urgent ? CHANNEL_ALARM : CHANNEL_LIVE;
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle(title == null ? "Ankara Ulaşım" : title)
+                .setContentTitle(title == null ? "Kours" : title)
                 .setContentText(body == null ? "" : body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body == null ? "" : body))
                 .setContentIntent(contentPi)
@@ -623,7 +623,7 @@ public class MainActivity extends AppCompatActivity {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_LIVE)
                 .setSmallIcon(android.R.drawable.ic_menu_directions)
-                .setContentTitle(title == null ? "Ankara Ulaşım Canlı Takip" : title)
+                .setContentTitle(title == null ? "Kours Canlı Takip" : title)
                 .setContentText(body == null ? "" : body)
                 .setContentIntent(contentPi)
                 .setOnlyAlertOnce(true)
@@ -839,7 +839,7 @@ public class MainActivity extends AppCompatActivity {
                         .putExtra(AlarmClock.EXTRA_HOUR, clampedHour)
                         .putExtra(AlarmClock.EXTRA_MINUTES, clampedMin)
                         .putExtra(AlarmClock.EXTRA_MESSAGE,
-                                (message == null || message.trim().isEmpty()) ? "Ankara Ulaşım Alarmı" : message)
+                                (message == null || message.trim().isEmpty()) ? "Kours Alarmı" : message)
                         .putExtra(AlarmClock.EXTRA_SKIP_UI, false);
                 try {
                     startActivity(intent);
@@ -938,7 +938,7 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 Intent send = new Intent(Intent.ACTION_SEND)
                         .setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, title == null ? "Ankara Ulaşım" : title)
+                        .putExtra(Intent.EXTRA_SUBJECT, title == null ? "Kours" : title)
                         .putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
                 Intent chooser = Intent.createChooser(send, title == null ? "Paylaş" : title);
                 try {
@@ -954,7 +954,7 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Ankara Ulaşım", text == null ? "" : text));
+                    cm.setPrimaryClip(ClipData.newPlainText("Kours", text == null ? "" : text));
                 }
             });
         }
@@ -1211,7 +1211,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                     Toast.makeText(MainActivity.this,
-                            "Ana ekrana uzun basıp Widget'lar menüsünden Ankara Ulaşım'ı ekleyebilirsiniz.",
+                            "Ana ekrana uzun basıp Widget'lar menüsünden Kours'u ekleyebilirsiniz.",
                             Toast.LENGTH_LONG).show();
                 } catch (RuntimeException e) {
                     Toast.makeText(MainActivity.this,
@@ -1219,6 +1219,44 @@ public class MainActivity extends AppCompatActivity {
                             Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getAppIcon() {
+            try {
+                PackageManager pm = getPackageManager();
+                ComponentName darkAlias = new ComponentName(MainActivity.this, "com.ankaraulasim.app.MainActivityAliasDark");
+                int state = pm.getComponentEnabledSetting(darkAlias);
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                    return "dark";
+                }
+            } catch (RuntimeException ignored) {}
+            return "white";
+        }
+
+        @JavascriptInterface
+        public boolean setAppIcon(String style) {
+            final boolean useDark = "dark".equalsIgnoreCase(style);
+            try {
+                PackageManager pm = getPackageManager();
+                ComponentName whiteAlias = new ComponentName(MainActivity.this, "com.ankaraulasim.app.MainActivityAliasWhite");
+                ComponentName darkAlias = new ComponentName(MainActivity.this, "com.ankaraulasim.app.MainActivityAliasDark");
+                ComponentName toEnable = useDark ? darkAlias : whiteAlias;
+                ComponentName toDisable = useDark ? whiteAlias : darkAlias;
+                pm.setComponentEnabledSetting(
+                        toEnable,
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP
+                );
+                pm.setComponentEnabledSetting(
+                        toDisable,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP
+                );
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
         }
     }
 
