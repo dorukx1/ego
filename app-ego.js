@@ -1304,7 +1304,7 @@ function renderEgoView() {
       if (favList.length < 2 && state.favReorderMode) state.favReorderMode = false;
       const recentList = EGO_STOPS.filter(s => !s.fav).slice(0, 6);
       const nbKey = state.nearbyLoading ? 'L' : state.nearbyStopsList.map(s => s.code + ':' + s.name).join(',');
-      const listStateKey = `empty|RM:${state.favReorderMode ? 1 : 0}|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name + ':' + (s.note || '') + ':' + getPinnedRoutesForStop(s.code).join('.') + ':' + (Array.isArray(s.routes) ? s.routes.slice(0, 5).join('.') : '')).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
+      const listStateKey = `empty|RM:${state.favReorderMode ? 1 : 0}|N:${nbKey}|F:${favList.map(s => s.code + ':' + s.name + ':' + (s.note || '') + ':' + (s.color || 'default') + ':' + getPinnedRoutesForStop(s.code).join('.') + ':' + (Array.isArray(s.routes) ? s.routes.slice(0, 5).join('.') : '')).join(',')}|R:${recentList.map(s => s.code + ':' + s.name).join(',')}`;
       if (box.dataset.renderKey !== listStateKey) {
         box.dataset.renderKey = listStateKey;
         const favHtml = `
