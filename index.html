@@ -327,6 +327,7 @@
         <div class="surface-sub rounded-2xl px-3.5 py-2.5 border text-center space-y-0.5" style="border-color:var(--border)">
           <div class="text-[11px] font-extrabold text-main">Kours</div>
           <p class="text-[10.5px] text-muted leading-snug">Resmi uygulama değildir. EGO Genel Müdürlüğü, Ankara Büyükşehir Belediyesi veya TCDD Taşımacılık ile herhangi bir resmi bağı bulunmamaktadır.</p>
+          <div id="homeVersionTiny" class="text-[9.5px] font-medium text-muted/75 tabular-nums pt-0.5">v6.2.1 • Güncel</div>
         </div>
       </footer>
     </main>
@@ -1313,6 +1314,20 @@
             </div>
           </div>
 
+          <div>
+            <div class="text-[11px] font-bold text-muted mb-1.5">Favori Rengi</div>
+            <input id="favStopColorInput" type="hidden" value="default" />
+            <div id="favColorChips" class="flex items-center gap-2 flex-wrap">
+              <button type="button" data-fav-color-pick="default" title="Varsayılan" class="fav-color-chip w-7 h-7 rounded-full border-2 border-slate-400 bg-slate-200 dark:bg-slate-700 transition"></button>
+              <button type="button" data-fav-color-pick="rose" title="Kırmızı" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-rose-500 transition"></button>
+              <button type="button" data-fav-color-pick="blue" title="Mavi" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-blue-500 transition"></button>
+              <button type="button" data-fav-color-pick="emerald" title="Yeşil" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-emerald-500 transition"></button>
+              <button type="button" data-fav-color-pick="amber" title="Sarı" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-amber-500 transition"></button>
+              <button type="button" data-fav-color-pick="violet" title="Mor" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-violet-500 transition"></button>
+              <button type="button" data-fav-color-pick="teal" title="Turkuaz" class="fav-color-chip w-7 h-7 rounded-full border-2 border-transparent bg-teal-500 transition"></button>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center gap-1.5" id="favPresetChips">
             <span class="text-[10px] font-extrabold text-muted mr-0.5">Hızlı İsim:</span>
             <button type="button" data-fav-preset="Ev Durağım" class="px-2.5 py-1 rounded-full surface-sub text-[10.5px] font-bold text-main transition">🏠 Ev</button>
@@ -1326,6 +1341,21 @@
             <button id="saveFavStopBtn" type="submit" class="py-2.5 rounded-xl btn-accent text-xs font-extrabold transition">★ Kaydet</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL: FAVORITE STOP PASSING ROUTES MINI POPUP -->
+    <div id="favRoutesModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+      <div class="modal-panel w-full max-w-[360px] surface-card rounded-3xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="favRoutesModalCode" class="text-[10.5px] font-black uppercase tracking-wider text-muted tabular-nums"></div>
+            <h3 id="favRoutesModalTitle" class="text-sm font-extrabold text-main truncate">Geçen Otobüs Hatları</h3>
+          </div>
+          <button id="closeFavRoutesModalBtn" type="button" class="w-8 h-8 rounded-full surface-sub flex items-center justify-center text-muted shrink-0">✕</button>
+        </div>
+        <div id="favRoutesModalBody" class="flex flex-wrap gap-1.5 max-h-[50dvh] overflow-y-auto py-1"></div>
+        <div class="text-[10px] text-muted text-center">Hat saatlerini görmek için bir numaraya dokunun.</div>
       </div>
     </div>
 
