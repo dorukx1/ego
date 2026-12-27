@@ -48,9 +48,10 @@
           <button id="globalRefreshBtn" type="button" title="Yenile" aria-label="Verileri yenile" class="hidden w-9 h-9 rounded-full surface-card text-sub flex items-center justify-center shrink-0 transition">
             <i id="globalRefreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
           </button>
-          <button id="headerUpdateBtn" type="button" title="Uygulama güncellemesi" aria-label="Güncelleme" class="hidden w-9 h-9 rounded-full surface-card text-sub items-center justify-center relative shrink-0 transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span id="headerUpdateDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          <button id="headerUpdateBtn" type="button" title="Uygulama güncellemesi" aria-label="Uygulamayı güncelle" class="hidden h-9 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11.5px] font-extrabold items-center justify-center gap-1.5 relative shrink-0 shadow-sm transition active:scale-95">
+            <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Güncelle</span>
+            <span id="headerUpdateDot" class="hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0"></span>
           </button>
           <button id="openSettingsBtn" type="button" title="Ayarlar" aria-label="Ayarlar" class="w-9 h-9 rounded-full surface-card text-sub flex items-center justify-center relative shrink-0 transition">
             <i data-lucide="settings" class="w-4 h-4"></i>
@@ -1027,8 +1028,15 @@
             <div id="updateProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width:0%"></div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="checkUpdateBtn" type="button" class="flex-1 py-2 px-3 rounded-xl surface-sub text-main text-xs font-bold transition">Güncellemeleri Kontrol Et</button>
-            <button id="installUpdateBtn" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">İndir ve Güncelle</button>
+            <button id="checkUpdateBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl surface-sub border text-main text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.98]" style="border-color:var(--border-strong)"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Güncellemeleri Kontrol Et</span></button>
+            <button id="installUpdateBtn" type="button" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>İndir ve Güncelle</span></button>
+          </div>
+          <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color:var(--border)">
+            <span class="text-[10.5px] text-muted">Manuel kurulum için:</span>
+            <a id="directApkDownloadLink" href="https://github.com/dorukx1/ego/releases" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+              <i data-lucide="download" class="w-3 h-3"></i>
+              <span>Son Sürüm APK İndir</span>
+            </a>
           </div>
         </div>
         </div>
