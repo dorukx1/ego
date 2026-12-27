@@ -1178,7 +1178,7 @@ function buildBusCardHtml(b, stop) {
           <div class="bus-bubble-sky-tint" aria-hidden="true" style="position:absolute;inset:0;z-index:2;pointer-events:none;"></div>
           <div class="bus-bubble-lane"></div>
           <div class="bus-bubble-flare"></div>
-          <img src="${b.busType.img}" alt="" decoding="async" class="bus-bubble-img" />
+          <img src="${b.busType.img}" alt="" decoding="async" class="bus-bubble-img" style="position:relative;z-index:5;display:block;margin:0 auto 3px;" />
           <div data-bus-prog class="bus-bubble-prog" style="width:${progPct}%; background:${col};"></div>
         </button>` : ''}
       </div>
