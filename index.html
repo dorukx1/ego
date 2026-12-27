@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#F6F7F9" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Ankara Ulaşım" />
+  <meta name="apple-mobile-web-app-title" content="Kours" />
   <meta name="description" content="Ankara EGO otobüsleri ve Başkentray trenleri için sade, hızlı ve canlı durak takibi, hareket saatleri, harita ve alarm uygulaması." />
-  <title>Ankara Ulaşım — EGO Otobüs, Metro, Ankaray &amp; Başkentray</title>
+  <title>Kours — Ankara Ulaşım</title>
+  <link rel="icon" id="appFavicon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: ['selector', '[data-dark="1"]'] };</script>
@@ -32,8 +34,8 @@
             <span>Ana Ekran</span>
           </button>
           <div id="homeBrandBox" class="flex items-center gap-2 min-w-0">
-            <img src="logo.png" alt="Ankara Ulaşım" width="32" height="32" class="w-8 h-8 rounded-xl shrink-0" />
-            <h1 class="text-[15px] font-extrabold text-main tracking-tight leading-none truncate">Ankara Ulaşım</h1>
+            <img id="homeBrandLogo" src="logo.png" alt="Kours" width="32" height="32" class="w-8 h-8 rounded-xl shrink-0 object-cover" />
+            <h1 class="text-[15px] font-extrabold text-main tracking-tight leading-none truncate">Kours</h1>
           </div>
           <span id="offlineBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold shrink-0">Çevrimdışı</span>
         </div>
@@ -241,6 +243,13 @@
           </button>
         </div>
       </section>
+      <!-- Disclaimer Footer -->
+      <footer class="pt-1 pb-2 px-0.5">
+        <div class="surface-sub rounded-2xl px-3.5 py-2.5 border text-center space-y-0.5" style="border-color:var(--border)">
+          <div class="text-[11px] font-extrabold text-main">Kours <span class="font-medium text-muted">(Kurs + Course)</span></div>
+          <p class="text-[10.5px] text-muted leading-snug">Resmi uygulama değildir. EGO Genel Müdürlüğü, Ankara Büyükşehir Belediyesi veya TCDD Taşımacılık ile herhangi bir resmi bağı bulunmamaktadır.</p>
+        </div>
+      </footer>
     </main>
 
     <!-- =================================================================== -->
@@ -778,6 +787,12 @@
           <button type="button" data-set-open="stats" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">📊</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Özet</span><span class="block text-[11px] text-muted truncate">Durak, favori, alarm, rekor</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="update" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⬇️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Uygulama Güncelleme</span><span class="block text-[11px] text-muted truncate">Sürüm ve güncelleme</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
           <button type="button" data-set-open="adv" class="w-full px-3 h-14 rounded-2xl surface-sub flex items-center gap-3 text-left transition"><span class="text-lg shrink-0">⚙️</span><span class="min-w-0 flex-1"><span class="block text-[13px] font-bold text-main leading-tight truncate">Gelişmiş</span><span class="block text-[11px] text-muted truncate">Canlı veri köprüsü</span></span><i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i></button>
+          <div class="pt-1.5">
+            <div class="rounded-2xl px-3 py-2.5 border text-center space-y-0.5 surface-sub" style="border-color:var(--border)">
+              <div class="text-[11px] font-extrabold text-main">Kours — Resmi Uygulama Değildir</div>
+              <div class="text-[10px] text-muted leading-snug">Kurs ve Course kelimelerinin birleşiminden doğan bağımsız bir Ankara ulaşım uygulamasıdır. EGO, ABB veya TCDD ile resmi bağı yoktur.</div>
+            </div>
+          </div>
         </div>
 
         <div data-set-sec="theme" class="hidden space-y-3.5">
@@ -882,6 +897,27 @@
             </div>
             <div class="text-[10px] text-muted">Yol, ray ve otobüs döngü videoları (donanım hızlandırmalı).</div>
           </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color:var(--border)">
+            <div class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Uygulama İkonu</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-set-icon="white" class="icon-opt-btn rounded-2xl surface-sub p-2.5 border flex items-center gap-2.5 text-left transition" style="border-color:var(--border)">
+                <img src="logo.png" alt="Beyaz Kours İkonu" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-black/10" />
+                <span class="min-w-0">
+                  <span class="block text-[11.5px] font-extrabold text-main leading-tight truncate">Beyaz</span>
+                  <span class="block text-[10px] text-muted truncate mt-0.5">Varsayılan</span>
+                </span>
+              </button>
+              <button type="button" data-set-icon="dark" class="icon-opt-btn rounded-2xl surface-sub p-2.5 border flex items-center gap-2.5 text-left transition" style="border-color:var(--border)">
+                <img src="logo-dark.png" alt="Koyu Kours İkonu" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15" />
+                <span class="min-w-0">
+                  <span class="block text-[11.5px] font-extrabold text-main leading-tight truncate">Koyu</span>
+                  <span class="block text-[10px] text-muted truncate mt-0.5">Lacivert</span>
+                </span>
+              </button>
+            </div>
+            <div class="text-[10px] text-muted">Ana ekran uygulama ikonu ve üst logo görünümünü değiştirir.</div>
+          </div>
         </div>
 
         <div data-set-sec="notif" class="hidden space-y-3">
@@ -927,7 +963,7 @@
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] font-bold text-muted uppercase tracking-wider">Mevcut Sürüm</div>
-            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.1.2</span>
+            <span id="updateVersionLabel" class="px-2 py-0.5 rounded-lg surface-sub text-[10.5px] font-extrabold text-main tabular-nums">v6.2.0</span>
           </div>
           <div id="updateStatusText" class="text-[11px] text-sub leading-snug">Güncelleme kontrol etmek için aşağıdaki düğmeye dokunun. Favorileriniz ve ayarlarınız korunur.</div>
           <div id="updateProgressWrap" class="hidden w-full h-2 rounded-full surface-sub overflow-hidden">
@@ -1024,7 +1060,7 @@
       <div class="modal-panel w-full max-w-[440px] max-h-[86dvh] overflow-y-auto surface-card rounded-3xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-extrabold text-main">Ankara Ulaşım Filosu</h3>
+            <h3 class="text-sm font-extrabold text-main">Kours — Ankara Ulaşım Filosu</h3>
             <p class="text-[11px] text-muted">Otobüs, Metro, Ankaray ve Başkentray araç detayları</p>
           </div>
           <button id="closeFleetBtn" type="button" class="w-8 h-8 rounded-full surface-sub flex items-center justify-center text-muted shrink-0">
