@@ -842,47 +842,48 @@ function renderRailPanoramaFrame(ts) {
   if (useVideoBg) {
     ctx.clearRect(-40, -40, W + 80, H + 80);
     const vidEl = document.getElementById('trainStageBgVideo');
-    if (vidEl) {
-      const panPct = ((-yaw + 0.5) * 6).toFixed(2);
-      const flipX = yaw < 0.5 ? 1 : -1;
-      const tf = `translate3d(${panPct}%, 0, 0) scale(1.14) scaleX(${flipX})`;
-      if (_railPano.lastVidTf !== tf) {
-        _railPano.lastVidTf = tf;
-        vidEl.style.transform = tf;
+    window._auRailSkyImgs = window._auRailSkyImgs || {};
+    let railSkyImg = null;
+    if (isOutdoor && (sky === 'night' || sky === 'sunset' || sky === 'dawn')) {
+      const key = sky === 'night' ? 'night' : 'sunset';
+      if (!window._auRailSkyImgs[key]) {
+        const im = new Image();
+        im.src = key === 'night' ? './media/img/scene_rail_night.png' : './media/img/scene_rail_sunset.png';
+        window._auRailSkyImgs[key] = im;
       }
+      const im = window._auRailSkyImgs[key];
+      if (im.complete && im.naturalWidth > 0) railSkyImg = im;
     }
-    // Subtle atmospheric contrast wash + sky-adaptive tint for outdoor B1 video
-    const wg = ctx.createLinearGradient(0, 0, 0, railTop + 12);
-    if (isOutdoor && sky === 'dawn') {
-      wg.addColorStop(0, 'rgba(99,102,241,0.30)');
-      wg.addColorStop(0.55, 'rgba(251,191,36,0.22)');
-      wg.addColorStop(1, 'rgba(15,23,42,0.38)');
-    } else if (isOutdoor && sky === 'sunset') {
-      wg.addColorStop(0, 'rgba(88,28,135,0.40)');
-      wg.addColorStop(0.55, 'rgba(234,88,12,0.32)');
-      wg.addColorStop(1, 'rgba(15,23,42,0.46)');
-    } else if (isOutdoor && sky === 'night') {
-      wg.addColorStop(0, 'rgba(2,6,23,0.72)');
-      wg.addColorStop(0.55, 'rgba(15,23,42,0.60)');
-      wg.addColorStop(1, 'rgba(2,6,23,0.68)');
+    if (railSkyImg) {
+      if (vidEl) vidEl.style.opacity = '0';
+      const tw = Math.round(H * (railSkyImg.naturalWidth / railSkyImg.naturalHeight));
+      const dirSign = dir === 1 ? -1 : 1;
+      const off = ((_railPano.tScroll * 42 * dirSign) % tw + tw) % tw;
+      for (let x = off - tw; x < W; x += tw) {
+        ctx.drawImage(railSkyImg, x, 0, tw, H);
+      }
+      const wg = ctx.createLinearGradient(0, railTop - 40, 0, railTop + 12);
+      wg.addColorStop(0, 'rgba(2,6,23,0)');
+      wg.addColorStop(1, 'rgba(2,6,23,0.34)');
+      ctx.fillStyle = wg;
+      ctx.fillRect(-20, railTop - 40, W + 40, 54);
     } else {
+      if (vidEl) {
+        vidEl.style.opacity = '1';
+        const panPct = ((-yaw + 0.5) * 6).toFixed(2);
+        const flipX = yaw < 0.5 ? 1 : -1;
+        const tf = `translate3d(${panPct}%, 0, 0) scale(1.14) scaleX(${flipX})`;
+        if (_railPano.lastVidTf !== tf) {
+          _railPano.lastVidTf = tf;
+          vidEl.style.transform = tf;
+        }
+      }
+      const wg = ctx.createLinearGradient(0, 0, 0, railTop + 12);
       wg.addColorStop(0, 'rgba(2,6,23,0.12)');
       wg.addColorStop(0.55, 'rgba(2,6,23,0.02)');
       wg.addColorStop(1, 'rgba(2,6,23,0.34)');
-    }
-    ctx.fillStyle = wg;
-    ctx.fillRect(-20, 0, W + 40, railTop + 14);
-    if (isOutdoor && sky === 'night') {
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      for (let i = 0; i < 18; i++) {
-        const sx = (((i * 73) % (W + 180)) - yaw * 40 + W + 180) % (W + 180) - 90;
-        const sy = 10 + (i * 29) % 58;
-        ctx.globalAlpha = 0.45 + 0.45 * Math.sin(_railPano.tScroll * 1.6 + i);
-        ctx.beginPath();
-        ctx.arc(sx, sy, (i % 3 === 0) ? 1.4 : 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
+      ctx.fillStyle = wg;
+      ctx.fillRect(-20, 0, W + 40, railTop + 14);
     }
   } else {
 
