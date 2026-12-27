@@ -684,10 +684,16 @@ function setUpdateUI({ statusText = '', showInstall = false, progress = null, ba
     if (showProg) pBar.style.width = `${Math.max(4, Math.min(100, progress))}%`;
   }
   const hdrBtn = document.getElementById('headerUpdateBtn');
+  const has = Boolean(bannerShow || showInstall);
   if (hdrBtn) {
-    const has = Boolean(bannerShow || showInstall);
+    hdrBtn.classList.toggle('hidden', !has);
+    hdrBtn.classList.toggle('flex', has);
     document.getElementById('headerUpdateDot')?.classList.toggle('hidden', !has);
-    hdrBtn.classList.toggle('text-emerald-600', has);
+  }
+  const tinyVer = document.getElementById('homeVersionTiny');
+  if (tinyVer) {
+    const inst = getInstalledAppVersion();
+    tinyVer.textContent = has && versionLabel ? `v${inst} • v${versionLabel} hazır` : `v${inst} • Güncel`;
   }
   const banner = document.getElementById('homeUpdateBanner');
   const bTxt = document.getElementById('homeUpdateText');
@@ -880,10 +886,10 @@ function tickLiveBusTrack(force = false) {
 function initAppUpdater() {
   const verEl = document.getElementById('updateVersionLabel');
   if (verEl) verEl.textContent = `v${getInstalledAppVersion()}`;
+  const tinyVerEl = document.getElementById('homeVersionTiny'); if (tinyVerEl) tinyVerEl.textContent = `v${getInstalledAppVersion()} • Güncel`;
   syncWidgetFavorites();
   const hb = document.getElementById('headerUpdateBtn');
   if (hb && isAndroidApp()) {
-    hb.classList.remove('hidden'); hb.classList.add('flex');
     hb.addEventListener('click', () => { if (_availableUpdate) startInAppUpdate(); else checkForAppUpdate(false); });
   }
   document.getElementById('checkUpdateBtn')?.addEventListener('click', () => checkForAppUpdate(false));
@@ -900,7 +906,7 @@ function initAppUpdater() {
   if (isAndroidApp()) {
     let lastTs = 0;
     try { lastTs = Number(localStorage.getItem(UPDATE_LAST_CHECK_KEY) || 0); } catch {}
-    if (Date.now() - lastTs > 6 * 3600 * 1000) {
+    if (Date.now() - lastTs > 3600 * 1000) {
       setTimeout(() => checkForAppUpdate(true), 3500);
     }
   }
