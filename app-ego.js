@@ -1174,6 +1174,8 @@ function buildBusCardHtml(b, stop) {
           ${metaParts.length ? `<div class="text-[11px] font-medium text-muted truncate">${escHtml(metaParts.join(' • '))}</div>` : ''}
         </div>
         ${isLiveNow ? `<button type="button" data-open-route-map="${escHtml(b.routeNo)}" title="Hat ${escHtml(b.routeNo)} güzergâh haritasını aç" class="bus-bubble cursor-pointer active:scale-[0.97] transition shrink-0">
+          <canvas class="bus-bubble-vid-canvas" width="160" height="78" aria-hidden="true"></canvas>
+          <div class="bus-bubble-sky-tint" aria-hidden="true"></div>
           <div class="bus-bubble-lane"></div>
           <div class="bus-bubble-flare"></div>
           <img src="${b.busType.img}" alt="" decoding="async" class="bus-bubble-img" />
@@ -1549,37 +1551,11 @@ function tickEgoRoadStage(stop, buses) {
   document.getElementById('egoRoadStrip').innerHTML = `<span>Yaklaşıyor</span><span class="text-rose-300 font-bold">★ ${escHtml(stop.name.slice(0, 26))}</span>`;
 }
 
-function tickEgoStopStage(stop, buses) {
-  const card = document.getElementById('egoStopStageCard');
-  if (!card) return;
-  const shouldShow = Boolean(stop);
-  const wasHidden = card.classList.contains('hidden');
-  card.classList.toggle('hidden', !shouldShow);
-  if (wasHidden !== !shouldShow && typeof syncActiveSceneVideos === 'function') syncActiveSceneVideos();
-  if (!shouldShow) return;
-  const etaEl = document.getElementById('egoStopStageEta');
-  const metaEl = document.getElementById('egoStopStageMeta');
-  const imgEl = document.getElementById('egoStopStageImg');
-  const wrapEl = document.getElementById('egoStopStageSpriteWrap');
-  const list = (Array.isArray(buses) && buses.length) ? getFilteredEgoBuses(buses) : [];
-  const b = list[0] || (Array.isArray(buses) ? buses[0] : null);
-  if (!b) {
-    if (etaEl) etaEl.textContent = '--';
-    if (metaEl) metaEl.textContent = 'Araç bekleniyor';
-    if (wrapEl) wrapEl.style.left = '8%';
-    return;
+function tickEgoStopStage(stop) {
+  if (Boolean(stop) !== Boolean(window._auEgoStopActive)) {
+    window._auEgoStopActive = Boolean(stop);
+    if (typeof syncActiveSceneVideos === 'function') syncActiveSceneVideos();
   }
-  const effSec = getEffectiveBusSec(b), isLiveNow = state.proxyUrl && b.isLive;
-  const etaTxt = (state.proxyUrl && !b.isLive) ? (b.sureText || 'Tarife') : formatCountdown(effSec);
-  const prog = isLiveNow ? Math.max(0.08, Math.min(1, 1 - effSec / 900)) : (b.progress || 0.35);
-  const shortType = _CONCISE_BUS_LABELS[b.busTypeKey] || b.busType.shortLabel;
-  if (etaEl) etaEl.textContent = etaTxt;
-  if (metaEl) metaEl.textContent = `${b.routeNo} • ${shortType}`;
-  if (imgEl && imgEl.dataset.srcKey !== b.busTypeKey) {
-    imgEl.dataset.srcKey = b.busTypeKey;
-    imgEl.src = b.busType.img;
-  }
-  if (wrapEl) wrapEl.style.left = `${(4 + prog * 11).toFixed(1)}%`;
 }
 
 function tickEgoBusCardsInPlace(filtered) {
