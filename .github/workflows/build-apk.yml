@@ -23,10 +23,42 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Generate Android launcher icons from logo.png and logo-dark.png
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'PYEOF'
+          from PIL import Image
+          import os
+
+          densities = [
+              ('mdpi', 48, 108),
+              ('hdpi', 72, 162),
+              ('xhdpi', 96, 216),
+              ('xxhdpi', 144, 324),
+              ('xxxhdpi', 192, 432),
+          ]
+
+          def make_icons(src_path, base_name, bg_rgb):
+              src = Image.open(src_path).convert('RGB')
+              for d, leg_sz, fg_sz in densities:
+                  out_dir = f'android/app/src/main/res/mipmap-{d}'
+                  os.makedirs(out_dir, exist_ok=True)
+                  src.resize((leg_sz, leg_sz), Image.Resampling.LANCZOS).save(f'{out_dir}/{base_name}.png', 'PNG', optimize=True)
+                  canvas = Image.new('RGB', (fg_sz, fg_sz), bg_rgb)
+                  inner = int(round(fg_sz * 0.72))
+                  resized = src.resize((inner, inner), Image.Resampling.LANCZOS)
+                  offset = (fg_sz - inner) // 2
+                  canvas.paste(resized, (offset, offset))
+                  canvas.save(f'{out_dir}/{base_name}_fg.png', 'PNG', optimize=True)
+
+          make_icons('logo.png', 'ic_launcher', (239, 242, 246))
+          make_icons('logo-dark.png', 'ic_launcher_dark', (14, 21, 33))
+          PYEOF
+
       - name: Sync web assets into Android project
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp index.html styles.css app-*.js manifest.json sw.js logo.png android/app/src/main/assets/www/
+          cp index.html styles.css app-*.js manifest.json sw.js logo*.png android/app/src/main/assets/www/
           rm -rf android/app/src/main/assets/www/media
           cp -r media android/app/src/main/assets/www/
 
@@ -57,7 +89,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: AnkaraUlasim-v6.1.2-apk
+          name: Kours-v6.2.0-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish APK to GitHub Release
@@ -66,12 +98,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK_NAME="AnkaraUlasim-${TAG}.apk"
+          APK_NAME="Kours-${TAG}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${APK_NAME}" --clobber
           else
             gh release create "${TAG}" "${APK_NAME}" \
-              --title "Ankara Ulaşım ${TAG}" \
+              --title "Kours ${TAG}" \
               --generate-notes
           fi
